@@ -671,3 +671,46 @@ test("fuori posto e modificato: la risposta sposta mantiene il contenuto dell'ut
     assert.equal(exists(d.project, ".claude/rules-optional/security-avanzata.md"), false);
   });
 });
+
+// --- robustezza (rilievo 2.9 di ANALISI-MIGLIORAMENTI-2.md) ---
+
+test("errore a metà dopo la creazione del branch: si torna al branch di partenza e il branch vuoto si toglie", () => {
+  withDirs((d) => {
+    setup(d);
+    git(d.project, "checkout", "-q", "-b", "develop");
+    git(d.project, "checkout", "-q", "-b", "main");
+    const piano = pianifica({ template: d.template, target: d.project });
+    assert.equal(piano.stato, "pronto", piano.motivo);
+    assert.ok(piano.branch);
+    const scrivi = () => {
+      throw new Error("disco pieno (simulato)");
+    };
+    const esito = applica(piano, { target: d.project, scrivi });
+    assert.equal(esito.stato, "annullata");
+    assert.equal(git(d.project, "rev-parse", "--abbrev-ref", "HEAD").trim(), "main");
+    assert.equal(git(d.project, "branch", "--list", piano.branch.nome).trim(), "");
+    assert.equal(exists(d.project, ".claude/kit-regole.lock"), false);
+  });
+});
+
+test("lock di un processo che non esiste più: scaduto subito, la sincronizzazione procede", () => {
+  withDirs((d) => {
+    setup(d);
+    const piano = pianifica({ template: d.template, target: d.project });
+    // PID di un processo appena terminato.
+    const morto = spawnSync(process.execPath, ["-e", "0"]).pid;
+    writeAll(d.project, { ".claude/kit-regole.lock": String(morto) });
+    const esito = applica(piano, { target: d.project });
+    assert.equal(esito.stato, "applicata", esito.motivo);
+    assert.equal(exists(d.project, ".claude/kit-regole.lock"), false);
+  });
+});
+
+test("lock di un processo ancora vivo: nessuna applicazione", () => {
+  withDirs((d) => {
+    setup(d);
+    const piano = pianifica({ template: d.template, target: d.project });
+    writeAll(d.project, { ".claude/kit-regole.lock": String(process.ppid) });
+    assert.equal(applica(piano, { target: d.project }).stato, "non-applicata");
+  });
+});

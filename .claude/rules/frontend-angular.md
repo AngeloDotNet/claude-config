@@ -3,7 +3,6 @@ paths:
   - "**/*.{ts,html,css,scss}"
   - "**/angular.json"
   - "**/tsconfig*.json"
-  - "**/package.json"
   - "**/.npmrc"
   - "**/.nvmrc"
   - "**/eslint.config.*"
@@ -11,7 +10,7 @@ paths:
 
 # Regole Angular e TypeScript
 
-> Versione 1.0 — ultima revisione: 2026-11-28.
+> Versione 1.1 — ultima revisione: 2026-12-02.
 > Richiede `core.md` e `frontend.md`. Sezione 2 di `frontend.md`, estratta per dimensione: stessa numerazione (§2). Si carica sui file `*.ts`, `*.html`, `*.css`, `*.scss`, `angular.json`, `tsconfig*.json` (intestazione `paths:` di `frontend.md`).
 
 ## 2. Regole Angular & TypeScript
@@ -41,7 +40,7 @@ paths:
     | 401 / 403 | come sopra; 403 → pagina di sistema 403 |
     | 500 e errori di rete | toast generico tradotto con `traceId` copiabile; nessun dettaglio tecnico né stack trace |
 - **Propagazione del `traceId` (MUST):** un `HttpInterceptorFn` aggiunge a ogni richiesta verso l'API un identificativo di correlazione, così il backend lo ritrova nei log (`osservabilita.md`). Il meccanismo si deduce dal logging concordato per il progetto (campo "Logging" del `CLAUDE.md`): con OpenTelemetry l'header W3C `traceparent`, altrimenti `X-Trace-Id` (UUID). Lo stesso identificativo compare nel toast di errore 500 (copiabile) e nei log di errore del frontend (§7). Mai dati personali nell'identificativo.
-- **Configurazione a runtime (MUST):** l'app gira in container, quindi l'URL dell'API e le impostazioni per ambiente NON sono incorporate nella build. Si leggono da un `config.json` servito con l'app e caricato con `provideAppInitializer`. Una sola immagine per tutti gli ambienti.
+- **Configurazione a runtime (MUST):** la stessa build si distribuisce in tutti gli ambienti, quindi l'URL dell'API e le impostazioni per ambiente NON sono incorporate nella build. Si leggono da un `config.json` servito con l'app e caricato con `provideAppInitializer`. Con Docker (`docker.md` attivo) ne segue una sola immagine per tutti gli ambienti.
 - **Compilatore (MUST):** in `tsconfig` abilita `strict`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature`, `noFallthroughCasesInSwitch`; in `angularCompilerOptions` abilita `strictTemplates`, `strictInjectionParameters`, `strictInputAccessModifiers`.
 - **Struttura cartelle (MUST):** `core/` (singleton, interceptor, guard), `shared/` (componenti riusabili), `features/<nome>/` (lazy loaded). Niente cartelle per tipo tecnico (`components/`, `services/`) a livello radice. **Confini:** una feature non importa da un'altra feature; `core/` e `shared/` non importano da `features/`. Il codice usato da più feature si estrae in `shared/`. Il rispetto dei confini è verificato dal lint (regola ESLint, es. `no-restricted-imports`, configurata nel progetto) e una violazione fa fallire `npm run lint`.
 - **Cartella per elemento (MUST):** ogni componente (pagine incluse), servizio o altro file non di componente sta in una cartella con il nome dell'elemento (kebab-case), che contiene **tutti** i suoi file (`.ts`, `.spec.ts`, `.html`, `.css`), anche quando è l'unico elemento della feature. Esempi: `core/eventi-api/eventi-api.service.ts` e `core/eventi-api/eventi-api.service.spec.ts`, non i file sciolti direttamente in `core/`; `features/<area>/<pagina>/<pagina>.component.ts`, anche con una sola pagina nella feature. Le cartelle stanno dentro la feature (o in `core/`, `shared/`).
@@ -50,7 +49,7 @@ paths:
 - **File di un componente (pagine e componenti riusabili) (MUST):** ogni componente ha il suffisso `.component` (pagine incluse) e **file separati** per logica, template e stili, con lo stesso nome base, nella stessa cartella: `nome-pagina.component.ts`, `nome-pagina.component.html`, `nome-pagina.component.css` (o `.scss` se il progetto lo usa) e, quando si scrivono gli unit test (§10), `nome-pagina.component.spec.ts`. Il `.ts` contiene solo la logica: vietati `template:` e `styles:` inline (anche per componenti piccoli), il decoratore usa `templateUrl: './nome-pagina.component.html'` e `styleUrl: './nome-pagina.component.css'` (singolare, stringa). Il file di stili si crea **solo se il componente ha stili propri**: niente file vuoti e niente `styleUrl` senza stili. Se la CLI installata genera nomi diversi, si rinominano i file generati. Una deroga, se serve, sta nel `CLAUDE.md`.
   - **Template inline da spostare** (codice esistente o refactoring): il contenuto del template non cambia nello spostamento in `.html`; con `<pre>` e `<textarea>` il cui contenuto sta tra i tag, dove l'indentazione conta, si controlla che il testo reso resti identico. Queste regole valgono sul codice nuovo come su migrazioni e refactoring.
 - **Lint e formattazione (MUST):** `angular-eslint` + Prettier. Il codice non deve introdurre warning.
-- **Node e npm fissati (MUST):** versione di Node dichiarata in `.nvmrc` (LTS attiva) e in `engines` di `package.json`, con `engine-strict=true` in `.npmrc`; stessa versione nel Dockerfile e nella CI. `npm ci` e lock file committato; mai `npm install` che modifica il lock senza che sia lo scopo del compito.
+- **Node e npm fissati (MUST):** versione di Node dichiarata in `.nvmrc` (LTS attiva) e in `engines` di `package.json`, con `engine-strict=true` in `.npmrc`; stessa versione nella CI e, se c'è, nel Dockerfile. `npm ci` e lock file committato; mai `npm install` che modifica il lock senza che sia lo scopo del compito.
 - **Aggiornamenti di Angular (MUST):** solo con `ng update` (mai modificare a mano le versioni dei pacchetti `@angular/*`, che devono restare allineate). L'aggiornamento di versione maggiore è un compito a sé, in un branch dedicato: Claude lo propone e chiede conferma, perché può toccare PrimeNG, TypeScript e le API deprecate (vedi anche "Zoneless"). Le versioni minori e patch seguono Dependabot/Renovate.
 - **Performance (MUST):** budget dei bundle in `angular.json`, con valori di partenza i default di Angular CLI (`initial`: avviso a 500 kB, errore a 1 MB; stili per componente: avviso a 4 kB, errore a 8 kB), da adattare per progetto e annotare nel `CLAUDE.md` («Soglie di performance diverse dal default»); un budget superato è un errore di build, non si alza per far passare la build senza motivo dichiarato. Per le pagine pubbliche i Core Web Vitals di riferimento sono le soglie «buone» di web.dev al 75° percentile (LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1), misurati con Lighthouse o sul campo. Lazy loading delle route, `@defer` per i componenti pesanti, `NgOptimizedImage` per le immagini, font self-hosted. Per ridurre il tempo di caricamento si parte da questi strumenti (non dai micro frontend, §12).
 

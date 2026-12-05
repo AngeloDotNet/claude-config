@@ -1,18 +1,19 @@
 // Sito di documentazione di un progetto (core.md §5b). Legge la voce `sito` in
 // ~/.claude/kit-progetti.json e decide due cose:
-// - siteQuestion: la domanda sulla wiki, finché la voce manca o dice `esiste: false` senza `chiesto`
-//   (usato da prompt-start.mjs, UserPromptSubmit: il testo finisce nel contesto di Claude).
+// - siteQuestion: la domanda sulla wiki, finché la voce manca o dice `esiste: false` senza `chiesto`,
+//   al primo prompt di ogni sessione e mai nel profilo `mini` (usato da prompt-start.mjs,
+//   UserPromptSubmit: il testo finisce nel contesto di Claude).
 // - siteReminder: il promemoria a fine risposta, se CHANGELOG.md o README.md del progetto sono
 //   modificati, la voce ha `esiste: true` e la cartella del sito non ha modifiche non committate
 //   (usato da session-close.mjs, Stop: solo un messaggio all'utente, non blocca).
 // Fail-open: nessuna funzione lancia eccezioni verso il chiamante.
 
-import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { projectKey } from "./rules.mjs";
-import { projectUsesKit } from "./text.mjs";
+import { projectProfile, projectUsesKit } from "./text.mjs";
+import { gitRun, readJson } from "./io.mjs";
 
 /** File della configurazione personale (fuori dai repository). */
 export function configFile() {
@@ -24,7 +25,7 @@ export function readConfig() {
   try {
     const file = configFile();
     if (!existsSync(file)) return {};
-    const data = JSON.parse(readFileSync(file, "utf8"));
+    const data = readJson(file);
     return data && typeof data === "object" && !Array.isArray(data) ? data : {};
   } catch {
     return {};
@@ -34,12 +35,7 @@ export function readConfig() {
 /** Radice del repository che contiene `cwd`; se git non risponde, `cwd` stesso. */
 export function repoRoot(cwd) {
   try {
-    return execFileSync("git", ["-C", cwd, "rev-parse", "--show-toplevel"], {
-      encoding: "utf8",
-      timeout: 5000,
-      windowsHide: true,
-      stdio: ["ignore", "pipe", "ignore"],
-    }).trim();
+    return gitRun(cwd, ["rev-parse", "--show-toplevel"]).trim();
   } catch {
     return cwd;
   }
@@ -48,12 +44,7 @@ export function repoRoot(cwd) {
 /** Percorsi modificati non committati di un repository (relativi alla radice), o null se non è git. */
 export function changedPaths(dir) {
   try {
-    const out = execFileSync("git", ["-C", dir, "status", "--porcelain", "-uall"], {
-      encoding: "utf8",
-      timeout: 5000,
-      windowsHide: true,
-      stdio: ["ignore", "pipe", "ignore"],
-    });
+    const out = gitRun(dir, ["status", "--porcelain", "-uall"]);
     return out
       .split("\n")
       .filter((l) => l.length > 3)
@@ -70,18 +61,28 @@ export function siteEntry(root, config) {
 }
 
 /**
- * Domanda da porre a ogni prompt, o null se non serve. Serve solo nei progetti con il kit e se la
- * voce manca o dice `esiste: false` senza `chiesto: true` (dopo un «no» la domanda non torna).
+ * Domanda sulla wiki, o null se non serve. Serve solo nei progetti con il kit, con un profilo diverso da
+ * `mini` (dove `documentazione.md` non è caricato), e se la voce manca o dice `esiste: false` senza
+ * `chiesto: true` (dopo un «no» la domanda non torna). Con `session` ({ sessionId, state }) la si pone
+ * una volta per sessione: il marcatore sta in `state[<progetto>#sito]`, che va salvato da chi chiama;
+ * senza risposta torna alla sessione successiva.
  */
-export function siteQuestion(cwd, config = readConfig()) {
+export function siteQuestion(cwd, config = readConfig(), knownRoot = null, session = null) {
   if (!projectUsesKit(cwd)) return null;
-  const root = repoRoot(cwd);
+  const root = knownRoot ?? repoRoot(cwd);
+  if (projectProfile(root) === "mini") return null;
   const sito = siteEntry(root, config);
   if (sito && typeof sito === "object") {
     if (sito.esiste === true) return null;
     if (sito.esiste === false && sito.chiesto === true) return null;
   }
   const key = projectKey(root);
+  if (session?.state) {
+    const markerKey = `${key}#sito`;
+    const id = session.sessionId || "unknown";
+    if (session.state[markerKey] === id) return null;
+    session.state[markerKey] = id;
+  }
   return (
     `[Sito di documentazione: domanda da fare] Nella voce di questo progetto in ~/.claude/kit-progetti.json ` +
     `manca la risposta sulla wiki o sul sito di documentazione dedicato (core.md §5b). Prima di rispondere ` +
@@ -91,7 +92,7 @@ export function siteQuestion(cwd, config = readConfig()) {
     `(crea il file se non esiste, senza toccare le altre voci): ` +
     `sì → "sito": { "esiste": true, "percorso": "<percorso>" }; ` +
     `no → "sito": { "esiste": false, "chiesto": true }. ` +
-    `Non ripetere la domanda dopo la risposta.`
+    `Non ripetere la domanda dopo la risposta. Se c'è già un'altra domanda in sospeso, pon questa solo dopo averne ricevuto la risposta.`
   );
 }
 
@@ -100,13 +101,14 @@ export function siteQuestion(cwd, config = readConfig()) {
  * modificati, la voce dice `esiste: true` con un percorso e la cartella del sito è un repository
  * git senza modifiche non committate. Se la cartella del sito non è git, non dice nulla.
  */
-export function siteReminder(cwd, config = readConfig()) {
+/** `known`: { root, changes } già calcolati dal chiamante (session-close), per non rilanciare git. */
+export function siteReminder(cwd, config = readConfig(), known = {}) {
   if (!projectUsesKit(cwd)) return null;
-  const root = repoRoot(cwd);
+  const root = known.root ?? repoRoot(cwd);
   const sito = siteEntry(root, config);
   if (!sito || sito.esiste !== true || typeof sito.percorso !== "string" || !sito.percorso) return null;
 
-  const projectChanges = changedPaths(root) ?? [];
+  const projectChanges = known.changes ?? changedPaths(root) ?? [];
   if (!projectChanges.some((p) => /^(CHANGELOG|README)\.md$/i.test(p))) return null;
 
   const siteChanges = changedPaths(sito.percorso);

@@ -16,6 +16,7 @@ paths:
 
 # Regole di flusso per entità (backend → frontend)
 
+> Versione 1.0 — ultima revisione: 2026-12-02.
 > Richiede `core.md` e `backend.md` e `frontend.md` (progetti fullstack); per i commit `git-flusso.md`. **Modulo opzionale**: solo per progetti fullstack, e solo se l'utente conferma di volerlo usare. Vale per Vertical Slice e per Clean Architecture. Descrive **in che ordine** si sviluppa una nuova entità (o funzionalità CRUD) e cosa va verificato a ogni fase; il *come* sta nei moduli richiamati.
 
 ## 0. Quando si usa
@@ -32,7 +33,7 @@ paths:
    - forma di DTO, validatori, servizio ed endpoint (nomi, gruppi, paginazione, risposte e chiavi di errore);
    - struttura di pagina, form e tabella del frontend, e stile dei test.
    Prima di scrivere codice Claude elenca all'utente quali convenzioni riprende dall'entità di riferimento e quali non si applicano alla nuova entità (es. niente soft delete); le deviazioni si segnalano e si motivano. Se non esiste ancora un'entità di riferimento, la prima entità del progetto si sviluppa con particolare cura, l'utente la approva e **diventa** l'entità di riferimento (Claude propone di registrarla nel `CLAUDE.md`).
-4. **Piano:** piano come issue padre con una sub-issue per fase (e, dentro le fasi grandi, una sub-issue per commit), eseguito un punto alla volta con ok esplicito (`core.md` §6.15). Se l'utente ha già un piano di sviluppo, Claude lo verifica contro queste fasi: chiede conferma per i conflitti e per ogni fase o passo mancante (es. client rigenerato, test di isolamento, chiavi di traduzione), una domanda per volta e aggiungendo al piano solo dopo la risposta, come in `core.md` §6.15.
+4. **Piano:** piano come issue padre con una sub-issue per fase, mai una per commit: i commit di una fase si riportano (hash e oggetto) nel commento che chiude la sua sub-issue. Eseguito un punto alla volta con ok esplicito (`core.md` §6.15). Se l'utente ha già un piano di sviluppo, Claude lo verifica contro queste fasi: chiede conferma per i conflitti e per ogni fase o passo mancante (es. client rigenerato, test di isolamento, chiavi di traduzione), una domanda per volta e aggiungendo al piano solo dopo la risposta, come in `core.md` §6.15.
 
 ## 2. Fase 1 — Backend completo
 Ordine interno, ciascun passo che builda e passa i test:

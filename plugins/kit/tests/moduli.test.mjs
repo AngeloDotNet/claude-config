@@ -56,6 +56,22 @@ test("le versioni brevi dichiarate esistono e sono quelle copiate nello standard
   }
 });
 
+const versione = (file) => /^>\s*Versione\s+(\d+(?:\.\d+)*)\s+—\s+ultima revisione:\s+\d{4}-\d{2}-\d{2}\./m.exec(readFileSync(file, "utf8"))?.[1] ?? null;
+
+test("ogni modulo dichiara versione e data di revisione", () => {
+  for (const m of manifest.moduli) {
+    const file = path.join(template, ".claude", m.cartella, `${m.nome}.md`);
+    assert.ok(versione(file), `riga «> Versione X.Y — ultima revisione: AAAA-MM-GG.» mancante: ${m.nome}`);
+  }
+});
+
+test("ogni versione breve ha la stessa versione del testo completo", () => {
+  for (const m of manifest.moduli.filter((x) => x.versioneBreve)) {
+    const completo = versione(path.join(template, ".claude", m.cartella, `${m.nome}.md`));
+    assert.equal(versione(path.join(template, m.versioneBreve)), completo, `${m.nome}: versione breve diversa dal testo completo`);
+  }
+});
+
 test("il confronto con il template non trova moduli del manifest mancanti nel template", () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "kit-moduli-"));
   try {

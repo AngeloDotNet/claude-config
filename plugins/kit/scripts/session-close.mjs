@@ -7,19 +7,20 @@
 // - check-close (core.md §5b, qualita.md §0b, frontend-sicurezza-test.md §10): sulle modifiche non ancora committate ricorda
 //   codice modificato senza CHANGELOG.md, modello EF cambiato senza migrazione, chiavi it.json /
 //   en.json diverse. Usa `git status`; attivo solo nei progetti con il kit.
-// - model-log (lib/modelli.mjs): una volta per sessione, al primo cambio di modello letto dal registro
+// - model-log (lib/modelli.mjs): una volta per sessione, al primo cambio di modello della conversazione principale
+//   (i subagent non contano) letto dal registro
 //   (`transcript_path`), mostra la sequenza dei modelli; il dettaglio è nel comando /kit:modelli.
 // Ogni controllo è isolato. Fail-open: qualunque errore -> nessun output.
 //
 // Registrato in hooks/hooks.json del plugin `kit`. Richiede Node.js; git nel PATH per check-close.
 
-import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { projectUsesKit } from "./lib/text.mjs";
 import { readConfig, siteReminder } from "./lib/sito.mjs";
 import { hasModelChange, modelLog, readModelRows } from "./lib/modelli.mjs";
 import { loadState, projectKey, saveState } from "./lib/rules.mjs";
+import { gitRun, readJson } from "./lib/io.mjs";
 
 // --- model-log (una volta per sessione, al primo cambio di modello) ---
 
@@ -27,13 +28,15 @@ import { loadState, projectKey, saveState } from "./lib/rules.mjs";
 function modelChangeNote(input, cwd) {
   const sessionId = typeof input?.session_id === "string" ? input.session_id : "";
   if (!sessionId) return null;
-  const rows = readModelRows(input?.transcript_path);
-  if (!hasModelChange(rows)) return null;
+  // Prima il marcatore: se l'avviso è già stato dato, il transcript (anche di decine di MB) non si legge.
   const state = loadState();
+  const before = JSON.stringify(state);
   const markerKey = `${projectKey(cwd)}#models`;
   if (state[markerKey] === sessionId) return null;
+  const rows = readModelRows(input?.transcript_path);
+  if (!hasModelChange(rows)) return null;
   state[markerKey] = sessionId;
-  saveState(state);
+  saveState(state, before);
   return `Cambio di modello nella sessione.\n${modelLog(rows)}\nDettagli con /kit:modelli.`;
 }
 
@@ -57,8 +60,8 @@ function parityNotes(root, dir) {
   const enFile = path.join(root, dir, "en.json");
   if (!existsSync(itFile) || !existsSync(enFile)) return [];
   try {
-    const it = new Set(flatKeys(JSON.parse(readFileSync(itFile, "utf8"))));
-    const en = new Set(flatKeys(JSON.parse(readFileSync(enFile, "utf8"))));
+    const it = new Set(flatKeys(readJson(itFile)));
+    const en = new Set(flatKeys(readJson(enFile)));
     const onlyIt = [...it].filter((k) => !en.has(k));
     const onlyEn = [...en].filter((k) => !it.has(k));
     const notes = [];
@@ -86,17 +89,19 @@ function closeFindings(paths, root) {
   return notes;
 }
 
-/** Promemoria di chiusura sulle modifiche non committate (lista vuota se nulla o senza git). */
-function closeNotes(cwd) {
-  if (!projectUsesKit(cwd)) return [];
-  const opts = { cwd, encoding: "utf8", timeout: 5000, windowsHide: true, stdio: ["ignore", "pipe", "ignore"] };
-  const root = execFileSync("git", ["-C", cwd, "rev-parse", "--show-toplevel"], opts).trim();
-  const status = execFileSync("git", ["-C", cwd, "status", "--porcelain", "-uall"], opts);
-  const paths = status
+/**
+ * Radice e file modificati del repository, letti una sola volta per i promemoria di chiusura e per quello del sito
+ * (due processi git a ogni Stop). Null se il progetto non usa il kit o git non risponde.
+ */
+function projectChanges(cwd) {
+  if (!projectUsesKit(cwd)) return null;
+  const root = gitRun(cwd, ["rev-parse", "--show-toplevel"]).trim();
+  const status = gitRun(cwd, ["status", "--porcelain", "-uall"]);
+  const changes = status
     .split("\n")
     .filter((l) => l.length > 3)
     .map((l) => l.slice(3).split(" -> ").pop().replace(/^"|"$/g, "").replace(/\\/g, "/"));
-  return closeFindings(paths, root);
+  return { root, changes };
 }
 
 /** Esegue un controllo isolato: un errore restituisce il valore di ripiego. */
@@ -116,9 +121,10 @@ process.stdin.on("end", () => {
     const input = JSON.parse(raw);
     const cwd = typeof input?.cwd === "string" && input.cwd ? input.cwd : process.cwd();
     const messages = [];
-    const close = attempt(() => closeNotes(cwd), []);
+    const project = attempt(() => projectChanges(cwd), null);
+    const close = project ? attempt(() => closeFindings(project.changes, project.root), []) : [];
     if (close.length) messages.push(`Promemoria prima di chiudere: ${close.join("; ")}.`);
-    const site = attempt(() => siteReminder(cwd, readConfig()), null);
+    const site = project ? attempt(() => siteReminder(cwd, readConfig(), project), null) : null;
     if (site) messages.push(site);
     const models = attempt(() => modelChangeNote(input, cwd), null);
     if (models) messages.push(models);

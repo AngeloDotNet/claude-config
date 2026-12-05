@@ -3,7 +3,6 @@ paths:
   - "**/*.{cs,csproj,props}"
   - "**/appsettings*.json"
   - "**/NuGet.config"
-  - "**/.editorconfig"
   - "**/global.json"
   - "**/*.sln"
   - "**/*.slnx"
@@ -11,6 +10,7 @@ paths:
 
 # Regole Backend — Invio Email (modulo opzionale)
 
+> Versione 1.0 — ultima revisione: 2026-12-02.
 > Richiede `core.md` e `backend.md`. Si importa solo nei progetti con backend che inviano email. Per messaggistica, cache e job vedi `backend-infra.md` e `backend.md`.
 
 ## 1. Invio Email

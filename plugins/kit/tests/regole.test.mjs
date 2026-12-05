@@ -50,12 +50,12 @@ const PROFILED = [...SHORTABLE, "operativita"];
 const FULL = ["--backend", "--frontend", "--sicurezza-estesa"];
 const AREA = ["backend", "backend-regole", "backend-architecture", "backend-app", "osservabilita", "frontend", "frontend-angular", "frontend-sicurezza-test", "security-backend"];
 
-test("solo Git: copia i sei moduli previsti, senza profilo né docker", () => {
+test("solo Git: copia i moduli previsti, senza profilo né docker; git-pr-rilascio non caricato", () => {
   withTarget((dir) => {
     const r = copy(dir, "--solo-git");
     assert.equal(r.code, 0, r.err);
     assert.deepEqual(names(dir, ".claude", "rules"), sorted(["core", "lavoro", "git-flusso", "workflow"]));
-    assert.deepEqual(names(dir, ".claude", "rules-optional"), []);
+    assert.deepEqual(names(dir, ".claude", "rules-optional"), ["git-pr-rilascio"]);
     assert.match(read(dir, "CLAUDE.md"), /\*\*Profilo:\*\* \[strutturato/);
     assert.ok(existsSync(path.join(dir, "_template", "avvio-progetto.md")));
     assert.ok(existsSync(path.join(dir, "_template", "ci", "ci.yml")));
@@ -67,7 +67,7 @@ test("strutturato fullstack: tutti i moduli in rules, docker in rules-optional, 
     const r = copy(dir, "--profilo", "strutturato", ...FULL, "--opzionali", "feature-workflow");
     assert.equal(r.code, 0, r.err);
     assert.deepEqual(names(dir, ".claude", "rules"), sorted([...ALWAYS, ...PROFILED, ...AREA, "security-avanzata", "security-strutturato"]));
-    assert.deepEqual(names(dir, ".claude", "rules-optional"), ["docker", "feature-workflow"]);
+    assert.deepEqual(names(dir, ".claude", "rules-optional"), ["docker", "feature-workflow", "git-pr-rilascio"]);
     assert.match(read(dir, "CLAUDE.md"), /^- \*\*Profilo:\*\* strutturato /m);
   });
 });
@@ -92,7 +92,7 @@ test("mini: i moduli di profilo vanno in rules-optional; security.md resta sempr
     const r = copy(dir, "--profilo", "mini", "--backend");
     assert.equal(r.code, 0, r.err);
     assert.deepEqual(names(dir, ".claude", "rules"), sorted([...ALWAYS, "backend", "backend-regole", "backend-architecture", "backend-app", "osservabilita"]));
-    assert.deepEqual(names(dir, ".claude", "rules-optional"), sorted([...PROFILED, "docker"]));
+    assert.deepEqual(names(dir, ".claude", "rules-optional"), sorted([...PROFILED, "docker", "git-pr-rilascio"]));
   });
 });
 

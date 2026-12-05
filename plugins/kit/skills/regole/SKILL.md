@@ -60,3 +60,8 @@ Si usa quando il resoconto all'avvio riporta «Domande in sospeso sulla sincroni
 5. Chiudi con il riepilogo. Se le regole sono cambiate, ricorda di chiudere e riaprire Claude Code prima di lavorare. Non creare commit: sono dell'utente.
 
 Il caso C non sostituisce i casi A e B: la prima copia (caso A) e i file di root restano a questa skill, come da `regole`.
+
+## Auto-miglioramento (sempre attivo)
+- Se l'utente corregge il tuo output durante questa skill, o un risultato gli piace in modo particolare, **non modificare questo file di tua iniziativa**. Poni una sola domanda, «Vuoi che questo diventi una regola permanente di questa skill?», riassumendo in una riga la correzione o l'esempio.
+- Solo con un sì esplicito aggiorna il file con lo strumento `anthropic-skills:skill-creator`: inserisci la correzione, la regola o l'esempio nel `SKILL.md` o nel file di riferimento pertinente.
+- Senza un sì esplicito non modificare la skill, nemmeno in parte. Una risposta ambigua non vale come sì: chiedi di nuovo, una domanda per volta.

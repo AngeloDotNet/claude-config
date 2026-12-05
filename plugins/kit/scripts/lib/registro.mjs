@@ -5,6 +5,7 @@
 
 import { createHash } from "node:crypto";
 import path from "node:path";
+import { parseJson } from "./io.mjs";
 import { PROFILES, REFERENCE, isManagedModule } from "./layout.mjs";
 
 export const REGISTRO = ".claude/kit-regole.json";
@@ -40,7 +41,7 @@ export function leggiRegistro(testo) {
   if (testo === null) return { registro: registroVuoto() };
   let r;
   try {
-    r = JSON.parse(testo);
+    r = parseJson(testo);
   } catch {
     return { errore: "il registro .claude/kit-regole.json non è JSON valido" };
   }
