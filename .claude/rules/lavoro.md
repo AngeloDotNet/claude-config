@@ -1,6 +1,6 @@
 # Regole di lavoro con Claude Code
 
-> Versione 1.6 — ultima revisione: 2026-11-27.
+> Versione 1.7 — ultima revisione: 2026-12-02.
 
 > Richiede `core.md`. Modulo breve e sempre caricato: contesto, indagine, review, contenuti non fidati e imprevisti. Non ripete ciò che `core.md` e `git-flusso.md` (profili `standard` e `strutturato`) già dicono.
 
@@ -15,7 +15,7 @@
 1. Riprodurre prima: un test o un comando che fallisce, con l'errore così com'è.
 2. Un'ipotesi alla volta, verificata sul codice o sui log; niente correzioni "a tentativi".
 3. Correggere la causa, non il sintomo; un test di regressione (`qualita.md` §4 (profili `standard` e `strutturato`)). Mai disattivare o allentare un test per far passare la suite.
-4. Se la causa è fuori dall'ambito richiesto, riportarla e aprire una issue per il problema (`core.md` §6.22).
+4. Se la causa è fuori dall'ambito richiesto, riportarla e aprire una issue per il problema (`core.md` §6.22); un problema di sicurezza si segnala solo in chat, mai con una issue.
 
 ## Review prima della PR
 - **PREFER:** `/code-review` sulle modifiche prima di aprire la PR; `/security-review` per i temi sensibili (`security.md`, «Regola operativa»).

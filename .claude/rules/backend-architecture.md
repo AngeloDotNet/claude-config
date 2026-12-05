@@ -3,7 +3,6 @@ paths:
   - "**/*.{cs,csproj,props}"
   - "**/appsettings*.json"
   - "**/NuGet.config"
-  - "**/.editorconfig"
   - "**/global.json"
   - "**/*.sln"
   - "**/*.slnx"
@@ -11,7 +10,7 @@ paths:
 
 # Regole Backend: architettura e accesso ai dati
 
-> Versione 1.3 — ultima revisione: 2026-11-27.
+> Versione 1.4 — ultima revisione: 2026-12-02.
 
 > Richiede `core.md` e `backend.md` (stack, regole comuni, errori e convenzioni). Si carica insieme a `backend.md` sui file `*.cs`, `*.csproj`, `*.props`. Contiene §2a Vertical Slice, §2b Clean Architecture, §2c accesso ai dati e pattern; la numerazione dei paragrafi è quella storica di `backend.md`.
 
@@ -21,7 +20,7 @@ paths:
   - Endpoint Minimal API (che converte il risultato in risposta HTTP con la libreria di gestione errori scelta, es. `httpContext.CreateResponse(result)` in quella di Minerva).
   - DTO di richiesta/risposta (`record`): per feature, ma i file stanno nelle cartelle condivise `Requests/` e `Responses/` del progetto, non dentro la slice (§2).
   - Validatore (`AbstractValidator`): il file sta nella cartella condivisa `Validators/` del progetto, non dentro la slice (§2).
-  - Handler/Service custom dedicato alla feature, che restituisce il tipo di risultato della libreria scelta (es. `Result<T>` o `Result`). La forma (firma, handler o service) è libera: la decide ogni progetto e la annota nel `CLAUDE.md`; se è un service, interfaccia e registrazione nella DI con entrambi i tipi sono obbligatorie (§2, "Service e interfacce"). Resta fermo il divieto di MediatR e di mediator di terze parti.
+  - Handler/Service custom dedicato alla feature, che restituisce il tipo di risultato della libreria scelta (es. `Result<T>` o `Result`). La forma (firma, handler o service) è libera: la decide ogni progetto e la annota nel `CLAUDE.md` (campo «Forma di handler/servizio»); se è un service, interfaccia e registrazione nella DI con entrambi i tipi sono obbligatorie (§2, "Service e interfacce"). Resta fermo il divieto di MediatR e di mediator di terze parti.
   - Classe statica con i metodi di estensione per il mapping manuale.
 - **Dati nelle slice:** la slice usa il `DbContext` direttamente; il repository è opzionale come in Clean, secondo i criteri e la conferma di §2c. Entità, `DbContext` e configurazioni EF stanno in una cartella condivisa (es. `Data/`), mai dentro una slice; le interfacce (anche quella del service della slice) stanno in `Interfaces/` alla radice del progetto, non nella slice; una slice non referenzia un'altra slice: il codice condiviso si estrae in `Common/` o `Shared/` solo quando serve ad almeno due slice.
 

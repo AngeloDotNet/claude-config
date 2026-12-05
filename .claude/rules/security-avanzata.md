@@ -1,6 +1,6 @@
 # Sicurezza avanzata: progettazione, crittografia e test di input
 
-> Versione 2.5 — ultima revisione: 2026-11-27.
+> Versione 2.6 — ultima revisione: 2026-12-02.
 > Richiede `security.md` e `core.md`. Estratto da `security.md` con gli stessi titoli di sezione. Caricato nei profili standard e strutturato. Contiene anche supply chain, rotazione dei segreti, connessione al database e dati personali (base, valgono da `standard`). Le sezioni ASVS, scansione dinamica, mobile, threat model e test di sicurezza automatici sono in `security-strutturato.md` (solo profilo strutturato).
 
 ## Progettazione sicura e fail closed
@@ -29,7 +29,7 @@ Si scrivono nel progetto `IntegrationTests` (vedi `backend-app.md` §4.5) e fann
 - **GitHub Actions:** ogni action di terze parti fissata al commit SHA completo (preso dal repository originale, non da un fork) con la versione in commento; `permissions:` dichiarati in ogni workflow, di default in sola lettura (`contents: read`) con permessi in più solo sul job che li richiede; nessun segreto esposto ai workflow delle PR da fork.
 - **Repository (a cura dell'utente):** protezione del branch `main` e di `develop` (PR obbligatoria, controlli CI richiesti, nessun push diretto) e `CODEOWNERS` per `.github/`, `security.md` e i file di dipendenze. Claude scrive `CODEOWNERS` e i workflow se richiesto; la configurazione su GitHub è dell'utente.
 - **Immagine di release:** SBOM già previsto in `core.md` §5; in più, attestazione di provenienza della build (strumento e licenza da verificare al primo uso, `core.md` §3).
-- **Controllo licenze:** la regola "solo licenze permissive" (`core.md` §3) si verifica con uno strumento gratuito, non a memoria: per npm `license-checker-rseidelsohn` (BSD-3-Clause, versione 5.x; il progetto passerà a `@lizenz/checker`, oggi ancora pre-1.0: valutarlo quando esce la 1.0), per NuGet `nuget-license` di sensslen (Apache-2.0, dotnet tool `nuget-license`; non confonderlo con il vecchio `dotnet-project-licenses`, abbandonato). Il comando e la lista di licenze ammesse stanno nel `CLAUDE.md` o nella CI; una licenza non ammessa o sconosciuta fa fallire il controllo e viene segnalata, non ignorata.
+- **Controllo licenze:** la regola "solo licenze permissive" (`core.md` §3) si verifica con uno strumento gratuito, non a memoria: per npm `license-checker-rseidelsohn` (BSD-3-Clause, versione 5.x; il progetto passerà a `@lizenz/checker`, oggi ancora pre-1.0: valutarlo quando esce la 1.0), per NuGet `nuget-license` di sensslen (Apache-2.0, dotnet tool `nuget-license`; non confonderlo con il vecchio `dotnet-project-licenses`, abbandonato). Il comando e la lista di licenze ammesse stanno nel `CLAUDE.md` (riga «Controllo licenze» della tabella Comandi) e nella CI; una licenza non ammessa o sconosciuta fa fallire il controllo e viene segnalata, non ignorata.
 
 
 ## Database, rotazione e dati personali
@@ -40,6 +40,6 @@ Si scrivono nel progetto `IntegrationTests` (vedi `backend-app.md` §4.5) e fann
 ## GDPR operativo lato server
 Questa sezione vale in ogni profilo in cui il progetto tratta dati personali (ADR 0001, regola 3). Le basi giuridiche, la valutazione d'impatto e gli obblighi verso gli interessati si decidono con il titolare del trattamento, non da Claude.
 - **Inventario dei dati personali:** un elenco di tabelle e campi che contengono dati personali, con categoria, scopo e durata prevista, in un file del progetto (per esempio `docs/dati-personali.md`). Una migrazione che aggiunge dati personali lo aggiorna nello stesso commit.
-- **Retention:** per ogni categoria, il tempo di conservazione è dichiarato nel `CLAUDE.md`. Alla scadenza un job o una procedura cancella o anonimizza i dati, e il comportamento è testato.
+- **Retention:** per ogni categoria, il tempo di conservazione è dichiarato nel `CLAUDE.md` (campo «Retention dei dati personali per categoria»). Alla scadenza un job o una procedura cancella o anonimizza i dati, e il comportamento è testato.
 - **Cancellazione su richiesta:** una procedura (o un endpoint protetto da autorizzazione) cancella o anonimizza i dati di un interessato, incluse le copie nei log, e dichiara la scadenza delle copie nei backup. Un integration test verifica che, dopo la cancellazione, il dato non sia più leggibile dall'applicazione.
 - **Esportazione:** su richiesta dell'interessato, i suoi dati sono consegnati in un formato leggibile (per esempio JSON), solo a lui dopo l'autenticazione, senza dati di altre persone.

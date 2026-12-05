@@ -1,6 +1,6 @@
 # Documentazione: README, changelog, ADR e commenti (versione standard)
 
-> Versione 1.2 — ultima revisione: 2026-11-27.
+> Versione 1.4 — ultima revisione: 2026-12-02.
 > Versione breve per il profilo `standard`, estratto di `core.md` §5b. Il testo completo è in `.claude/rules-optional/dettaglio/documentazione.md`, da leggere su richiesta.
 
 - **Lingua:** quella dichiarata nel `CLAUDE.md` per README e CHANGELOG; nomi di file, identificatori ed endpoint restano nella forma originale.
