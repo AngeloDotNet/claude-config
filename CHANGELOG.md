@@ -2,6 +2,14 @@
 
 Registro delle modifiche alle regole del template: un titolo per giorno, con una sottosezione per intervento (cosa, dove e perché). Più recente in alto. Le voci fino al 15 novembre 2026 sono archiviate in `docs/changelog/` (un file per mese).
 
+## 2026-12-05
+
+### Rilascio 3.7.0
+**Aggiunto:** helper condivisi del plugin `kit` (`lib/io.mjs` per lettura e scrittura JSON atomica con BOM e retry su Windows, `lib/secrets.mjs` per i pattern dei segreti); gestione dei piani come issue padre con il gate della riga `gh`; regola di auto-miglioramento in ogni skill.
+**Modificato:** `git-flusso.md` diviso, con PR, rilascio e skill in `git-pr-rilascio.md` (non caricato da solo); regole e moduli con versione in ogni file; hook e script del plugin adeguati ai nuovi helper.
+**Corretto:** hook più robusti (BOM, stato condiviso, lock, sincronizzazione), aggiramenti dell'hook dei comandi chiusi (virgolette, wrapper, branch, push), falsi positivi dei pattern vietati, messaggi di commit in tutte le forme, scarto delle modifiche sull'intero albero bloccato.
+**Sicurezza:** segreti: token noti (GitHub, Slack, Stripe, npm), file sensibili e scritture da comando; `gh api` e comandi `gh` non ammessi bloccati.
+
 ## 2026-12-03
 
 ### Project del repository per il piano, con il gate della riga gh
