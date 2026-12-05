@@ -5,7 +5,8 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readJson, writeJsonAtomic } from "./io.mjs";
 import os from "node:os";
 import path from "node:path";
 
@@ -92,18 +93,37 @@ export function recordSnapshot(state, cwd, fingerprints) {
 
 export function loadState() {
   try {
-    const state = JSON.parse(readFileSync(STATE_FILE, "utf8"));
+    const state = readJson(STATE_FILE);
     return state && typeof state === "object" && !Array.isArray(state) ? state : {};
   } catch {
     return {};
   }
 }
 
-export function saveState(state) {
+/** Cartella a cui si riferisce una chiave dello stato ("<cartella>" o "<cartella>#marcatore"). */
+const keyFolder = (key) => key.replace(/#[^/]*$/, "");
+
+/**
+ * Salva lo stato. Con `before` (lo stato letto all'inizio, come testo JSON) scrive solo le chiavi cambiate sopra lo
+ * stato attuale su disco, così due sessioni in parallelo non si cancellano a vicenda le voci. Toglie le voci di
+ * cartelle che non esistono più, perché il file non cresca senza limite. Fail-open: se non riesce, si riproverà.
+ */
+export function saveState(state, before = null) {
   try {
-    const tmp = `${STATE_FILE}.${process.pid}.tmp`;
-    writeFileSync(tmp, JSON.stringify(state, null, 2));
-    renameSync(tmp, STATE_FILE);
+    let merged = state;
+    if (before !== null) {
+      const previous = JSON.parse(before);
+      merged = loadState();
+      for (const key of new Set([...Object.keys(previous), ...Object.keys(state)])) {
+        if (JSON.stringify(previous[key]) === JSON.stringify(state[key])) continue;
+        if (key in state) merged[key] = state[key];
+        else delete merged[key];
+      }
+    }
+    for (const key of Object.keys(merged)) {
+      if (!existsSync(keyFolder(key))) delete merged[key];
+    }
+    writeJsonAtomic(STATE_FILE, merged);
   } catch {
     // stato non scrivibile: si riproverà alla prossima volta
   }

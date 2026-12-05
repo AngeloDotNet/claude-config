@@ -19,6 +19,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameS
 import path from "node:path";
 import { compareVersions, ruleVersion } from "./lib/template.mjs";
 import { applica, pianifica } from "./lib/sync.mjs";
+import { readJson } from "./lib/io.mjs";
 import { APPLICABILITA, DETAIL, EXTRA, MANIFEST, PROFILES, REFERENCE, RULES, ROOT_FILES, PROFILE_VALUE, expectedFolder, isManagedModule, modulo } from "./lib/layout.mjs";
 
 
@@ -66,7 +67,7 @@ function loadManifest(template) {
   if (!existsSync(file)) fail(`il template non contiene ${MANIFEST}`);
   let manifest;
   try {
-    manifest = JSON.parse(readFileSync(file, "utf8"));
+    manifest = readJson(file);
   } catch (error) {
     fail(`${MANIFEST} non è JSON valido: ${error.message}`);
   }
@@ -126,7 +127,8 @@ function copyPlan(template, options, moduli) {
   };
 
   if (soloGit) {
-    moduli.filter((m) => m.soloGit).forEach((m) => module(m.nome, RULES));
+    // Un modulo che il template tiene in rules-optional (git-pr-rilascio) resta non caricato anche qui.
+    moduli.filter((m) => m.soloGit).forEach((m) => module(m.nome, m.cartella === "rules-optional" ? EXTRA : RULES));
   } else {
     const selected = moduli.filter((m) => {
       switch (m.applicabilita) {

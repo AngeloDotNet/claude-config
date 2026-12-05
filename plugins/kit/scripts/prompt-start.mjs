@@ -13,7 +13,8 @@
 // - plugin-version (lib/plugin-version.mjs): una volta per sessione e progetto, in ogni progetto,
 //   segnala se il template ha una versione del plugin `kit` più recente di quella in esecuzione.
 // - site-question (core.md §5b, lib/sito.mjs): finché la voce `sito` di ~/.claude/kit-progetti.json
-//   manca o dice `esiste: false` senza `chiesto`, chiede a Claude di domandare se esiste una wiki.
+//   manca o dice `esiste: false` senza `chiesto`, chiede a Claude di domandare se esiste una wiki: una
+//   volta per sessione e mai nel profilo `mini`.
 // Ogni controllo è isolato: una sezione che fallisce non nasconde l'altra. Fail-open: nessun blocco.
 //
 // Registrato in hooks/hooks.json del plugin `kit`. Richiede Node.js.
@@ -27,11 +28,10 @@ import { projectProfile, projectUsesKit } from "./lib/text.mjs";
 
 const REMINDER = `[Regola inviolabile, sempre attiva] Se hai un dubbio, un'ambiguità o più strade ragionevoli, NON decidere in autonomia e NON procedere per assunzione: fermati, poni UNA SOLA domanda (anche con AskUserQuestion: una domanda per chiamata, mai più insieme) e attendi la risposta prima di fare altro che ne dipenda. Dettagli: core.md, sezione in testa e §6 punto 5.`;
 
-const PLAN_REMINDER = ` Per il lavoro non piccolo (workflow.md §6 punto 15c) tieni il piano nella issue padre, con le conclusioni dell'analisi, prima di modificare codice; i problemi trovati lavorando diventano issue senza interrompere il lavoro (workflow.md §6 punti 20-22).`;
+const PLAN_REMINDER = ` Per il lavoro non piccolo (workflow.md §6 punto 15c) tieni il piano nella issue padre, con le conclusioni dell'analisi, prima di modificare codice; i problemi trovati lavorando diventano issue senza interrompere il lavoro, tranne quelli di sicurezza, che si segnalano solo in chat (workflow.md §6 punti 20-22).`;
 
 /** Promemoria di una sola riga: la parte su piano e issue solo dove il profilo la prevede. */
-function reminder(cwd) {
-  const root = repoRoot(cwd);
+function reminder(root) {
   return projectUsesKit(root) && projectProfile(root) !== "mini" ? REMINDER + PLAN_REMINDER : REMINDER;
 }
 
@@ -78,23 +78,27 @@ process.stdin.on("end", () => {
     } catch {
       // stdin non JSON: si usa la cartella corrente
     }
+    // Radice del repository, calcolata una volta: le sezioni lavorano su di essa, così da una sottocartella
+    // (src/Api) il controllo delle regole e quello del template vedono gli stessi file e le stesse chiavi di stato
+    // dell'avvio (lib/avvio.mjs), e non si avvia un processo git per ogni sezione.
+    const root = repoRoot(cwd);
     try {
-      parts[0] = reminder(cwd);
+      parts[0] = reminder(root);
     } catch {
       // resta la sola regola della domanda unica
     }
     const state = loadState();
     const before = JSON.stringify(state);
     // Con la sincronizzazione attiva l'avviso sul template lo dà già l'hook SessionStart (lib/avvio.mjs).
+    const config = readConfig(); // letta una volta per prompt
     const sincronizzata = (() => {
       try {
-        const root = repoRoot(cwd);
-        return sincronizzazioneAttiva(readConfig(), root) && riconosciutoDalKit(root);
+        return sincronizzazioneAttiva(config, root) && riconosciutoDalKit(root);
       } catch {
         return false;
       }
     })();
-    for (const section of [() => rulesChangedSection(cwd, state), () => (sincronizzata ? null : templateSection(cwd, sessionId, state)), () => pluginVersionSection(cwd, sessionId, state), () => siteQuestion(cwd)]) {
+    for (const section of [() => rulesChangedSection(root, state), () => (sincronizzata ? null : templateSection(root, sessionId, state)), () => pluginVersionSection(root, sessionId, state), () => siteQuestion(root, config, root, { sessionId, state })]) {
       try {
         const text = section();
         if (text) parts.push(text);
@@ -102,7 +106,7 @@ process.stdin.on("end", () => {
         // una sezione che fallisce non deve nascondere l'altra
       }
     }
-    if (JSON.stringify(state) !== before) saveState(state);
+    if (JSON.stringify(state) !== before) saveState(state, before);
   } catch {
     // fail-open: resta il promemoria
   }

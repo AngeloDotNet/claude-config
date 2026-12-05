@@ -19,3 +19,9 @@ Non modificare nessun file e non modificare nessuna issue. Rispondi in italiano.
 5. Riassumi in 3-4 righe: ultima sub-issue chiusa, sub-issue in corso, prossima sub-issue, decisioni ancora aperte (dal corpo o dai commenti della issue padre). Leggi tutti i commenti: lo stato valido è quello del più recente, e ciò che un commento successivo supera non si riporta. Con le sub-issue tutte chiuse, al posto della sub-issue in corso e della prossima riporta i punti ancora da fare scritti nell'ultimo commento «Ripartenza» o, se manca, nel corpo; se non ce ne sono, chiedi con una sola domanda se chiudere la issue padre (la chiusura avviene dopo la risposta, fuori da questa skill).
 6. Proponi il primo passo da cui ripartire, con una riga di motivazione.
 7. Fermati e attendi l'ok dell'utente. Non iniziare il passo senza il suo ok. Se hai dubbi su una scelta, fai una sola domanda.
+
+## Auto-miglioramento (sempre attivo)
+- Se l'utente corregge il tuo output durante questa skill, o un risultato gli piace in modo particolare, **non modificare questo file di tua iniziativa**. Poni una sola domanda, «Vuoi che questo diventi una regola permanente di questa skill?», riassumendo in una riga la correzione o l'esempio.
+- Questa skill vieta `Edit` e `Write` (frontmatter `disallowed-tools`): l'aggiornamento, se approvato, si fa con `skill-creator` in una sessione in cui la modifica è consentita, non durante questa esecuzione.
+- Solo con un sì esplicito aggiorna il file con lo strumento `anthropic-skills:skill-creator`: inserisci la correzione, la regola o l'esempio nel `SKILL.md` o nel file di riferimento pertinente.
+- Senza un sì esplicito non modificare la skill, nemmeno in parte. Una risposta ambigua non vale come sì: chiedi di nuovo, una domanda per volta.

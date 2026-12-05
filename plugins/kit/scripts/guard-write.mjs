@@ -1,33 +1,51 @@
 #!/usr/bin/env node
-// Hook PreToolUse su Write, Edit e MultiEdit: unisce due controlli bloccanti (exit 2, motivo su stderr).
+// Hook PreToolUse su Write, Edit, MultiEdit e NotebookEdit: unisce due controlli bloccanti (exit 2, motivo su stderr).
 // I messaggi restano quelli dei singoli controlli, con il loro nome logico: guard-secrets e guard-patterns.
 // - guard-secrets (security.md «Dati e Segreti», qualita.md §0b): blocca la scrittura di segreti reali.
 //   appsettings*.json: valori reali in chiavi come Password, Secret, Token, ApiKey, Key (es. Jwt:Key) o
 //   password in una stringa di connessione; docker-compose*/compose* (.yml e .yaml) e Dockerfile: password o chiavi in chiaro;
-//   qualunque file: chiavi private PEM, chiavi AWS (AKIA…), token JWT completi (esclusi i .md).
-//   Un segnaposto è valido solo se il valore intero ha una forma nota (vedi PLACEHOLDER_FULL).
+//   qualunque file: chiavi private PEM, chiavi AWS (AKIA…), token GitHub, Slack, Stripe di produzione e npm,
+//   AccountKey, token JWT completi (esclusi i .md) (lib/secrets.mjs).
+//   Una chiave conta come segreto se la parola sensibile è in fondo al nome (Password, ClientSecret, SigningKey;
+//   non TokenLifetime o PasswordMinLength). Un segnaposto è valido solo se il valore intero ha una forma nota
+//   (vedi PLACEHOLDER_FULL); ${VAR:-predefinito} vale come segnaposto solo se il predefinito è vuoto o un segnaposto.
 // - guard-patterns (core.md §6, punto 23): blocca i pattern che le regole vietano senza eccezioni.
 //   Una deroga legittima si dichiara nel codice, sulla stessa riga o su quella sopra:
-//   `kit-allow: <id> — <motivo>`. Attivo solo nei progetti con .claude/rules/core.md (lib/text.mjs).
+//   `kit-allow: <id> — <motivo>`. Con Edit vale anche la riga del file sopra il testo modificato. Nei file di codice
+//   i commenti non contano; catch vuoto e SQL raw si cercano anche su più righe. Attivo solo nei progetti con
+//   .claude/rules/core.md, anche da una loro sottocartella (lib/text.mjs).
 // Ogni controllo è isolato: un errore interno in uno non disattiva l'altro. Fail-open: input
 // illeggibile -> nessun blocco.
 //
 // Registrato in hooks/hooks.json del plugin `kit`. Richiede Node.js.
 
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { strongSecretFindings } from "./lib/secrets.mjs";
 import { isWaived, projectUsesKit, writtenText } from "./lib/text.mjs";
 
 // --- guard-secrets ---
 
-const SECRET_KEY_NAME = /password|passwd|pwd|secret|token|apikey|api_key|(^|[:_.])key$/i;
+/**
+ * Nome di chiave che contiene un segreto: la parola sensibile è in fondo all'ultimo segmento del nome
+ * (Password, DbPassword, ClientSecret, AccessToken, ApiKey, SigningKey, API_KEY). Non lo sono TokenLifetime,
+ * PasswordMinLength o Monkey: la parola sensibile non è in fondo, o "key" non è una parola a sé.
+ */
+function isSecretKeyName(name) {
+  const last = name.split(/[:.]/).pop();
+  return /(password|passwd|pwd|secret|token|apikey|api_key)$/i.test(last) || /(^|_)key$/i.test(last) || /(^|[a-z0-9])Key$/.test(last);
+}
 // Il valore deve corrispondere per intero: un segreto reale che contiene "example" non passa.
 const PLACEHOLDER_FULL =
   /^(change[-_]?me[\w-]*|placeholder[\w-]*|replace[\w-]*|your[-_ ][\w -]*|example|\$\{[^}]*\}|\$\{?\w+\}?|%\w+%|<[^>]*>|\*+|x+)$/i;
-const DOCKER_SECRET_ASSIGN = /([A-Za-z_][\w.]*(?:PASSWORD|PASSWD|PWD|SECRET|TOKEN|APIKEY|API_KEY|_KEY))\s*[:=]\s*["']?([^\s"',}#]+)/gi;
+const DOCKER_SECRET_ASSIGN = /([A-Za-z_][\w.]*(?:PASSWORD|PASSWD|PWD|SECRET|TOKEN|APIKEY|API_KEY|_KEY))\s*[:=]\s*["']?(\$\{[^}]*\}|[^\s"',}#]+)/gi;
 
 /** Valore vuoto o segnaposto (corrispondenza intera): non è un segreto reale. */
 function isPlaceholder(value) {
   const v = value.trim();
+  // ${VAR:-predefinito} o ${VAR-predefinito}: conta il predefinito, che finisce nel file come valore reale.
+  const withDefault = /^\$\{\w+:?-(.*)\}$/.exec(v);
+  if (withDefault) return isPlaceholder(withDefault[1]);
   return v === "" || PLACEHOLDER_FULL.test(v);
 }
 
@@ -39,7 +57,7 @@ function secretFindings(file, text) {
   if (/^appsettings(\.[\w.-]+)?\.json$/i.test(base)) {
     for (const m of text.matchAll(/"([^"]*)"\s*:\s*"((?:[^"\\]|\\.)*)"/g)) {
       const [, name, value] = m;
-      if (SECRET_KEY_NAME.test(name) && !isPlaceholder(value)) reasons.push(`valore reale nella chiave "${name}"`);
+      if (isSecretKeyName(name) && !isPlaceholder(value)) reasons.push(`valore reale nella chiave "${name}"`);
     }
     for (const m of text.matchAll(/(?:password|pwd)\s*=\s*([^;"]*)/gi)) {
       if (!isPlaceholder(m[1])) reasons.push("password reale in una stringa di connessione");
@@ -52,11 +70,7 @@ function secretFindings(file, text) {
     }
   }
 
-  if (/-----BEGIN ([A-Z0-9]+ )?PRIVATE KEY-----/.test(text)) reasons.push("chiave privata PEM");
-  if (/\bAKIA[0-9A-Z]{16}\b/.test(text)) reasons.push("chiave di accesso AWS");
-  if (!/\.md$/i.test(base) && /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/.test(text)) {
-    reasons.push("token JWT completo");
-  }
+  reasons.push(...strongSecretFindings(text, { withJwt: !/\.md$/i.test(base) }));
 
   return reasons;
 }
@@ -69,7 +83,8 @@ const RULES = [
   {
     id: "skip",
     files: TEST_FILE,
-    re: /\[(?:Fact|Theory)\s*\(\s*Skip\b|\[Ignore\b|\b(?:it|test|describe)\.skip\s*\(|\b(?:xit|xdescribe|fit|fdescribe)\s*\(|\.only\s*\(/,
+    // fit( e .only( solo come funzioni di test: non fitAddon.fit() né Object.only().
+    re: /\[(?:Fact|Theory)\s*\(\s*Skip\b|\[Ignore\b|\b(?:it|test|describe|context)\.(?:skip|only)\s*\(|(?<![.\w$])(?:xit|xdescribe|fit|fdescribe)\s*\(/,
     why: "test saltato o isolato (qualita.md §4: mai skip, Ignore o soglie abbassate)",
   },
   {
@@ -81,7 +96,7 @@ const RULES = [
   {
     id: "libreria-vietata",
     files: /(package\.json|\.csproj|\.props)$/i,
-    re: /"(jest|karma|jasmine|jasmine-core|@types\/jest|@types\/jasmine|karma-[\w-]+|jest-[\w-]+)"\s*:|<PackageReference[^>]*\bInclude="(MediatR|AutoMapper)[^"]*"/i,
+    re: /"(jest|karma|jasmine|jasmine-core|@types\/jest|@types\/jasmine|karma-[\w-]+|jest-[\w-]+)"\s*:|<Package(?:Reference|Version)[^>]*\bInclude="(MediatR|AutoMapper)[^"]*"/i,
     why: "libreria vietata (core.md §2 e §6.2: niente MediatR, AutoMapper, Jest, Karma, Jasmine)",
   },
   {
@@ -93,14 +108,17 @@ const RULES = [
   {
     id: "api-vietata",
     files: /\.(cs|ts|js)$/i,
-    re: /AllowAnyOrigin\s*\(|BinaryFormatter|\bMD5\.Create\s*\(|\bSHA1\.Create\s*\(|\bMD5CryptoServiceProvider\b|\bSHA1Managed\b|\beval\s*\(/,
+    // eval( come funzione globale: non page.$eval( né metodo di un oggetto.
+    re: /AllowAnyOrigin\s*\(|BinaryFormatter|\bMD5\.Create\s*\(|\bSHA1\.Create\s*\(|\bMD5CryptoServiceProvider\b|\bSHA1Managed\b|(?<![.\w$])eval\s*\(/,
     why: "API vietata (security-backend.md: CORS con AllowAnyOrigin, deserializzazione con BinaryFormatter, hash MD5/SHA1, eval)",
   },
   {
     id: "sql-interpolato",
     files: /\.cs$/i,
-    re: /\b(?:FromSql|ExecuteSql)Raw\s*\(\s*\$"/,
-    why: "SQL costruito con interpolazione (security-backend.md: query parametrizzate, mai input concatenato)",
+    // Anche Async, l'interpolazione su più righe ($@"", @$"", $""") e la concatenazione con +.
+    re: /\b(?:FromSql|ExecuteSql)Raw(?:Async)?\s*\(\s*(?:\$@?"|@\$"|"(?:[^"\\\n]|\\.)*"\s*\+)/,
+    multiline: true,
+    why: "SQL costruito con interpolazione o concatenazione (security-backend.md: query parametrizzate, mai input concatenato)",
   },
   {
     id: "npm-install",
@@ -117,21 +135,71 @@ const RULES = [
   {
     id: "catch-vuoto",
     files: /\.cs$/i,
+    // Anche in stile Allman: catch (X e)⏎{⏎}.
     re: /\bcatch\s*(?:\([^)]*\))?\s*\{\s*\}/,
+    multiline: true,
     why: "catch vuoto che ingoia l'errore (backend-app.md §4: nessun try/catch che ingoia un'eccezione senza motivo e senza log)",
   },
 ];
 
-/** Violazioni per il file e il testo scritti (lista vuota = nulla da bloccare). */
-function violations(file, text) {
+const CODE_FILE = /\.(cs|ts|tsx|js|mjs)$/i;
+
+/**
+ * Riga di codice senza i commenti: righe di solo commento (//, /*, *) vuote, e il testo dopo // tolto (non dopo
+ * ":" come in https://). Così una regola non scatta su un commento che nomina il pattern vietato.
+ */
+function codeOnly(file, line) {
+  if (!CODE_FILE.test(file)) return line;
+  if (/^\s*(\/\/|\/\*|\*)/.test(line)) return "";
+  return line.replace(/(^|[^:])\/\/.*$/, "$1");
+}
+
+/**
+ * Violazioni per il file e il testo scritti (lista vuota = nulla da bloccare). `above` è il testo del file prima
+ * del punto modificato (solo con Edit): la sua ultima riga, unita all'inizio della prima riga modificata, vale
+ * per la deroga kit-allow ma non per la ricerca del pattern.
+ */
+function violations(file, text, above = null) {
   const lines = text.split("\n");
+  const code = lines.map((line) => codeOnly(file, line));
+  let waiverLines = lines;
+  let offset = 0;
+  if (above !== null) {
+    const before = above.split("\n");
+    const partial = before.pop(); // inizio della riga in cui comincia la modifica
+    waiverLines = [before.pop() ?? "", partial + lines[0], ...lines.slice(1)];
+    offset = 1;
+  }
+  const waived = (i, id) => isWaived(waiverLines, i + offset, id);
   const out = [];
   for (const rule of RULES) {
     if (!rule.files.test(file)) continue;
-    const index = lines.findIndex((line, i) => rule.re.test(line) && !isWaived(lines, i, rule.id));
+    let index = -1;
+    if (rule.multiline) {
+      const joined = code.join("\n");
+      const re = new RegExp(rule.re.source, rule.re.flags.includes("g") ? rule.re.flags : rule.re.flags + "g");
+      for (const m of joined.matchAll(re)) {
+        const at = joined.slice(0, m.index).split("\n").length - 1;
+        if (!waived(at, rule.id)) {
+          index = at;
+          break;
+        }
+      }
+    } else {
+      index = code.findIndex((line, i) => rule.re.test(line) && !waived(i, rule.id));
+    }
     if (index >= 0) out.push({ id: rule.id, why: rule.why, line: index + 1 });
   }
   return out;
+}
+
+/** Con Edit, il testo del file prima di old_string (per leggere la deroga sulla riga sopra); null se non leggibile. */
+function textAbove(input, file) {
+  const oldString = input?.tool_input?.old_string;
+  if (typeof oldString !== "string" || !oldString || !existsSync(file)) return null;
+  const content = readFileSync(file, "utf8");
+  const at = content.indexOf(oldString);
+  return at < 0 ? null : content.slice(0, at);
 }
 
 // --- ingresso ---
@@ -157,7 +225,13 @@ function blockingMessages(input, file) {
 
   try {
     if (projectUsesKit(cwd)) {
-      const found = violations(file, text);
+      let above = null;
+      try {
+        above = textAbove(input, path.resolve(cwd, file));
+      } catch {
+        // file non leggibile: si controlla solo il nuovo testo
+      }
+      const found = violations(file, text, above);
       if (found.length) {
         const msg = found
           .map((v) => `regola "${v.id}" (riga ${v.line}): ${v.why}. Se è un'eccezione legittima, scrivi sulla stessa riga o su quella sopra: kit-allow: ${v.id} — <motivo>`)
@@ -179,7 +253,9 @@ process.stdin.on("end", () => {
   let messages = [];
   try {
     const input = JSON.parse(raw);
-    const file = typeof input?.tool_input?.file_path === "string" ? input.tool_input.file_path : "";
+    // NotebookEdit indica il file con notebook_path.
+    const target = input?.tool_input?.file_path ?? input?.tool_input?.notebook_path;
+    const file = typeof target === "string" ? target : "";
     if (file) messages = blockingMessages(input, file);
   } catch {
     process.exit(0);

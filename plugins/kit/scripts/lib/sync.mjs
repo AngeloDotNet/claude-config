@@ -429,18 +429,36 @@ function nomeLibero(repo, base) {
 const dataIso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const stampa = (d) => `${dataIso(d)}-${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}`;
 
-/** Lock di sincronizzazione: un solo processo alla volta; un lock più vecchio di 10 minuti è scaduto. */
+/** true se il processo `pid` esiste ancora (EPERM: esiste ma è di un altro utente). */
+function processoVivo(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return error.code === "EPERM";
+  }
+}
+
+/**
+ * Lock di sincronizzazione: un solo processo alla volta. Il file contiene il PID di chi lo tiene: se quel processo
+ * non esiste più (per esempio l'hook SessionStart fermato dal timeout) il lock è scaduto subito; altrimenti dopo
+ * 10 minuti, come per un lock senza PID leggibile.
+ */
 function acquisisci(target, now) {
   const full = sicuro(target, LOCK);
   mkdirSync(path.dirname(full), { recursive: true });
   for (let tentativo = 0; tentativo < 2; tentativo++) {
     try {
-      closeSync(openSync(full, "wx"));
+      const fd = openSync(full, "wx");
+      writeFileSync(fd, String(process.pid));
+      closeSync(fd);
       return full;
     } catch (error) {
       if (error.code !== "EEXIST") throw error;
+      const pid = Number.parseInt(readFileSync(full, "utf8"), 10);
+      const orfano = Number.isInteger(pid) && pid > 0 && pid !== process.pid && !processoVivo(pid);
       const eta = now.getTime() - statSync(full).mtimeMs;
-      if (eta < LOCK_SCADUTO_MS) return null;
+      if (!orfano && eta < LOCK_SCADUTO_MS) return null;
       unlinkSync(full);
     }
   }
@@ -462,8 +480,11 @@ export function applica(piano, { target, now = new Date(), scrivi = scriviDefaul
   if (piano.stato !== "pronto") return { stato: "non-applicata", motivo: piano.motivo };
   const lock = acquisisci(target, now);
   if (lock === null) return { stato: "non-applicata", motivo: "sincronizzazione già in corso in un'altra sessione" };
+  // Branch di partenza, per tornarci se le scritture vanno annullate dopo la creazione del branch di lavoro.
+  let partenza = null;
   try {
     if (piano.branch) {
+      partenza = git(target, ["rev-parse", "--abbrev-ref", "HEAD"])?.trim() || null;
       const ok = git(target, ["checkout", "-q", "-b", piano.branch.nome, piano.branch.da]);
       if (ok === null) return { stato: "non-applicata", motivo: `impossibile creare il branch ${piano.branch.nome}` };
     }
@@ -518,6 +539,10 @@ export function applica(piano, { target, now = new Date(), scrivi = scriviDefaul
       }
     } catch (error) {
       for (const op of fatte.reverse()) op.annulla();
+      // Il branch di lavoro appena creato non ha commit: si torna al branch di partenza e lo si toglie.
+      if (piano.branch && partenza && partenza !== "HEAD") {
+        if (git(target, ["checkout", "-q", partenza]) !== null) git(target, ["branch", "-q", "-D", piano.branch.nome]);
+      }
       return { stato: "annullata", motivo: `errore durante la scrittura, nessuna modifica resta: ${error.message}` };
     }
     return {
