@@ -115,3 +115,20 @@ test("una cartella che non è un repository git non dà tag", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("lettura in blocco dal tag (ls-tree e cat-file --batch): accenti, file vuoti, assenti e manifest con BOM", () => {
+  withRepo((repo) => {
+    commit(repo, "_template/moduli.json", "﻿" + manifest("core.md"));
+    commit(repo, ".claude/rules/core.md", "# Regole è già più «chiare»\nRiga due\n");
+    commit(repo, ".claude/rules/vuoto.md", "");
+    commit(repo, "docs/altro.md", "fuori dal blocco\n");
+    git(repo, "tag", "1.0.0");
+    writeFileSync(path.join(repo, ".claude/rules/core.md"), "modificato sul disco\n");
+    const source = releaseSource(repo);
+    assert.equal(source.errore, undefined, source.errore);
+    assert.equal(source.leggi(".claude/rules/core.md"), "# Regole è già più «chiare»\nRiga due\n");
+    assert.equal(source.leggi(".claude/rules/vuoto.md"), "");
+    assert.equal(source.leggi(".claude/rules/assente.md"), null);
+    assert.equal(source.leggi("docs/altro.md"), "fuori dal blocco\n");
+  });
+});

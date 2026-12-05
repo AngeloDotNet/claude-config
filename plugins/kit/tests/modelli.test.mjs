@@ -91,6 +91,13 @@ describe("sequenza e testo", () => {
     assert.equal(hasModelChange(rows), false);
   });
 
+  test("un modello diverso solo nei subagent: nessun cambio (l'avviso riguarda la conversazione principale)", () => {
+    const rows = readModelRows(
+      writeTranscript(path.join(sandbox(), "t.jsonl"), [reply(SONNET, T1), reply(HAIKU, T2, { isSidechain: true }), reply(SONNET, T3)])
+    );
+    assert.equal(hasModelChange(rows), false);
+  });
+
   test("più modelli: una voce per ogni cambio di modello o di origine, con ora locale e nome breve", () => {
     const rows = readModelRows(mixed(sandbox()));
     assert.equal(hasModelChange(rows), true);
