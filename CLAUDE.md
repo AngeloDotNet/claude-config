@@ -12,7 +12,7 @@ Questo file PREVALE sulle regole globali in caso di conflitto. Tienilo breve: so
 Nel dubbio Claude **non decide in autonomia**: pone **una sola domanda alla volta** e **attende la risposta**. Il testo completo, con le eccezioni, è in `core.md` (sezione in testa e §6, punto 5), che prevale su questo riepilogo solo per i dettagli.
 
 ## Regole
-I moduli sono in `.claude/rules/` e Claude Code li carica da solo. Sempre caricati: `core.md` (con le regole minime di Git, §5c), `lavoro.md` e `security.md`; nei profili standard e strutturato anche `workflow.md`, `qualita.md`, `git-flusso.md`, `documentazione.md` e `security-avanzata.md`; `operativita.md` solo sui file `.github/**` (il profilo `mini` li sposta in `.claude/rules-optional/`; lo `standard` usa per quattro moduli le versioni brevi di `_template/rules-standard/`, con il testo completo in `.claude/rules-optional/dettaglio/`); `security-strutturato.md` solo nel profilo `strutturato`. Caricati solo sui file corrispondenti (`paths:` nell'intestazione): `contratto.md` (backend e frontend), `frontend.md`, `frontend-angular.md` e `frontend-sicurezza-test.md` (`**/*.{ts,html,css,scss}`, `angular.json`, `tsconfig*.json`), `backend.md`, `backend-regole.md`, `backend-architecture.md` e `backend-app.md` (`**/*.{cs,csproj,props}`), `operativita.md` (`**/.github/**`), `osservabilita.md` (`**/*.{cs,csproj,props}`, Dockerfile, compose, `observability/`), `security-backend.md` (come i moduli backend) e le regole di sicurezza frontend sono nella §9 di `frontend.md`. I moduli opzionali stanno in `.claude/rules-optional/` (non si caricano) e si attivano spostandoli in `.claude/rules/` e annotandolo qui: `feature-workflow.md`, `backend-email.md`, `backend-infra.md`, `mobile.md` (solo se il progetto ha un client mobile), `docker.md` (solo su richiesta esplicita). Per verificare cosa è caricato: `/context`. Non aggiungere altri `.md` in `.claude/rules/` se non sono regole: vengono caricati tutti.
+I moduli sono in `.claude/rules/` e Claude Code li carica da solo. Sempre caricati: `core.md` (con le regole minime di Git, §5c), `lavoro.md` e `security.md`; nei profili standard e strutturato anche `workflow.md`, `qualita.md`, `git-flusso.md`, `documentazione.md` e `security-avanzata.md`; `operativita.md` solo sui file `.github/**` (il profilo `mini` li sposta in `.claude/rules-optional/`; lo `standard` usa per quattro moduli le versioni brevi di `_template/rules-standard/`, con il testo completo in `.claude/rules-optional/dettaglio/`); `security-strutturato.md` solo nel profilo `strutturato`. Caricati solo sui file corrispondenti (`paths:` nell'intestazione): `contratto.md` (backend e frontend), `frontend.md`, `frontend-angular.md` e `frontend-sicurezza-test.md` (`**/*.{ts,html,css,scss}`, `angular.json`, `tsconfig*.json`), `backend.md`, `backend-regole.md`, `backend-architecture.md` e `backend-app.md` (`**/*.{cs,csproj,props}`), `operativita.md` (`**/.github/**`), `osservabilita.md` (`**/*.{cs,csproj,props}`, Dockerfile, compose, `observability/`), `security-backend.md` (come i moduli backend) e le regole di sicurezza frontend sono nella §9 di `frontend.md`. I moduli opzionali stanno in `.claude/rules-optional/` (non si caricano) e si attivano spostandoli in `.claude/rules/` e annotandolo qui: `feature-workflow.md`, `backend-email.md`, `backend-infra.md`, `mobile.md` (solo se il progetto ha un client mobile), `docker.md` (solo su richiesta esplicita). Fa eccezione `git-pr-rilascio.md` (pull request, rilascio, skill), che resta sempre in `.claude/rules-optional/` e si legge con `Read` prima di una PR, un tag o un rilascio. Per verificare cosa è caricato: `/context`. Non aggiungere altri `.md` in `.claude/rules/` se non sono regole: vengono caricati tutti.
 
 Con la sincronizzazione attiva per il progetto (`"sincronizzazione": true` nella sua voce di `~/.claude/kit-progetti.json`, spenta per default) le regole si allineano da sole all'avvio della sessione; le domande in sospeso si risolvono una alla volta con `/kit:regole` (caso C).
 
@@ -21,10 +21,10 @@ Con la sincronizzazione attiva per il progetto (`"sincronizzazione": true` nella
 
 ## Progetto
 - **Profilo:** [strutturato (default) | standard | mini] — `mini` (script, tool interno, prototipo) sposta in `.claude/rules-optional/` `workflow.md`, `qualita.md`, `git-flusso.md`, `documentazione.md`, `operativita.md`, `security-avanzata.md` e `security-strutturato.md`; `standard` sposta `security-strutturato.md`; `strutturato` tiene tutto in `.claude/rules/` (vedi `docs/adr/0001-profili.md`). Chiesto una volta; un progetto senza dichiarazione è `strutturato`.
-- **Default del profilo `mini`** (approvati dall'utente, `core.md` §6.5): con `mini` le voci marcate «chiesto, non presunto» prendono il default qui sotto, senza domanda, e il campo nel `CLAUDE.md` riporta il default. Restano da chiedere: Livello ASVS, Architettura backend, Database, Tecnologia frontend, Sviluppo mobile.
+- **Default del profilo `mini`** (approvati dall'utente, `core.md` §6.5): con `mini` le voci marcate «chiesto, non presunto» prendono il default qui sotto, senza domanda, e il campo nel `CLAUDE.md` riporta il default. Restano da chiedere: Architettura backend, Database, Tecnologia frontend, Sviluppo mobile.
   - Sicurezza backend: nessuna (endpoint pubblici) · Esposizione OpenAPI: solo Development · ORM: EF Core · Validazione: FluentValidation · Database nei test: nessuno · Mock EF nei test unitari: no · Multi-tenancy: no · Soft delete: no · Cache: nessuna · File storage: non usato · Invio email: non previsto · Messaggistica: non usata · Job in background: non usati · Logging: provider standard .NET · Osservabilità: nessuna · Backup, RPO/RTO e DAST: nessuno (fuori ambito) · Eccezioni, CSP, JWT, sessione SPA, micro frontend, SSR, Tailwind: no/default · Preferenze, lingue, temi, browser: default delle regole.
 - **Scopo:** [una frase: cosa fa l'applicazione e per chi]
-- **Tipo:** [fullstack | solo API | solo frontend | solo Git (progetto esistente)]
+- **Tipo:** [fullstack | solo API | solo frontend | solo Git (progetto esistente)] — le voci che non riguardano il tipo si compilano con `non applicabile (tipo)` all'avvio, senza domanda (`avvio-progetto.md` §1b)
 - **Stato:** [nuovo progetto | esistente] — se esistente, NON migrare a zoneless né ristrutturare senza chiedere.
 
 ## Scelte architetturali (decise una volta per progetto)
@@ -33,6 +33,7 @@ Con la sincronizzazione attiva per il progetto (`"sincronizzazione": true` nella
 - **Entità di riferimento (solo se si usa `feature-workflow.md`):** [nessuna ancora | `NomeEntità`] — spunto di configurazione per le nuove entità, **non un modello da clonare**: se ne riprendono le convenzioni (interfaccia/classe base per l'id, audit, soft delete, tenant, configurazione EF, forma di DTO/endpoint/UI), non campi né regole di business; vedi `feature-workflow.md` §1.
 - **Modello del dominio (se Clean):** [anemico per i CRUD (default) | ricco: entità/aggregati: ..] (valutato a ogni progetto, non presunto; vedi `backend-architecture.md` §2b)
 - **Repository (Clean e Vertical Slice):** [no (default) | sì: per aggregato o generico `IRepository<T>`, motivo, ambito] (valutato a ogni progetto, non presunto; vedi `backend-architecture.md` §2b e §2c)
+- **Forma di handler/servizio:** [handler dedicato alla feature | service con interfaccia registrata nella DI | altra firma: ..] (decisa una volta per progetto; vedi `backend-architecture.md` §2a)
 - **Specification pattern:** [no (default: metodi di estensione su `IQueryable<T>`) | sì: motivo, ambito] (valutato a ogni progetto, non presunto; vedi `backend-architecture.md` §2c)
 - **Gestione errori/risultati:** OperationResults (Marco Minerva) — scelta fissa; la variante AppEngine è sospesa fino a nuova modifica delle regole (vedi `backend.md` §1)
 - **Validazione backend:** [FluentValidation (default, preferita alle Data Annotation) | deroga: .. (motivo)]
@@ -42,11 +43,13 @@ Con la sincronizzazione attiva per il progetto (`"sincronizzazione": true` nella
 - **ORM:** [EF Core (default) | Dapper | EF Core + Dapper per: ..] (chiesto, non presunto; Dapper si valuta ogni volta)
 - **Database:** [SQL Server | PostgreSQL] — versione [..] (chiesto, non presunto)
 - **Database nei test:** [nessuno | progetto `IntegrationTests` con database reale di prova (stesso motore, istanza: ..., un database per esecuzione) | SQLite] (chiesto, non presunto)
+- **Struttura degli unit test:** [Clean: un progetto per livello `[Solution].UnitTests.<Livello>` + `Architecture` (+ `Shared` se serve) | Vertical Slice: unico `[Solution].UnitTests`] (vedi `qualita.md` §4)
 - **Mock EF nei test unitari:** [no (default) | sì: mock di `DbContext` e `DbSet` solo per la logica che non tocca il `DbContext`; i servizi che lo usano restano sul database reale] (chiesto, non presunto; vedi `backend-app.md` §4.5)
-- **Multi-tenancy:** [no | sì, per colonna `TenantId` con global query filter]
+- **Multi-tenancy:** [no | sì, per colonna `TenantId` con global query filter] — Row-Level Security sul database: [no | sì] (vedi `security-backend.md`)
+- **Retention dei dati personali per categoria:** [nessun dato personale | categoria: durata, cancellazione o anonimizzazione (job o procedura)] (vedi `security-avanzata.md`, «GDPR operativo lato server»)
 - **Soft delete:** [no | sì]
 - **Sicurezza backend:** [da chiedere a Claude | nessuna (endpoint pubblici) | ASP.NET Core Identity | Keycloak o altro IdP self-hosted gratuito]
-- **Livello ASVS:** [1 | 2 | 3] (chiesto, non presunto; vedi `security-strutturato.md`)
+- **Livello ASVS:** [1 | 2 | 3 | non applicato (profilo `standard` o `mini`)] (chiesto, non presunto, solo nel profilo `strutturato`; vedi `security-strutturato.md`)
 - **Indirizzo pubblico e host ammessi:** `App:PublicBaseUrl` [dominio pubblico], `AllowedHosts` [elenco] (chiesto, non presunto; valori reali da variabile d'ambiente; vedi `security-backend.md`, «Host header e URL assoluti»)
 - **Utenti del database:** applicativo (senza DDL) e utente separato per le migrazioni (`ConnectionStrings:Migrations`), valori solo da variabili d'ambiente valorizzate da `.env`, elencati in `.env.example`; connessione cifrata [Encrypt=True | SslMode=VerifyFull], CA fidata [..] (chiesto, non presunto; vedi `backend-app.md` §4.4)
 - **Upload di file:** [non previsto | previsto: tipi ammessi, limiti, antivirus/disarmo dei contenuti sì/no] (chiesto, non presunto; vedi `security-backend.md`, «Upload e parsing di file»)
@@ -54,7 +57,7 @@ Con la sincronizzazione attiva per il progetto (`"sincronizzazione": true` nella
 - **Limiti e rate limiting:** `pageSize` predefinito e massimo [20 / 100 | ..], limiti per IP e per utente [..], timeout database e HTTP [..] (concordati, non presunti; vedi `security-backend.md`, «Abuso di risorse»)
 - **Allerta sugli eventi di sicurezza:** [solo log strutturati, controllati da: .. | alert su Grafana/Prometheus, canale: ..]; retention dei log di audit [..] (concordata, non presunta; vedi `security-strutturato.md`, «Log di sicurezza e allerta»)
 - **DAST (OWASP ZAP baseline):** [no | sì, in CI su istanza di prova] (opzionale; vedi `security-strutturato.md`, «Scansione dinamica, segnalazioni e risposta agli incidenti»); `SECURITY.md` e `docs/runbook-sicurezza.md` [presenti | da creare]
-- **CSP della SPA statica:** [hash alla build con `autoCsp` (default) | nonce inserito dal server | deroga: ..] (vedi `security-backend.md`, «Protezione dell'API»)
+- **CSP della SPA statica:** [hash alla build con `autoCsp` (default) | nonce inserito dal server | deroga: ..] — `style-src` con PrimeNG styled: [`'unsafe-inline'` solo per gli stili (deroga motivata, con la SPA statica) | nonce passato a PrimeNG (con `index.html` dinamico) | non usato] (vedi `security-backend.md`, «Protezione dell'API»)
 - **Token JWT (se Identity e solo API):** [no | sì — ciclo di vita: solo creazione e verifica | anche rinnovo | anche rinnovo e revoca; algoritmo, durata access token]
 - **Granularità (se Identity):** [solo autenticazione | ruoli | policy/claim | permessi granulari] — extra: [registrazione, conferma email, reset password, MFA, login esterni, lockout, multi-tenancy, UI amministrativa]
 - **Sessione SPA (se c'è un frontend con autenticazione):** [cookie HttpOnly | BFF]
@@ -86,7 +89,7 @@ Con la sincronizzazione attiva per il progetto (`"sincronizzazione": true` nella
 ## Comandi
 | Azione | Comando |
 |---|---|
-| Avvio ambiente locale (Redis, RabbitMQ; il DB è preesistente) | `docker compose up -d` |
+| Avvio ambiente locale (Redis, RabbitMQ; il DB è preesistente) | [`docker compose up -d` (solo con Docker, `docker.md` attivo) | nessuno: servizi già disponibili | altro: ..] |
 | Build backend | `dotnet build` |
 | Test backend | `dotnet test` |
 | Formattazione backend | `dotnet format --verify-no-changes --no-restore` |
@@ -100,6 +103,7 @@ Con la sincronizzazione attiva per il progetto (`"sincronizzazione": true` nella
 | Build di produzione frontend | `npm run build` |
 | Formattazione frontend | `npx prettier --check .` |
 | Audit pacchetti npm | `npm audit --audit-level=high` |
+| Controllo licenze | `[npx license-checker-rseidelsohn ... | dotnet nuget-license ...]` (licenze ammesse: ..; vedi `security-avanzata.md`, «Supply chain») |
 | Test E2E | `npx playwright test` |
 | Generazione client API | `[comando NSwag / OpenAPI Generator]` |
 | Nuova migrazione EF | `dotnet ef migrations add [Nome] --project [..] --startup-project [..]` |
@@ -116,6 +120,7 @@ Con la sincronizzazione attiva per il progetto (`"sincronizzazione": true` nella
 - **Backup:** [da valutare in ogni progetto: servizio `db-backup` generato (dump pianificato (default) | PITR con pgBackRest) | già coperto sul server, nessun servizio generato] — frequenza [..], pianificazione e copia fuori host a cura dell'utente
 - **RPO / RTO e retention backup:** [..]
 - **Scadenza/rotazione segreti:** [..]
+- **Monitor esterno e health check:** [no | sì: `/health/live` e `/health/ready`, monitor: ..] (concordato, non presunto; vedi `backend-regole.md` §2 e, con Docker, `docker.md`)
 - **Soglie di performance diverse dal default:** [nessuna | ...]
 
 ## Git
@@ -136,6 +141,7 @@ Con la sincronizzazione attiva per il progetto (`"sincronizzazione": true` nella
 - [nessuna]
 <!-- GitHub CLI: riga fissa letta dal hook guard-commands (git-flusso.md, «Integrazione GitHub»). Si scrive con la risposta dell'utente alla domanda unica per progetto, aggiungendo la data tra parentesi. Push e tag non la richiedono. -->
 - **GitHub CLI (gh) installata:** sì (2026-11-08)
+- **GitHub Project del repository:** sì (2026-12-03)
 
 ## Note per Claude
 - [Particolarità del dominio, termini di business, vincoli del cliente, aree del codice delicate]

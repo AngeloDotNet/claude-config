@@ -63,19 +63,23 @@ Se l'utente risponde in modo vago, Claude richiede la scelta: non decide al suo 
 ## 1b. Decisioni «chiesto, non presunto» durante il lavoro
 Oltre alle domande di avvio, queste scelte non si presumono né si copiano dal progetto precedente: quando il lavoro le rende rilevanti e il campo del `CLAUDE.md` è ancora un segnaposto, Claude le chiede **una per volta** (con opzioni, pro e contro e una raccomandazione) e scrive la risposta nel campo indicato. Se il campo è già compilato non le richiede. Il campo del `CLAUDE.md` e la regola che la motiva sono la fonte; questa tabella serve solo a trovarli. Con il profilo `mini` (deroga approvata, `core.md` §6.5) le voci di questa tabella non si chiedono e prendono il default della riga «Default del profilo `mini`» nel `CLAUDE.md`; restano da chiedere «Livello ASVS», «Architettura backend», «Database», «Tecnologia frontend» e «Sviluppo mobile».
 
+**Chiusura per tipo di progetto (all'avvio, senza domanda):** le voci che non riguardano il «Tipo» del progetto si compilano subito con `non applicabile (tipo)` e non si chiedono più. **Solo frontend:** le voci backend (architettura, livelli Clean, modello del dominio, repository, Specification, forma di handler/servizio, struttura degli unit test, validazione, OpenAPI, ORM, database e test sul database, mock EF, multi-tenancy, sicurezza backend, indirizzo pubblico, utenti del database, upload, limiti, JWT, granularità, cache, file storage, email, messaggistica, job, outbox, SMTP di prova, monitor esterno). **Solo API:** le voci frontend (tecnologia frontend, `npm ci --ignore-scripts`, CSP della SPA, sessione SPA, preferenze utente, temi, Tailwind, SSR/PWA, browser, micro frontend, prefisso e naming Angular). **Solo Git:** tutte le voci di backend e frontend. «Sviluppo mobile» resta da chiedere anche in un progetto solo API, perché un client mobile può usarne le API. Se il tipo cambia, le voci tornano a segnaposto e si chiedono quando servono.
+
 | Decisione | Campo del `CLAUDE.md` | Regola |
 |---|---|---|
 | Architettura backend (Vertical Slice o Clean) | «Architettura backend» | `core.md` §6.4, `backend-architecture.md` |
 | Modello del dominio, repository, Specification | «Modello del dominio», «Repository», «Specification pattern» | `backend-architecture.md` §2b e §2c |
 | ORM (EF Core o Dapper) | «ORM» | `backend.md` §1 |
 | Motore del database e versione | «Database» | `backend.md` §1 |
+| Forma di handler/servizio | «Forma di handler/servizio» | `backend-architecture.md` §2a |
+| Struttura degli unit test | «Struttura degli unit test» | `qualita.md` §4 |
 | Database e mock EF nei test | «Database nei test», «Mock EF nei test unitari» | `qualita.md` §4, `backend-app.md` §4.5 |
 | Utenti del database e connessione cifrata | «Utenti del database» | `backend-app.md` §4.4 |
 | Esposizione del documento OpenAPI | «Esposizione del documento OpenAPI» | `backend-regole.md` §2 |
 | Tecnologia frontend e sviluppo mobile | «Tecnologia frontend», «Sviluppo mobile» | questo file, §1 |
 | Micro frontend | «Micro frontend» | `frontend.md` §12 |
 | Autenticazione e autorizzazione (se serve, JWT, granularità, sessione SPA) | «Sicurezza backend», «Token JWT», «Granularità», «Sessione SPA» | `security-backend.md`, «Autenticazione e Autorizzazione» |
-| Livello ASVS | «Livello ASVS» | `security-strutturato.md` |
+| Livello ASVS (solo profilo `strutturato`) | «Livello ASVS» | `security-strutturato.md` |
 | Indirizzo pubblico e host ammessi | «Indirizzo pubblico e host ammessi» | `security-backend.md`, «Host header e URL assoluti» |
 | Upload di file | «Upload di file» | `security-backend.md`, «Upload e parsing di file» |
 | Limiti, paginazione e rate limiting | «Limiti e rate limiting» | `security-backend.md`, «Abuso di risorse» |
@@ -84,6 +88,9 @@ Oltre alle domande di avvio, queste scelte non si presumono né si copiano dal p
 | Eccezioni a `npm ci --ignore-scripts` | «Eccezioni a `npm ci --ignore-scripts`» | `security-avanzata.md`, «Supply chain» |
 | Logging (provider, sink, formato, livelli) | «Logging» | `osservabilita.md` |
 | Osservabilità | «Osservabilità» | `osservabilita.md` |
+| Monitor esterno e health check | «Monitor esterno e health check» | `backend-regole.md` §2, `docker.md` |
+| Row-Level Security e retention dei dati personali | «Multi-tenancy» (Row-Level Security), «Retention dei dati personali per categoria» | `security-backend.md`, `security-avanzata.md` |
+| Controllo licenze (comando e licenze ammesse) | tabella «Comandi», riga «Controllo licenze» | `security-avanzata.md`, «Supply chain» |
 | Cache | «Cache» | `backend-infra.md` |
 | File storage, email, messaggistica, job in background | «File storage», «Invio email», «Messaggistica», «Job in background» | `backend-regole.md` §2 e `backend.md` §5, moduli opzionali |
 | Backup, RPO/RTO, scadenza dei segreti | «Backup», «RPO / RTO e retention backup», «Scadenza/rotazione segreti» | `docker.md` (se attivo), `security-strutturato.md` (backup, RPO/RTO), `security-avanzata.md` (rotazione) |
@@ -111,11 +118,12 @@ Nel progetto nuovo i moduli sono già nella copia del template: quelli non scelt
 | `backend-infra.md` | **non all'avvio**: si attiva quando serve messaggistica (RabbitMQ), una cache applicativa (FusionCache L1 o memory cache nativa, eventuale L2 Redis) o eventi (§4, "Aggiunta di un modulo"). Sta in `rules-optional/` |
 | `security.md` | sempre, tranne in modalità solo Git |
 | `security-backend.md` | con le regole di sicurezza estese e un tipo che include un backend (con i tre moduli backend) |
+| `git-pr-rilascio.md` | sempre, in `rules-optional/` in ogni profilo e nella modalità solo Git: non si carica, lo leggono con `Read` le skill di PR e rilascio e Claude prima di una PR, un tag o un rilascio |
 | `docker.md` | **non all'avvio**: si attiva solo se l'utente lo chiede esplicitamente (per esempio «crea un Dockerfile»; §4, "Aggiunta di un modulo"). Sta in `rules-optional/` |
 
 **Profilo `standard`:** quattro moduli (`git-flusso.md`, `workflow.md`, `qualita.md`, `documentazione.md`) si copiano dalla versione breve in `_template/rules-standard/`; il testo completo va in `.claude/rules-optional/dettaglio/`, senza caricarlo.
 
-**Modalità solo Git:** restano `core.md` (con le regole minime di Git in §5c), `lavoro.md`, `git-flusso.md` (branch, messaggi, integrazione GitHub, pull request e rilascio) e `workflow.md` (la regola del piano, `core.md` §6.15, vale anche qui); né i moduli backend (`backend.md`, `backend-architecture.md`, `backend-app.md`), né `frontend.md`, né `feature-workflow.md`, né `security.md`, né `security-backend.md`, né `docker.md`, né `qualita.md`, né `security-avanzata.md`. Le sezioni di `core.md` che riguardano moduli non inclusi non si applicano. Il `CLAUDE.md` contiene solo le sezioni "Regole", "Progetto", "Git" ed "Eccezioni alle regole globali"; le altre (scelte architetturali, nomi e struttura, comandi, operatività) si aggiungono se in seguito si aggiungono i moduli. Ogni altro modulo si può aggiungere dopo (§4, "Aggiunta di un modulo"). In questa modalità la domanda 2 non si pone; `security.md` si aggiunge in seguito con la stessa procedura degli altri moduli.
+**Modalità solo Git:** restano `core.md` (con le regole minime di Git in §5c), `lavoro.md`, `git-flusso.md` (branch, messaggi, integrazione GitHub) con `git-pr-rilascio.md` in `rules-optional/` (pull request e rilascio) e `workflow.md` (la regola del piano, `core.md` §6.15, vale anche qui); né i moduli backend (`backend.md`, `backend-architecture.md`, `backend-app.md`), né `frontend.md`, né `feature-workflow.md`, né `security.md`, né `security-backend.md`, né `docker.md`, né `qualita.md`, né `security-avanzata.md`. Le sezioni di `core.md` che riguardano moduli non inclusi non si applicano. Il `CLAUDE.md` contiene solo le sezioni "Regole", "Progetto", "Git" ed "Eccezioni alle regole globali"; le altre (scelte architetturali, nomi e struttura, comandi, operatività) si aggiungono se in seguito si aggiungono i moduli. Ogni altro modulo si può aggiungere dopo (§4, "Aggiunta di un modulo"). In questa modalità la domanda 2 non si pone; `security.md` si aggiunge in seguito con la stessa procedura degli altri moduli.
 
 I moduli non scelti sono fuori ambito: i rimandi che li citano (es. "vedi anche `security.md`") non si applicano. Se in seguito l'utente li vuole, si aggiungono con la stessa procedura. I tre moduli backend (`backend.md`, `backend-architecture.md`, `backend-app.md`) si spostano, si copiano o si aggiungono sempre insieme, con `osservabilita.md`.
 

@@ -35,7 +35,15 @@
       "profiloMinimo": "standard",
       "soloGit": true,
       "versioneBreve": "_template/rules-standard/git-flusso.md",
-      "descrizione": "Flusso Git completo: branch, commit, pull request, rilascio."
+      "descrizione": "Flusso Git completo: integrazione GitHub, branch, commit, cronologia."
+    },
+    {
+      "nome": "git-pr-rilascio",
+      "cartella": "rules-optional",
+      "applicabilita": "opzionale",
+      "copiaSempre": true,
+      "soloGit": true,
+      "descrizione": "Pull request, rilascio e skill del plugin: letto con Read quando serve, non caricato."
     },
     {
       "nome": "workflow",

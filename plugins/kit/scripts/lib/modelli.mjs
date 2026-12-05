@@ -33,9 +33,12 @@ export function readModelRows(transcriptPath) {
   return rows;
 }
 
-/** true se nella sessione compare più di un modello (subagent compresi). */
+/**
+ * true se la conversazione principale (sessione e skill) usa più di un modello. I subagent non contano: un subagent
+ * con un modello diverso è normale e farebbe scattare l'avviso quasi in ogni sessione; restano nel dettaglio di /kit:modelli.
+ */
 export function hasModelChange(rows) {
-  return new Set(rows.map((r) => r.model)).size > 1;
+  return new Set(rows.filter((r) => r.origin !== "subagent").map((r) => r.model)).size > 1;
 }
 
 /** Sequenza compatta: una voce per ogni cambio di modello o di origine rispetto alla risposta precedente. */

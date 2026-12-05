@@ -184,6 +184,46 @@ test("gh api: scrittura su impostazioni o accessi bloccata; lettura consentita",
   });
 });
 
+test("gh api: merge, repository, ref e mutation GraphQL equivalenti bloccati; issue e letture consentite", () => {
+  project(ghLine("sì"), (dir) => {
+    const blocked = [
+      "gh api -X PUT repos/o/r/pulls/7/merge",
+      "gh api -XPUT repos/o/r/pulls/7/merge",
+      "gh api --method=PUT /repos/o/r/pulls/7/merge",
+      "gh api repos/o/r/merges -f base=main -f head=develop",
+      "gh api repos/o/r -X DELETE",
+      "gh api -X PATCH repos/o/r -F private=false",
+      "gh api user/repos -f name=x",
+      "gh api -X POST orgs/acme/repos -f name=x",
+      "gh api -X POST repos/o/r/transfer -f new_owner=x",
+      "gh api -X POST repos/o/r/keys -f key=ssh-ed25519",
+      "gh api -X PATCH repos/o/r/git/refs/heads/main -F force=true -f sha=abc",
+      "gh api -X DELETE repos/o/r/git/refs/heads/develop",
+      "gh api graphql -f query='mutation { mergePullRequest(input: {pullRequestId: \"x\"}) { clientMutationId } }'",
+      "gh api graphql -f query='mutation { deleteRepository(input: {repositoryId: \"x\"}) { clientMutationId } }'",
+    ];
+    for (const cmd of blocked) assert.equal(guard(cmd, dir).code, 2, cmd);
+    const allowed = [
+      "gh api repos/o/r/pulls/7",
+      "gh api -X POST repos/o/r/issues/12/comments -f body=ok",
+      "gh api -X POST repos/o/r/git/refs -f ref=refs/heads/feature/x -f sha=abc",
+      "gh api graphql -f query='query { repository(owner: \"o\", name: \"r\") { id } }'",
+      "gh api graphql -f query='mutation { addSubIssue(input: {issueId: \"a\", subIssueId: \"b\"}) { clientMutationId } }'",
+    ];
+    for (const cmd of allowed) assert.equal(guard(cmd, dir).code, 0, cmd);
+  });
+});
+
+test("gh auth diverso da status, deploy-key e workflow disable/enable bloccati; workflow run e auth status consentiti", () => {
+  project(ghLine("sì"), (dir) => {
+    for (const cmd of ["gh auth token", "gh auth logout", "gh auth login --with-token", "gh auth refresh -s delete_repo",
+      "gh repo deploy-key add k.pub", "gh workflow disable ci.yml", "gh workflow enable ci.yml"]) {
+      assert.equal(guard(cmd, dir).code, 2, cmd);
+    }
+    for (const cmd of ["gh auth status", "gh workflow run ci.yml --ref develop", "gh workflow list"]) assert.equal(guard(cmd, dir).code, 0, cmd);
+  });
+});
+
 test("gh release create: passa con gh sì", () => {
   project(ghLine("si"), (dir) => {
     assert.equal(guard("gh release create v1.0.0", dir).code, 0);
@@ -294,4 +334,13 @@ test("reset --hard e --no-verify: bloccati anche con gh sì", () => {
     assert.equal(guard("git reset --hard HEAD~1", dir).code, 2);
     assert.equal(guard("git push --no-verify", dir).code, 2);
   });
+});
+
+test("gh pr review e close bloccati (restano all'utente); gh pr ready segue la riga gh come gh pr create", () => {
+  project(ghLine("sì"), (dir) => {
+    assert.equal(guard("gh pr review 7 --approve", dir).code, 2);
+    assert.equal(guard("gh pr close 7", dir).code, 2);
+    assert.equal(guard("gh pr ready 7", dir).code, 0);
+  });
+  project(ghLine("no"), (dir) => assert.equal(guard("gh pr ready 7", dir).code, 2));
 });

@@ -3,7 +3,6 @@ paths:
   - "**/*.{cs,csproj,props}"
   - "**/appsettings*.json"
   - "**/NuGet.config"
-  - "**/.editorconfig"
   - "**/global.json"
   - "**/*.sln"
   - "**/*.slnx"
@@ -11,7 +10,7 @@ paths:
 
 # Regole Backend (.NET 10, Architettura & Dati)
 
-> Versione 1.16 — ultima revisione: 2026-11-28.
+> Versione 1.17 — ultima revisione: 2026-12-02.
 
 > Richiede `core.md` (contratto con il frontend, licenze, workflow). Per la sicurezza vedi anche `security.md` e `security-backend.md`. Il modulo è diviso in quattro file con la stessa intestazione `paths:`: questo (stack, comunicazione, dati, operatività, servizi di contorno) e `backend-regole.md` (§2, regole di struttura, validazione, codice, errori, configurazione e job). In più, `backend-architecture.md` (§2a Vertical Slice, §2b Clean Architecture, §2c accesso ai dati e pattern) e `backend-app.md` (§4 logica applicativa e infrastruttura). La numerazione dei paragrafi è rimasta quella storica.
 

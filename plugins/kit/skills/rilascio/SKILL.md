@@ -1,5 +1,5 @@
 ---
-description: Prepara e, passo per passo, esegue il rilascio di un progetto secondo git-flusso.md («Rilascio»). Tre passi con argomento: bump X.Y.Z (commit di bump su release/X.Y.Z, con voce del CHANGELOG), tag X.Y.Z (annotato, solo sul merge commit su main dopo la PR), gh (GitHub release con le note della voce di rilascio). Ogni passo che scrive o pubblica chiede un sì prima di agire. Richiede la GitHub CLI installata e autenticata per il passo gh. Si lancia solo su richiesta.
+description: Prepara e, passo per passo, esegue il rilascio di un progetto secondo git-pr-rilascio.md («Rilascio»). Tre passi con argomento: bump X.Y.Z (commit di bump su release/X.Y.Z, con voce del CHANGELOG), tag X.Y.Z (annotato, solo sul merge commit su main dopo la PR), gh (GitHub release con le note della voce di rilascio). Ogni passo che scrive o pubblica chiede un sì prima di agire. Richiede la GitHub CLI installata e autenticata per il passo gh. Si lancia solo su richiesta.
 model: sonnet
 argument-hint: bump X.Y.Z | tag | gh
 disable-model-invocation: true
@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Rispondi in italiano. Una sola domanda per messaggio e attendi la risposta. Non fare mai `push --force`, non fare merge di PR, non cancellare branch, non creare tag o rilasci senza il sì dell'utente per quel passo specifico: il lancio della skill non è il via al tag o alla release.
 
-**Regole di riferimento:** `git-flusso.md`, sezione «Rilascio», e `core.md` §5c. Il tag è `X.Y.Z` senza `v`, annotato, e si crea solo su `main`: l'hook `guard-commands` lo impone già.
+**Regole di riferimento:** `git-pr-rilascio.md`, «Rilascio», e `core.md` §5c. Prima di tutto leggi con `Read` il file `.claude/rules-optional/git-pr-rilascio.md` del progetto (se manca, quello del template), che contiene le regole di questa skill e non è caricato in automatico. Il tag è `X.Y.Z` senza `v`, annotato, e si crea solo su `main`: l'hook `guard-commands` lo impone già.
 
 ## Passo 0 · Lettura dello stato (sempre, sola lettura)
 
@@ -45,3 +45,8 @@ Rispondi in italiano. Una sola domanda per messaggio e attendi la risposta. Non 
 - Non fa il merge della PR di rilascio: è dell'utente.
 - Non cancella branch e non sposta tag esistenti.
 - Non avvia pipeline (`gh workflow run`): quelle richiedono una conferma separata per ogni esecuzione.
+
+## Auto-miglioramento (sempre attivo)
+- Se l'utente corregge il tuo output durante questa skill, o un risultato gli piace in modo particolare, **non modificare questo file di tua iniziativa**. Poni una sola domanda, «Vuoi che questo diventi una regola permanente di questa skill?», riassumendo in una riga la correzione o l'esempio.
+- Solo con un sì esplicito aggiorna il file con lo strumento `anthropic-skills:skill-creator`: inserisci la correzione, la regola o l'esempio nel `SKILL.md` o nel file di riferimento pertinente.
+- Senza un sì esplicito non modificare la skill, nemmeno in parte. Una risposta ambigua non vale come sì: chiedi di nuovo, una domanda per volta.

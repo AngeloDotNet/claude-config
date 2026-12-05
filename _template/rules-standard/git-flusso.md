@@ -1,15 +1,17 @@
 # Regole Git: flusso, commit, pull request, rilascio e skill (versione standard)
 
-> Versione 1.2 — ultima revisione: 2026-11-27.
-> Versione breve per il profilo `standard`. Il testo completo è in `.claude/rules-optional/dettaglio/git-flusso.md`, da leggere su richiesta. Richiede `core.md`.
+> Versione 1.4 — ultima revisione: 2026-12-02.
+> Versione breve per il profilo `standard`. Il testo completo è in `.claude/rules-optional/dettaglio/git-flusso.md`, e per pull request, rilascio e skill in `.claude/rules-optional/git-pr-rilascio.md`, da leggere su richiesta. Richiede `core.md`.
 
 ## Integrazione GitHub
 - **Autonomo, senza conferma:** issue, sub-issue, commit e branch locale di lavoro.
 - **Con il via dell'utente:** PR, push (incluso il primo push di un branch), tag e rilasci. Per tag, push del tag e rilascio Claude propone l'operazione e chiede il via.
-- **Gestione del repository mai da Claude:** impostazioni, accessi, protezione dei branch, segreti della CI, webhook, eliminazione o trasferimento.
-- **GitHub CLI:** alla prima operazione che passa da `gh` Claude chiede una sola volta se è installata e scrive la riga fissa nella sezione «Eccezioni alle regole globali» del `CLAUDE.md`. Con `sì` verifica `gh auth status`; con `no` non propone operazioni `gh`.
+- **Gestione del repository mai da Claude:** impostazioni, accessi, protezione dei branch, segreti della CI, webhook, eliminazione o trasferimento. Merge, review (approvazione) e chiusura di PR restano all'utente.
+- **Eccezione, GitHub Project:** Claude crea e collega a un Project del repository solo le issue del piano (padre e sub-issue), una volta per repository e dopo il via dell'utente, con nome `<nome repository> - Backlog` (riga `GitHub Project del repository` nel `CLAUDE.md`).
+- **Assegnatario ed etichette delle issue:** ogni issue è assegnata all'utente. Le etichette sono quelle esistenti; una nuova si propone e si crea solo dopo il sì dell'utente.
+- **GitHub CLI:** alla prima operazione che passa da `gh`, di qualunque tipo (rilettura delle issue a inizio sessione, issue del piano, PR, rilascio), Claude chiede una sola volta se è installata e scrive la riga fissa nella sezione «Eccezioni alle regole globali» del `CLAUDE.md`. Con `sì` verifica `gh auth status`; con `no` non propone operazioni `gh`.
 - **Pipeline:** si avviano solo con una domanda di conferma per ogni esecuzione.
-- **Sempre vietati:** `push --force` (e varianti), `reset --hard`, `--no-verify`, `clean -f`, `rm -rf`. La cancellazione di branch remoti è solo per i branch di lavoro, dopo aver verificato che la PR sia `MERGED`.
+- **Sempre vietati:** `push --force` (e varianti), `reset --hard`, `--no-verify`, `clean -f`, `rm -rf`, lo scarto delle modifiche non committate sull'intero albero (`checkout -f`, `checkout -- .`, `restore .` senza `--staged`; un file per nome resta consentito), `stash drop`/`clear` e `merge` su `main` o `develop` (salvo `--ff-only`). Mai push verso `main` o `develop`: si aggiornano solo con una PR. La cancellazione di branch remoti è solo per i branch di lavoro, dopo aver verificato che la PR sia `MERGED`.
 
 ## Branch (git flow)
 - Git flow obbligatorio: `develop` è il branch di integrazione; `feature/`, `bugfix/`, `release/` partono da `develop`; `hotfix/` parte da `main`.
@@ -31,7 +33,7 @@
 - Si riscrive solo un commit proprio non ancora pubblicato.
 
 ## Commit multipli
-- Piano della serie: se il lavoro ha già una issue padre, la si commenta con gli hash; altrimenti con almeno tre commit si apre una issue padre con una sub-issue per commit, chiusa dopo ogni commit; con uno o due commit, o senza `gh`, il piano resta in chat.
+- Piano della serie: se il lavoro ha già una issue padre, la si riusa sempre (nessuna nuova issue né sub-issue per commit) e la si commenta con gli hash; altrimenti con almeno tre commit si apre una issue padre con una sub-issue per commit, chiusa dopo ogni commit; con uno o due commit, o senza `gh`, il piano resta in chat.
 - Un commit alla volta: file per nome, `git status` e `git diff --staged` controllati, build e test verdi.
 - Se un file ha modifiche destinate a commit diversi, Claude chiede come separarle prima di committare.
 - Se un hook fallisce o un test è rosso, Claude corregge la causa e ricrea il commit; non passa al successivo.

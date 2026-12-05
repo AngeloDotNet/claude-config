@@ -1,12 +1,17 @@
 // Controlla i rimandi tra regole, skill, script e documentazione del repository:
 // `file.md` §N, `file.md` «Titolo», percorsi scripts/*.mjs e nomi /kit:skill.
+// Controlla anche i link markdown relativi dei file .md e i percorsi del repository citati tra backtick
+// (`_template/...`, `plugins/kit/...`); gli altri percorsi (docs/, .claude/) sono spesso file del progetto
+// di destinazione e restano fuori. Per profilo, copia il template e verifica che i moduli citati ci siano.
 // Limiti: non controlla i rimandi senza nome del file (per esempio un «§4» da solo); per «Titolo»
 // basta che un titolo o un testo in grassetto del file citato lo contenga.
 // Eseguire con: node --test plugins/kit/tests/refs.test.mjs
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -14,7 +19,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..",
 
 /** File in cui cercare i rimandi. CHANGELOG, archivio del CHANGELOG (docs/changelog), ADR e test restano fuori: citano anche lo stato passato. */
 const SCANNED = [".claude/rules", ".claude/rules-optional", "_template", "plugins/kit/skills", "plugins/kit/scripts", "docs", "README.md", "CLAUDE.md"];
-const SKIPPED = new Set(["docs/adr", "docs/devto", "docs/changelog"]);
+const SKIPPED = new Set(["docs/adr", "docs/changelog"]);
 
 /** File che possono essere destinazione di un rimando (testo completo, non le versioni brevi dello standard). */
 const TARGET_DIRS = [".claude/rules", ".claude/rules-optional"];
@@ -114,6 +119,34 @@ test("nessun rimando rotto tra regole, skill, script e documentazione", () => {
   assert.deepEqual(broken, []);
 });
 
+/** Link markdown relativi rotti in un file .md e percorsi del repository citati che non esistono. */
+function brokenPaths(file, text) {
+  const broken = [];
+  text.split(/\r?\n/).forEach((line, index) => {
+    if (file.endsWith(".md")) {
+      for (const [, url] of line.matchAll(/\]\(([^)\s]+)\)/g)) {
+        if (/^(https?:|mailto:|#)/.test(url)) continue;
+        if (!existsSync(path.join(root, path.dirname(file), url.split("#")[0]))) broken.push(`${file}:${index + 1} → ${url}`);
+      }
+    }
+    for (const [, cited] of line.matchAll(/`((?:_template|plugins\/kit)\/[^`\s]+)`/g)) {
+      if (/[[\]<>*{}]|\.\.$/.test(cited)) continue; // segnaposto o glob
+      if (!existsSync(path.join(root, cited.replace(/[),.;:]+$/, "")))) broken.push(`${file}:${index + 1} → ${cited}`);
+    }
+  });
+  return broken;
+}
+
+test("nessun link markdown relativo né percorso del repository rotto", () => {
+  const broken = SCANNED.flatMap(walk).flatMap((file) => brokenPaths(file, read(file)));
+  assert.deepEqual(broken, []);
+});
+
+test("rileva link relativi e percorsi inesistenti", () => {
+  assert.deepEqual(brokenPaths("docs/skill.md", "[x](assente.md) e [y](https://e.it) e [z](#a)"), ["docs/skill.md:1 → assente.md"]);
+  assert.deepEqual(brokenPaths("docs/skill.md", "`_template/assente.yml` e `_template/ci/ci.yml` e `_template/ci/<nome>.yml`"), ["docs/skill.md:1 → _template/assente.yml"]);
+});
+
 test("rileva le sezioni spostate o inesistenti", () => {
   assert.deepEqual(check("vedi `core.md` §0b"), ["core.md §0b"]);
   assert.deepEqual(check("(`core.md` §4)."), ["core.md §4"]);
@@ -134,3 +167,37 @@ test("salta solo le intestazioni «Estratto da» per i numeri di sezione", () =>
   assert.deepEqual(check("> Versione breve, estratto di `core.md` §0b e §4."), []);
   assert.deepEqual(check("compila il `CLAUDE.md` (§3)"), []);
 });
+
+/** Moduli che si aggiungono solo su richiesta: un rimando a loro può restare senza file nel progetto. */
+const ON_REQUEST = new Set(
+  JSON.parse(read("_template/moduli.json")).moduli.filter((m) => m.applicabilita === "opzionale").map((m) => `${m.nome}.md`),
+);
+const MODULE_NAMES = new Set(JSON.parse(read("_template/moduli.json")).moduli.map((m) => `${m.nome}.md`));
+
+for (const profilo of ["mini", "standard", "strutturato"]) {
+  test(`profilo ${profilo}: i rimandi dei moduli caricati trovano il modulo in rules/ o rules-optional/`, () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), "kit-refs-"));
+    try {
+      const copy = spawnSync(process.execPath, [path.join(root, "plugins/kit/scripts/regole.mjs"), "copia", "--template", root, "--target", dir, "--profilo", profilo, "--backend", "--frontend", "--sicurezza-estesa"], { encoding: "utf8", timeout: 30000 });
+      assert.equal(copy.status, 0, copy.stderr);
+      const present = new Set(
+        ["rules", "rules-optional", "rules-optional/dettaglio"].flatMap((sub) => {
+          const folder = path.join(dir, ".claude", sub);
+          return existsSync(folder) ? readdirSync(folder).filter((n) => n.endsWith(".md")) : [];
+        }),
+      );
+      const missing = [];
+      for (const name of readdirSync(path.join(dir, ".claude", "rules")).filter((n) => n.endsWith(".md"))) {
+        const text = readFileSync(path.join(dir, ".claude", "rules", name), "utf8");
+        for (const [, file] of text.matchAll(/`([\w-]+\.md)`/g)) {
+          if (MODULE_NAMES.has(file) && !ON_REQUEST.has(file) && !present.has(file)) missing.push(`${name} → ${file}`);
+        }
+        // Un rimando a core.md §6 va al modulo che contiene il punto (riga «Mappa»): deve esserci.
+        if (/`core\.md`,?\s*§6/.test(text) && !present.has("workflow.md")) missing.push(`${name} → workflow.md (core.md §6)`);
+      }
+      assert.deepEqual([...new Set(missing)], []);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+}

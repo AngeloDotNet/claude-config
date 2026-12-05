@@ -2,11 +2,12 @@
 // Restituiscono null quando git fallisce (file o tag assenti, cartella non versionata).
 
 import { execFileSync } from "node:child_process";
+import { gitOptions } from "./io.mjs";
 
 /** Esegue un comando git nel repository; restituisce l'output o null se git fallisce. */
 export function git(repo, args) {
   try {
-    return execFileSync("git", ["-C", repo, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 * 1024 * 1024, timeout: 10000 });
+    return execFileSync("git", ["-C", repo, ...args], gitOptions({ maxBuffer: 64 * 1024 * 1024, timeout: 10000 }));
   } catch {
     return null;
   }

@@ -1,6 +1,6 @@
 # Regole di qualità e checklist di consegna (versione standard)
 
-> Versione 1.3 — ultima revisione: 2026-11-27.
+> Versione 1.4 — ultima revisione: 2026-12-02.
 > Versione breve per il profilo `standard`, estratto di `core.md` §0b e §4. Il testo completo è in `.claude/rules-optional/dettaglio/qualita.md`, da leggere su richiesta. Richiede `core.md`.
 
 ## 0b. Checklist di consegna

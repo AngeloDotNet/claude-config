@@ -1,6 +1,6 @@
 # Sicurezza strutturata: ASVS, scansione, dati dettagliati
 
-> Versione 1.6 — ultima revisione: 2026-11-27.
+> Versione 1.7 — ultima revisione: 2026-12-02.
 > Richiede `security.md`, `security-avanzata.md` e `core.md`. Contiene le sezioni solo del profilo `strutturato`: threat model, ASVS, scansione dinamica, test di sicurezza automatici e dati e segreti dettagliati. Supply chain, rotazione dei segreti e connessione al database stanno in `security-avanzata.md`, che si carica anche nel profilo `standard`. Caricato solo nel profilo `strutturato`; nei profili `standard` e `mini` sta in `.claude/rules-optional/`.
 
 ## Threat model
@@ -57,11 +57,9 @@ Si scrivono nel progetto `IntegrationTests` (vedi `backend-app.md` §4.5) e fann
 
 
 ## Dati e Segreti (dettaglio)
-▲ Verificato dal plugin `kit`: hook `guard-secrets` (valori reali in `appsettings*.json`, password in chiaro in compose e Dockerfile, chiavi PEM, token JWT bloccati) e `check-quality` (avvisi).
+▲ Verificato dal plugin `kit`: hook `guard-secrets` (valori reali in `appsettings*.json`, password in chiaro in compose e Dockerfile, chiavi PEM, token JWT e token di servizi noti come GitHub, Slack, Stripe e npm bloccati, anche se scritti su file da un comando) e `check-quality` (avvisi).
 - Data Protection di ASP.NET Core e hashing delle password: regole in `security-backend.md`, «Chiavi e password (.NET)».
-- Nessun segreto nel repository: User Secrets in sviluppo; in produzione variabili d'ambiente valorizzate da `.env` fuori dal repository (mai servizi cloud a pagamento come Azure Key Vault o AWS Secrets Manager).
-- Le password non sono mai in chiaro, né nei log.
-- Dati di test: mai dati reali di produzione in sviluppo o test; usa dati sintetici o anonimizzati.
+- Le regole base (nessun segreto nel repository, password mai in chiaro, dati di test sintetici) sono in `security.md`, «Dati e Segreti»; i servizi cloud a pagamento per i segreti sono esclusi da `core.md` §3. Qui solo il dettaglio del profilo `strutturato`.
 - Backup e ripristino: backup automatici del database con ripristino testato periodicamente. RPO/RTO e retention si dichiarano nel `CLAUDE.md` di progetto; con Docker, gli artefatti di backup sono descritti in `docker.md`.
 - Log di sicurezza: registra login riusciti e falliti, lockout, cambi di ruolo/permessi, accessi negati (401/403) e modifiche a dati critici; il contenuto dei messaggi segue la regola «Log: injection e contenuto» (vedi «Vulnerabilità applicative ricorrenti»).
 - **Log di sicurezza e allerta** (OWASP Top 10 2025, A09 «Security Logging and Alerting Failures»; il livello degli alert è una scelta del kit):

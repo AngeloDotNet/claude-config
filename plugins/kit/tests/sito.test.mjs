@@ -87,6 +87,26 @@ describe("siteQuestion: quando chiedere la wiki", () => {
     const root = project(sandbox());
     assert.ok(siteQuestion(root, { [projectKey(root)]: "non un oggetto" }));
   });
+
+  test("profilo mini: nessuna domanda", () => {
+    const root = project(sandbox(), { files: { "CLAUDE.md": "- **Profilo:** mini\n" } });
+    assert.equal(siteQuestion(root, {}), null);
+  });
+
+  test("una volta per sessione: il marcatore ferma la domanda, una sessione nuova la ripropone", () => {
+    const root = project(sandbox());
+    const state = {};
+    assert.ok(siteQuestion(root, {}, root, { sessionId: "s1", state }), "primo prompt: domanda");
+    assert.equal(siteQuestion(root, {}, root, { sessionId: "s1", state }), null, "stessa sessione: nessuna domanda");
+    assert.ok(siteQuestion(root, {}, root, { sessionId: "s2", state }), "nuova sessione senza risposta: domanda");
+  });
+
+  test("risposta già data: il marcatore non viene scritto", () => {
+    const root = project(sandbox());
+    const state = {};
+    assert.equal(siteQuestion(root, config(root, { esiste: false, chiesto: true }), root, { sessionId: "s1", state }), null);
+    assert.deepEqual(state, {});
+  });
 });
 
 describe("siteReminder: promemoria di fine risposta", () => {

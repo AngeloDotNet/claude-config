@@ -25,3 +25,9 @@ Temi disponibili (ognuno ha la sua procedura nella cartella `temi/` di questa sk
 2. Leggi `temi/<tema>.md` in questa cartella e segui la procedura che contiene. Se il tema non esiste, dillo e fermati.
 3. Ambito: se è passato un percorso, esamina quello; altrimenti il lavoro corrente (`git status`, `git diff`). Se l'ambito non è chiaro, chiedi una sola domanda.
 4. Per la build, i test e il lint di una soluzione o di un frontend non si usa questa skill: usa `/kit:verifica`.
+
+## Auto-miglioramento (sempre attivo)
+- Se l'utente corregge il tuo output durante questa skill, o un risultato gli piace in modo particolare, **non modificare questo file di tua iniziativa**. Poni una sola domanda, «Vuoi che questo diventi una regola permanente di questa skill?», riassumendo in una riga la correzione o l'esempio.
+- Questa skill vieta `Edit` e `Write` (frontmatter `disallowed-tools`): l'aggiornamento, se approvato, si fa con `skill-creator` in una sessione in cui la modifica è consentita, non durante questa esecuzione.
+- Solo con un sì esplicito aggiorna il file con lo strumento `anthropic-skills:skill-creator`: inserisci la correzione, la regola o l'esempio nel `SKILL.md` o nel file di riferimento pertinente.
+- Senza un sì esplicito non modificare la skill, nemmeno in parte. Una risposta ambigua non vale come sì: chiedi di nuovo, una domanda per volta.

@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -114,4 +114,107 @@ test("catch-vuoto: catch con blocco vuoto bloccato, catch con log passa", () => 
 
 test("attivazione: nessun blocco in un progetto senza .claude/rules/core.md", () => {
   assert.equal(write("tests/OrderTests.cs", '[Fact(Skip = "x")]', project(false)).code, 0);
+});
+
+// --- progetto riconosciuto anche da una sottocartella (P0.5 dell'analisi) ---
+
+test("sottocartella di un progetto del kit (repository git): i controlli restano attivi", () => {
+  const root = project();
+  mkdirSync(path.join(root, ".git"));
+  const sub = path.join(root, "src", "Api");
+  mkdirSync(sub, { recursive: true });
+  try {
+    assert.equal(write("tests/OrderTests.cs", '[Fact(Skip = "lento")]\npublic void T() {}', sub).code, 2);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("kitRoot: radice dal basso fino a .git; fuori da un repository solo la cartella stessa", async () => {
+  const { kitRoot } = await import("../scripts/lib/text.mjs");
+  const base = mkdtempSync(path.join(os.tmpdir(), "kit-root-"));
+  try {
+    // Repository con il marcatore nella radice: trovata da una sottocartella.
+    const repo = path.join(base, "repo");
+    mkdirSync(path.join(repo, ".git"), { recursive: true });
+    mkdirSync(path.join(repo, ".claude", "rules"), { recursive: true });
+    writeFileSync(path.join(repo, ".claude", "rules", "core.md"), "# core\n");
+    mkdirSync(path.join(repo, "src", "Api"), { recursive: true });
+    assert.equal(kitRoot(path.join(repo, "src", "Api")), repo);
+    // Marcatore sopra il repository (come ~/.claude/rules personali): non vale per un repository senza regole.
+    const home = path.join(base, "home");
+    mkdirSync(path.join(home, ".claude", "rules"), { recursive: true });
+    writeFileSync(path.join(home, ".claude", "rules", "core.md"), "# regole personali\n");
+    const other = path.join(home, "altro");
+    mkdirSync(path.join(other, ".git"), { recursive: true });
+    mkdirSync(path.join(other, "src"), { recursive: true });
+    assert.equal(kitRoot(path.join(other, "src")), null);
+    // Fuori da un repository: una sottocartella della home non diventa «del kit».
+    const loose = path.join(home, "appunti");
+    mkdirSync(loose);
+    const outsideRepo = !(() => {
+      for (let d = loose; ; d = path.dirname(d)) {
+        if (existsSync(path.join(d, ".git"))) return true;
+        if (path.dirname(d) === d) return false;
+      }
+    })();
+    // La cartella temporanea di sistema non dovrebbe stare in un repository; se ci sta, il caso non si verifica.
+    if (outsideRepo) {
+      assert.equal(kitRoot(loose), null);
+      assert.equal(kitRoot(home), home);
+    }
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+// --- P0.8 dell'analisi: forme su più righe, falsi positivi e deroga sopra un Edit ---
+
+test("catch vuoto in stile Allman bloccato; con un commento o un'istruzione consentito", () => {
+  assert.equal(write("src/A.cs", "try { Run(); }\ncatch (Exception ex)\n{\n}\n").code, 2);
+  assert.equal(write("src/A.cs", "try { Run(); }\ncatch\n{\n\n}\n").code, 2);
+  assert.equal(write("src/A.cs", "try { Run(); }\ncatch (Exception ex)\n{\n    logger.LogError(ex, \"x\");\n}\n").code, 0);
+});
+
+test("SQL raw: Async, interpolazione su più righe e concatenazione bloccate; parametri consentiti", () => {
+  assert.equal(write("src/R.cs", "await db.Database.ExecuteSqlRawAsync($\"DELETE FROM T WHERE Id = {id}\");").code, 2);
+  assert.equal(write("src/R.cs", "db.Orders.FromSqlRaw(\n    $@\"SELECT * FROM Orders\n      WHERE Name = '{name}'\");").code, 2);
+  assert.equal(write("src/R.cs", "db.Orders.FromSqlRaw(\"SELECT * FROM Orders WHERE Name = '\" + name + \"'\");").code, 2);
+  assert.equal(write("src/R.cs", "db.Orders.FromSqlRaw(\"SELECT * FROM Orders WHERE Name = {0}\", name);").code, 0);
+});
+
+test("MediatR e AutoMapper anche in Directory.Packages.props (PackageVersion)", () => {
+  assert.equal(write("Directory.Packages.props", '<PackageVersion Include="MediatR" Version="12.4.1" />').code, 2);
+  assert.equal(write("Directory.Packages.props", '<PackageVersion Include="FluentValidation" Version="11.9.0" />').code, 0);
+});
+
+test("falsi positivi: fitAddon.fit(), Object.only(), eval nei commenti e page.$eval non bloccati", () => {
+  assert.equal(write("src/term.spec.ts", "fitAddon.fit();\nexpect(x).toBe(1);").code, 0);
+  assert.equal(write("src/term.spec.ts", "const y = Object.only(1);").code, 0);
+  assert.equal(write("src/a.ts", "// non usare mai eval() qui\nconst x = 1;").code, 0);
+  assert.equal(write("src/a.ts", "/**\n * eval( è vietato\n */\nconst x = 1;").code, 0);
+  assert.equal(write("e2e/a.spec.ts", "const t = await page.$eval('h1', (e) => e.textContent);").code, 0);
+  assert.equal(write("src/a.ts", "const r = eval(code); // calcolo").code, 2);
+  assert.equal(write("src/term.spec.ts", "fit('solo questo', () => {});").code, 2);
+  assert.equal(write("src/term.spec.ts", "it.only('solo questo', () => {});").code, 2);
+});
+
+test("Edit: la deroga kit-allow sulla riga del file sopra la modifica è letta", () => {
+  const dir = project();
+  try {
+    const file = path.join(dir, "src", "OrderTests.cs");
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, "// kit-allow: skip — rimandato alla CI notturna\n[Fact]\npublic void T() {}\n");
+    const edit = (new_string) =>
+      spawnSync(process.execPath, [script], {
+        input: JSON.stringify({ cwd: dir, tool_input: { file_path: file, old_string: "[Fact]", new_string } }),
+        encoding: "utf8",
+        timeout: 15000,
+      }).status;
+    assert.equal(edit('[Fact(Skip = "lento")]'), 0);
+    writeFileSync(file, "// commento qualsiasi\n[Fact]\npublic void T() {}\n");
+    assert.equal(edit('[Fact(Skip = "lento")]'), 2);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

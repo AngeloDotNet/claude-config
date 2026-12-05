@@ -3,7 +3,6 @@ paths:
   - "**/*.{ts,html,css,scss}"
   - "**/angular.json"
   - "**/tsconfig*.json"
-  - "**/package.json"
   - "**/.npmrc"
   - "**/.nvmrc"
   - "**/eslint.config.*"
@@ -11,7 +10,7 @@ paths:
 
 # Regole Frontend (Angular, TypeScript & UI)
 
-> Versione 1.19 — ultima revisione: 2026-11-28.
+> Versione 1.20 — ultima revisione: 2026-12-02.
 > Richiede `core.md` (contratto con il backend, licenze, workflow). Per la sicurezza vedi anche `security.md` e `frontend-sicurezza-test.md` (§9).
 
 ## 1. Stack Frontend

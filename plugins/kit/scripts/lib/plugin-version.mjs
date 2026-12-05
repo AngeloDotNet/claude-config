@@ -2,11 +2,12 @@
 // KIT_CONFIG_TEMPLATE_DIR, di norma il repository `claude-config`). Usato da prompt-start.mjs.
 // Non modifica nulla: restituisce solo un testo per Claude. Fail-open: chi chiama avvolge tutto in try/catch.
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { projectKey } from "./rules.mjs";
 import { compareVersions, templateDir } from "./template.mjs";
+import { readJson } from "./io.mjs";
 
 const MANIFEST = path.join(".claude-plugin", "plugin.json");
 
@@ -19,7 +20,7 @@ export function pluginRoot() {
 export function pluginVersion(root) {
   const file = path.join(root, MANIFEST);
   if (!existsSync(file)) return null;
-  const version = JSON.parse(readFileSync(file, "utf8"))?.version;
+  const version = readJson(file)?.version;
   return typeof version === "string" && /^\d+(\.\d+)*$/.test(version) ? version : null;
 }
 

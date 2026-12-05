@@ -1,6 +1,6 @@
 # Regole di qualità e checklist di consegna
 
-> Versione 1.3 — ultima revisione: 2026-11-27.
+> Versione 1.4 — ultima revisione: 2026-12-02.
 > Richiede `core.md`. Estratto da `core.md` §0b (checklist di consegna) e §4 (test e qualità), con la stessa numerazione: i riferimenti «§0b» e «§4» restano validi. Caricato nei profili standard e strutturato; nel profilo mini sta in `.claude/rules-optional/`.
 
 ## 0b. Checklist di consegna
@@ -11,7 +11,7 @@ Prima di dichiarare concluso un compito, verifica (le voci non pertinenti al pro
 - [ ] Build senza warning e test passati (riporta gli errori così come sono), verificati prima di chiudere la sub-issue del passo (§6, punto 15a).
 - [ ] Commenti XML in italiano su tutti i tipi e i membri pubblici, e gli altri commenti di codice in italiano, salvo richiesta diversa (`documentazione.md` §5b, `core.md` §6.9).
 - [ ] ▲ Pacchetti (NuGet e npm) privi di vulnerabilità note, con l'audit indicato al §3.
-- [ ] Test di sicurezza con input malevoli per ogni modifica che tocca input, autenticazione o dati (`security.md`).
+- [ ] Test di sicurezza con input malevoli per ogni modifica che tocca input, autenticazione o dati (`security-avanzata.md`, «Test di sicurezza di base»).
 - [ ] Lint e formattazione puliti.
 - [ ] ▲ Nessun `any`, nessuna stringa hardcoded, nessun colore hardcoded (frontend).
 - [ ] Nuove chiavi di traduzione fornite (IT/EN).
@@ -31,7 +31,7 @@ Prima di dichiarare concluso un compito, verifica (le voci non pertinenti al pro
 - [ ] Se toccati Dockerfile o compose: `docker compose config` valido, immagine buildata, nessun segreto nei file, `.env.example` aggiornato.
 
 ## 4. Test e Qualità
-- **Backend:** xUnit v3 per i progetti nuovi (un progetto esistente su xUnit v2 resta tale finché non si decide la migrazione per progetto), con due livelli: **unit test** (handler, validatori, servizi e logica di business isolati, con dipendenze sostituite, senza database né rete) e **integration test** (con `WebApplicationFactory`, per endpoint, pipeline e accesso ai dati). Ogni nuova funzionalità prevede entrambi i livelli dove hanno senso; se uno dei due non si applica, lo dichiari. Gli integration test, su database reale di prova, sono regolati da `backend-app.md` §4.5 (progetto dedicato, isolamento, privilegi, mock). **Struttura dei progetti di unit test:** in Clean Architecture, un progetto per livello, nominato `[Solution].UnitTests.<Livello>` (`Domain`, `Application`, `Infrastructure`, e `Api` solo se ha logica propria); ogni progetto referenzia solo il proprio livello e quelli da cui dipende, così una dipendenza vietata non compila. I test di architettura stanno in `[Solution].UnitTests.Architecture`, che referenzia tutti i livelli. Fake e builder condivisi da più livelli stanno in `[Solution].UnitTests.Shared`, solo se servono davvero a più di un progetto. In Vertical Slice resta un unico progetto `[Solution].UnitTests`. La struttura si registra nel `CLAUDE.md` del progetto. Se un test richiede un database diverso (es. SQLite), **chiedi prima di procedere**: SQLite non è mai una scelta di default, perché può comportarsi diversamente dal motore reale. Mai EF Core InMemory.
+- **Backend:** xUnit v3 per i progetti nuovi (un progetto esistente su xUnit v2 resta tale finché non si decide la migrazione per progetto), con due livelli: **unit test** (handler, validatori, servizi e logica di business isolati, con dipendenze sostituite, senza database né rete) e **integration test** (con `WebApplicationFactory`, per endpoint, pipeline e accesso ai dati). Ogni nuova funzionalità prevede entrambi i livelli dove hanno senso; se uno dei due non si applica, lo dichiari. Gli integration test, su database reale di prova, sono regolati da `backend-app.md` §4.5 (progetto dedicato, isolamento, privilegi, mock). **Struttura dei progetti di unit test:** in Clean Architecture, un progetto per livello, nominato `[Solution].UnitTests.<Livello>` (`Domain`, `Application`, `Infrastructure`, e `Api` solo se ha logica propria); ogni progetto referenzia solo il proprio livello e quelli da cui dipende, così una dipendenza vietata non compila. I test di architettura stanno in `[Solution].UnitTests.Architecture`, che referenzia tutti i livelli. Fake e builder condivisi da più livelli stanno in `[Solution].UnitTests.Shared`, solo se servono davvero a più di un progetto. In Vertical Slice resta un unico progetto `[Solution].UnitTests`. La struttura si registra nel `CLAUDE.md` del progetto (campo «Struttura degli unit test»). Se un test richiede un database diverso (es. SQLite), **chiedi prima di procedere**: SQLite non è mai una scelta di default, perché può comportarsi diversamente dal motore reale. Mai EF Core InMemory.
 - **Frontend:** unit test ed E2E come da `frontend-sicurezza-test.md` §10.
 - **Regola:** ogni nuova feature arriva con i suoi test.
 - **Analisi statica:** analyzers Roslyn, `.editorconfig`, ESLint, Prettier. Build senza warning.

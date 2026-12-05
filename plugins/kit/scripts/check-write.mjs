@@ -14,7 +14,7 @@
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { isWaived, projectUsesKit, writtenText } from "./lib/text.mjs";
+import { isWaived, kitRoot, writtenText } from "./lib/text.mjs";
 
 // --- check-quality ---
 
@@ -271,8 +271,9 @@ process.stdin.on("end", () => {
       contextParts.push(`[Avviso di qualità, non bloccante] ${name}: ${list}. Correggi nel passo successivo o dichiara la deroga.`);
     }
 
-    if (projectUsesKit(cwd)) {
-      const practice = attempt(() => practiceNotes(input, file, cwd), []);
+    const root = kitRoot(cwd);
+    if (root) {
+      const practice = attempt(() => practiceNotes(input, file, root), []);
       if (practice.length) {
         const list = practice.join("; ");
         systemParts.push(`Avviso di pratica su ${name}: ${list}`);

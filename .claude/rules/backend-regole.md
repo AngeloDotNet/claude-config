@@ -3,7 +3,6 @@ paths:
   - "**/*.{cs,csproj,props}"
   - "**/appsettings*.json"
   - "**/NuGet.config"
-  - "**/.editorconfig"
   - "**/global.json"
   - "**/*.sln"
   - "**/*.slnx"
@@ -11,7 +10,7 @@ paths:
 
 # Regole Backend: struttura, convenzioni, errori e job
 
-> Versione 1.0 — ultima revisione: 2026-11-28.
+> Versione 1.1 — ultima revisione: 2026-12-02.
 > Richiede `core.md` e `backend.md`. Sezione 2 di `backend.md`, estratta per dimensione: stessa numerazione (§2). Si carica insieme a `backend.md`, `backend-architecture.md` e `backend-app.md` sui file `*.cs`, `*.csproj`, `*.props`.
 
 ## 2. Regole Backend
@@ -56,7 +55,7 @@ paths:
 - **Configurazione (MUST):** pattern Options con `ValidateOnStart`. File di configurazione per ambiente.
 - **Variabili d'ambiente (MUST):** nomi nel formato di ASP.NET Core `Sezione__Chiave` (doppio underscore), che corrispondono alle sezioni Options (es. `ConnectionStrings__Default`, `Redis__Password`). Nessun prefisso inventato per progetto. Ogni variabile richiesta compare in `.env.example` con un valore finto e un commento; le Options obbligatorie falliscono all'avvio (`ValidateOnStart`) con un messaggio che nomina la variabile mancante.
 - **Resilienza (MUST):** `Microsoft.Extensions.Http.Resilience` per le chiamate a servizi esterni (MIT, basata su Polly, BSD-3). Timeout complessivo e per tentativo sempre impostati. Il retry automatico vale solo per le richieste sicure o idempotenti: per `POST`, `PATCH` e `DELETE` è disattivato (`DisableForUnsafeHttpMethods()` sulla strategia di retry, nome da verificare sulla versione installata), salvo che la richiesta porti una chiave di idempotenza (`backend-app.md` §4.2). Nessun retry su errori di validazione o di autorizzazione (4xx, tranne 408 e 429).
-- **Stato dell'app (health check) (MUST):** se il progetto ha un monitor esterno (scelta concordata e annotata nel `CLAUDE.md`), l'app espone `/health/live` (processo vivo, senza dipendenze) e `/health/ready` (dipendenze essenziali), non pubblici e interrogati da un probe esterno, mai da un `HEALTHCHECK` nel container: con Docker, regola completa in `docker.md` (Dockerfile) e `security-backend.md` («Endpoint operativi»).
+- **Stato dell'app (health check) (MUST):** se il progetto ha un monitor esterno (scelta concordata e annotata nel campo «Monitor esterno e health check» del `CLAUDE.md`), l'app espone `/health/live` (processo vivo, senza dipendenze) e `/health/ready` (dipendenze essenziali), non pubblici e interrogati da un probe esterno, mai da un `HEALTHCHECK` nel container: con Docker, regola completa in `docker.md` (Dockerfile) e `security-backend.md` («Endpoint operativi»).
 ### Tipi, dati, pacchetti e job
 - **Tempo (MUST):** usa `TimeProvider` (iniettato) invece di `DateTime.UtcNow` / `DateTimeOffset.UtcNow`, per test deterministici.
 - **Enum in JSON (MUST):** `JsonStringEnumConverter` come standard, mai numeri.
