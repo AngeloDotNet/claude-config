@@ -2,6 +2,412 @@
 
 Registro delle modifiche alle regole del template: un titolo per giorno, con una sottosezione per intervento (cosa, dove e perché). Più recente in alto. Le voci fino al 15 novembre 2026 sono archiviate in `docs/changelog/` (un file per mese).
 
+## 2026-12-03
+
+### Project del repository per il piano, con il gate della riga gh
+
+**Perché:** richiesta dell'utente. Il piano di lavoro (issue padre e sub-issue) deve restare sulla stessa traccia anche nella vista di pianificazione di GitHub. Serviva una regola che permettesse a Claude di collegarvi le issue, senza estendere a tutto il repository il divieto di gestione.
+
+**Cosa:**
+- `git-flusso.md`: eccezione in «Integrazione GitHub». Claude crea e collega a un Project del repository solo la issue padre e le sub-issue del piano, e ne aggiorna lo stato. Il Project si crea una sola volta per repository, dopo il via dell'utente, con la riga fissa `GitHub Project del repository: sì/no` nel `CLAUDE.md`. Impostazioni e accessi restano vietati.
+- `workflow.md` §6, punto 15a: la padre e le sub-issue si aggiungono al Project appena create; senza riga autorizzata il piano resta solo su GitHub.
+- `guard-commands.mjs`: i comandi `gh project` di scrittura (create, edit, close, link, unlink, item-*) passano dal gate della riga «GitHub CLI». La lettura è libera. `gh project delete` è sempre bloccato, come `gh issue delete`.
+- Il template `_template/rules-standard/git-flusso.md` ha la stessa eccezione in forma breve.
+
+**Dove:** `.claude/rules/git-flusso.md`, `_template/rules-standard/git-flusso.md`, `.claude/rules/workflow.md`, `plugins/kit/scripts/guard-commands.mjs`, `plugins/kit/tests/github-project.test.mjs` (nuovo), `README.md`, `CHANGELOG.md`. Piano: issue #173, con le sub-issue #174-#178.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 290/290, di cui 4 nuovi sul gate dei Project. Le modifiche non sono committate.
+
+**Note:** il Project di questo repository non è ancora creato: è il passo 5 (#178), da discutere con l'utente. Il token `gh` ha lo scope `project` dal 2026-12-03.
+
+### Assegnatario, etichette e documentazione del Project
+
+**Perché:** richiesta dell'utente. Ogni issue deve tornare al suo account, le etichette devono essere controllate, e la documentazione (wiki compresa) deve descrivere il Project prima del passo 5.
+
+**Cosa:**
+- `git-flusso.md`: ogni issue che Claude apre o aggiorna è assegnata all'account dell'utente, senza eccezioni. Le etichette sono quelle esistenti; una nuova si propone e si crea solo dopo il sì dell'utente, ogni volta.
+- `git-flusso.md`: il nome del Project è fisso, `<nome repository> - Backlog`.
+- Il hook blocca `gh project delete` e `gh issue delete` sempre; le scritture su Project passano dal gate della riga `GitHub CLI`.
+- Il template `_template/rules-standard/git-flusso.md` e `_template/rules-standard/workflow.md` (punto 15) riportano le stesse regole in forma breve.
+- Wiki (`wiki/docs/claude-config/`, repository separato, non committata): `plugin.md` (guard-commands, Integrazione GitHub: Project, assegnatario, etichette), `funzionamento.md` (Fa da solo), `manutenzione.md` (automazioni).
+
+**Dove:** `.claude/rules/git-flusso.md`, `_template/rules-standard/git-flusso.md`, `_template/rules-standard/workflow.md`, `README.md`, `CHANGELOG.md`; wiki come sopra. Piano: issue #173.
+
+**Verifica:** testo delle regole e della wiki; nessun codice nuovo in questo passo. Suite di test: 290/290 già verificata con il passo 3.
+
+**Note:** il Project di questo repository non è ancora creato (passo 5, #178). Le etichette `P1`-`P3` non esistono ancora nel repository.
+
+### Regola di auto-miglioramento in ogni skill del plugin `kit`
+
+**Perché:** richiesta dell'utente. Una correzione o un risultato apprezzato durante una skill andavano persi a fine sessione. Ora Claude chiede se diventano una regola permanente della skill, e la skill cambia solo dopo un sì esplicito.
+
+**Cosa:**
+- Ogni `SKILL.md` chiude con la sezione «Auto-miglioramento (sempre attivo)»: se l'utente corregge l'output o apprezza un risultato, Claude non modifica la skill da sé e pone una sola domanda («Vuoi che questo diventi una regola permanente di questa skill?»).
+- Solo con un sì esplicito aggiorna il `SKILL.md` (o il file di riferimento pertinente) con `anthropic-skills:skill-creator`, includendo la correzione, la regola o l'esempio. Una risposta ambigua non vale come sì.
+- Le quattro skill con `disallowed-tools: Edit Write NotebookEdit` (`buongiorno`, `modelli`, `revisione`, `verifica`) hanno una riga in più: l'aggiornamento approvato si fa con `skill-creator` fuori da quell'esecuzione, in una sessione in cui la modifica è consentita.
+- La regola vale solo per le 11 skill di questo repository: le skill esterne non si toccano.
+
+**Dove:** `plugins/kit/skills/*/SKILL.md` (11 file), `docs/skill.md`, `CHANGELOG.md`; wiki: `docs/claude-config/plugin.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 286/286. La regola non è stata ancora provata in una sessione reale.
+
+**Note:** i file hanno fine riga CRLF come prima. Le modifiche non sono committate; sei skill (`avvia-progetto`, `buonasera`, `commit-passo`, `pr-develop`, `pr-main`, `rilascio`) avevano già modifiche in corso non committate.
+
+## 2026-12-02
+
+### Voci «chiesto, non presunto» chiuse per tipo di progetto
+
+**Perché:** punto 18 di `ANALISI-MIGLIORAMENTI.md`. Il `CLAUDE.md` ha 27 voci da chiedere o concordare, e solo il profilo `mini` aveva dei default. In un progetto solo frontend restavano a segnaposto, in attesa di domanda, anche tutte le voci backend, e viceversa. Decisione dell'utente: chiusura per tipo, senza default nuovi.
+
+**Cosa:**
+- All'avvio le voci che non riguardano il «Tipo» si compilano con `non applicabile (tipo)`, senza domanda: le voci backend in un progetto solo frontend, quelle frontend in uno solo API, entrambe in solo Git.
+- «Sviluppo mobile» resta da chiedere anche in un progetto solo API.
+- Se il tipo cambia, le voci tornano a segnaposto.
+- `/kit:avvia-progetto` applica la chiusura al passo 5, e il campo «Tipo» del `CLAUDE.md` la ricorda.
+
+**Dove:** `_template/avvio-progetto.md` (§1b), `plugins/kit/skills/avvia-progetto/SKILL.md`, `CLAUDE.md`, `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 286/286.
+
+### `git-flusso.md` diviso: PR, rilascio e skill in un modulo non caricato
+
+**Perché:** punto 17 di `ANALISI-MIGLIORAMENTI.md`. Nel profilo `strutturato` si caricavano sempre circa 105 KB di regole. `git-flusso.md` (27 KB) conteneva anche pull request, rilascio e skill, che servono solo in quei momenti. `core.md` §6.5 e `workflow.md` 15a erano righe da 1.600 e 2.500 caratteri. Decisione dell'utente: dividere `git-flusso.md` e spezzare le righe lunghe.
+
+**Cosa:**
+- «Pull Request», «Rilascio», «Skill del plugin `kit` per commit e PR» ed «Esempio di riferimento» passano nel nuovo `git-pr-rilascio.md`. Il modulo sta in `.claude/rules-optional/` in ogni profilo e nella modalità solo Git (manifest: opzionale, `copiaSempre`, `soloGit`) e non si carica da solo.
+- Le skill `/kit:pr-develop`, `/kit:pr-main` e `/kit:rilascio` lo leggono con `Read` come primo passo; fuori dalle skill Claude lo legge prima di una PR, di un tag o di un rilascio.
+- `git-flusso.md` (1.4) passa da 27 a 19 KB e tiene un rimando. I rimandi a «Rilascio» e «Pull Request» in regole, skill, `guard-commands` e documentazione puntano al file nuovo.
+- `regole.mjs`, nella modalità solo Git, mette in `rules-optional/` i moduli che il template tiene lì.
+- `core.md` §6.5 e `workflow.md` 15a diventano un elenco, con lo stesso contenuto.
+
+**Dove:** `.claude/rules/git-flusso.md` (1.4), `.claude/rules-optional/git-pr-rilascio.md` (nuovo, 1.0), `_template/rules-standard/git-flusso.md` (1.4), `_template/moduli.json`, `plugins/kit/scripts/regole.mjs`, `plugins/kit/scripts/guard-commands.mjs` (solo testi), `plugins/kit/skills/pr-develop/SKILL.md`, `pr-main/SKILL.md`, `rilascio/SKILL.md`, `buonasera/documentazione.md`, `plugins/kit/tests/regole.test.mjs`, `.claude/rules/core.md` (4.6), `.claude/rules/workflow.md` (1.1), `CLAUDE.md`, `_template/avvio-progetto.md`, `README.md`, `docs/skill.md`, `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 286/286.
+
+**Note:** nei progetti con la sincronizzazione attiva il modulo nuovo arriva come modulo aggiunto dal template. Il file `dettaglio/git-flusso.md` dello `standard` non contiene più PR e rilascio, che stanno in `git-pr-rilascio.md`.
+
+### Duplicazioni consolidate con un solo proprietario
+
+**Perché:** punto 14 di `ANALISI-MIGLIORAMENTI.md`. Le stesse regole stavano in più file e rischiavano di divergere. Una differenza c'era già: `rm -rf` era vietato in `git-flusso.md` ma non nel riassunto di `core.md` §5c. Decisione dell'utente: i quattro consolidamenti proposti.
+
+**Cosa:**
+- «Dati e Segreti»: il proprietario è `security.md`. `security-strutturato.md` toglie le tre voci ripetute e tiene un rimando e il solo dettaglio del profilo.
+- Input malevoli: la riga base resta in `security.md` e rimanda all'elenco di `security-avanzata.md`, «Test di sicurezza di base». La checklist di `qualita.md` punta lì.
+- `no-store`: il proprietario è `security-backend.md`, già citato da `backend-regole.md`; nessuna modifica.
+- Git minimo: `core.md` §5c aggiunge `rm -rf` (e `Remove-Item -Recurse -Force`) ai Vietati, come `git-flusso.md` e l'hook.
+
+**Dove:** `.claude/rules/security.md` (3.4), `.claude/rules/security-strutturato.md` (1.7), `.claude/rules/qualita.md` (1.4), `.claude/rules/core.md` (4.6), `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 286/286.
+
+### Rimandi nel profilo mini e test dei rimandi esteso
+
+**Perché:** punti 9 e 16 di `ANALISI-MIGLIORAMENTI.md`.
+- Nel profilo `mini`, moduli sempre caricati (`lavoro.md`, `security.md`, i moduli backend) rimandano a punti del §6 che stanno in `workflow.md`, spostato in `rules-optional/`. Il test dei rimandi controllava solo il template completo.
+- Il test non copriva i link markdown relativi né i percorsi del repository citati, e saltava `docs/devto`, una cartella che non esiste.
+
+Decisione dell'utente: una regola generale, senza riscrivere i rimandi.
+
+**Cosa:**
+- Nella «Mappa» di `core.md`: i moduli spostati restano in `.claude/rules-optional/` (e in `dettaglio/` per lo `standard`), e un rimando a loro si legge da lì con `Read`.
+- Nuovo test per ciascun profilo: copia il template con tutte le opzioni e verifica che ogni modulo citato dai moduli caricati sia presente in `rules/` o `rules-optional/`, tranne gli opzionali su richiesta. I rimandi a `core.md` §6 richiedono `workflow.md`.
+- Il test controlla anche i link markdown relativi e i percorsi `_template/…` e `plugins/kit/…` citati. Gli altri percorsi sono spesso file del progetto di destinazione e restano fuori.
+- Tolta l'esclusione di `docs/devto`.
+
+**Dove:** `.claude/rules/core.md` (4.6), `plugins/kit/tests/refs.test.mjs`, `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 286/286.
+
+### Versione in ogni modulo, versioni brevi allineate
+
+**Perché:** punto 15 di `ANALISI-MIGLIORAMENTI.md`. `workflow.md`, `feature-workflow.md`, `backend-email.md` e `backend-infra.md` non avevano versione, quindi il confronto con il template non poteva dire se erano superati. Le versioni brevi dello `standard` non coincidevano con il testo completo: `documentazione` 1.2 contro 1.4, `qualita` 1.3 contro 1.4, `workflow` 1.0 senza controparte.
+
+**Cosa:**
+- Riga di versione aggiunta ai quattro moduli: `workflow.md` 1.1, gli opzionali 1.0.
+- Le versioni brevi hanno la stessa versione del testo completo.
+- Due test nuovi in `moduli.test.mjs`: ogni modulo del manifest dichiara versione e data, e ogni versione breve ha la versione del suo testo completo.
+
+**Dove:** `.claude/rules/workflow.md` (1.1), `.claude/rules-optional/feature-workflow.md`, `backend-email.md`, `backend-infra.md` (1.0), `_template/rules-standard/documentazione.md` (1.4), `qualita.md` (1.4), `workflow.md` (1.1), `plugins/kit/tests/moduli.test.mjs`, `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 281/281.
+
+### Piano di lavoro senza `gh` in un file locale escluso da git
+
+**Perché:** punto 12 di `ANALISI-MIGLIORAMENTI.md`. §6.15a imponeva il piano come issue padre, ma senza la GitHub CLI Claude non può aprire issue. Il ripiego esisteva solo per le serie di commit. Decisioni dell'utente: un file non tracciato, escluso con `.git/info/exclude`.
+
+**Cosa:**
+- Senza `gh` il piano, nello stesso formato, va in `.claude/piano-locale.md`, con i passi numerati e il loro stato.
+- Prima di crearlo Claude aggiunge da sé la riga a `.git/info/exclude`: è locale e non tocca file tracciati.
+- Il file si aggiorna a ogni passo, si rilegge a inizio sessione (§6.16) e si cancella senza conferma a piano concluso. §6.11 indica questa come l'unica eccezione al divieto di cancellare dati; il vecchio rimando ai «piani `.md`» era superato.
+- «Commit multipli» (c) annota gli hash nel file locale, se esiste.
+- Verificato che `guard-commands` e `guard-write` consentono la scrittura in `.git/info/exclude` e la cancellazione del file.
+
+**Dove:** `.claude/rules/workflow.md`, `.claude/rules/core.md` (4.6), `.claude/rules/git-flusso.md` (1.3), `_template/rules-standard/workflow.md`, `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 279/279.
+
+### Mappa del §6, ASVS solo nel profilo strutturato, endpoint di salute
+
+**Perché:** punti 10, 11 e 13 di `ANALISI-MIGLIORAMENTI.md`.
+- La mappa di `core.md` diceva che `workflow.md` contiene i punti 15, 16, 19, 21 e 22 del §6, ma li contiene quasi tutti.
+- La mappa ASVS era attribuita a `security-avanzata.md`, ma sta solo in `security-strutturato.md`. Il `CLAUDE.md` chiedeva il livello ASVS anche ai profili `standard` e `mini`, che non caricano quel file.
+- `security-backend.md` parlava di `/health` e diceva che `docker.md` non prevede healthcheck, mentre `backend-regole.md` prevede `/health/live` e `/health/ready` per un monitor esterno.
+
+Decisione dell'utente: livello ASVS solo nel profilo `strutturato`.
+
+**Cosa:**
+- La mappa di `core.md` elenca i punti del §6 di ciascun file.
+- Le intestazioni di `security.md` e `security-backend.md` attribuiscono ASVS a `security-strutturato.md`.
+- Il campo «Livello ASVS» si chiede solo nel profilo `strutturato`; negli altri vale «non applicato» ed esce dalle voci del `mini` che restano da chiedere.
+- Gli endpoint operativi usano `/health/live` e `/health/ready`, creati solo con un monitor esterno e mai per un `HEALTHCHECK` nel container.
+
+**Dove:** `.claude/rules/core.md` (4.6), `.claude/rules/security.md` (3.4), `.claude/rules/security-backend.md` (1.8), `CLAUDE.md`, `_template/avvio-progetto.md`, `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 279/279.
+
+### Campi del `CLAUDE.md` per le scelte che le regole fanno annotare
+
+**Perché:** rilievo N17 di `ANALISI-MIGLIORAMENTI-2.md`. Alcune scelte che le regole fanno annotare nel `CLAUDE.md` non avevano un campo nel template, quindi finivano in punti diversi («Note per Claude», righe libere) o si perdevano. Decisione dell'utente: aggiungere tutti i campi proposti.
+
+**Cosa:**
+- Nuovi campi: «Forma di handler/servizio» e «Struttura degli unit test» (Scelte architetturali); Row-Level Security dentro «Multi-tenancy»; «Retention dei dati personali per categoria»; «Monitor esterno e health check» (Operatività); riga «Controllo licenze» nella tabella Comandi.
+- Le regole rimandano al campo per nome, e `docker.md` non manda più l'health check in «Note per Claude».
+- La tabella dei campi di `avvio-progetto.md` ha le righe nuove.
+- Il budget del bundle aveva già un campo («Soglie di performance diverse dal default») e resta lì.
+
+**Dove:** `CLAUDE.md`, `_template/avvio-progetto.md`, `.claude/rules/backend-architecture.md` (1.4), `backend-regole.md` (1.1), `qualita.md` (1.4), `security-avanzata.md` (2.6), `security-backend.md` (1.8), `.claude/rules-optional/docker.md` (1.9), `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 279/279.
+
+### CSP: `style-src` con PrimeNG
+
+**Perché:** rilievo N15 di `ANALISI-MIGLIORAMENTI-2.md`. `security-backend.md` vietava `unsafe-inline` in tutta la CSP, ma PrimeNG in modalità styled inserisce `<style>` a runtime. Con la SPA statica e `autoCsp`, il default delle regole, l'hash copre solo gli script: con lo stack di default la regola non si poteva rispettare. Inoltre la scelta finiva in «Note per Claude» invece che nel campo «CSP della SPA statica». Decisione dell'utente: una deroga solo per gli stili.
+
+**Cosa:**
+- Con la SPA statica, `style-src 'self' 'unsafe-inline'` è ammesso come deroga motivata e registrata nel `CLAUDE.md`, mentre `script-src` resta rigido e Trusted Types resta attivo.
+- Con `index.html` dinamico, il nonce vale anche per gli stili e si passa a PrimeNG con la sua opzione CSP. L'opzione è documentata per la v22 su primeng.dev (configurazione, «CSP › Nonce», letta il 2026-12-02). Il nome esatto della chiave si verifica sulla versione installata.
+- Il campo «CSP della SPA statica» del `CLAUDE.md` ha la voce per `style-src`, e la scelta si registra lì.
+
+**Dove:** `.claude/rules/security-backend.md` (1.8), `.claude/rules/frontend-sicurezza-test.md` (1.1), `CLAUDE.md`, `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 279/279.
+
+### Regole che davano Docker per scontato rese condizionali
+
+**Perché:** rilievo N2 di `ANALISI-MIGLIORAMENTI-2.md`. Docker è opzionale (`docker.md` si attiva solo su richiesta), ma alcune regole lo presumevano. Una era un MUST di `frontend-angular.md` («l'app gira in container», «una sola immagine»), che senza Docker non si poteva rispettare. Decisione dell'utente: tenere il principio e legare la parte Docker a `docker.md` attivo.
+
+**Cosa:**
+- `frontend-angular.md`: la stessa build vale per tutti gli ambienti, con `config.json` a runtime; con Docker ne segue una sola immagine. La versione di Node coincide nella CI e, se c'è, nel Dockerfile.
+- `osservabilita.md`: lo stack sta nel compose solo con Docker, altrimenti dove gira si concorda; i log vanno su stdout, con la rotazione di Docker solo con Docker.
+- `operativita.md`: Trivy solo se il progetto produce immagini.
+- `CLAUDE.md` del template: il comando di avvio dell'ambiente locale diventa un campo da scegliere.
+
+**Dove:** `.claude/rules/frontend-angular.md` (1.1), `.claude/rules/osservabilita.md` (1.3), `.claude/rules/operativita.md` (1.5), `CLAUDE.md`, `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 279/279.
+
+### Moduli backend e frontend non più caricati dai file dell'altro lato
+
+**Perché:** rilievo N11 di `ANALISI-MIGLIORAMENTI-2.md`. `**/.editorconfig` caricava tutti i moduli backend anche in un progetto solo frontend, dove `ng new` crea un `.editorconfig`. `**/package.json` caricava i moduli frontend anche in un progetto solo backend con husky. Ogni volta finivano nel contesto circa 90 KB di regole inutili. Decisione dell'utente: togliere entrambi.
+
+**Cosa:** `**/.editorconfig` esce dai `paths:` dei moduli backend e `**/package.json` da quelli frontend. Restano in `contratto.md` e `feature-workflow.md`, che coprono i due lati. Le regole sugli analyzer nell'`.editorconfig` stanno in `security-avanzata.md`, sempre caricato nei profili `standard` e `strutturato`; dipendenze e licenze in `core.md` §3.
+
+**Dove:** `.claude/rules/backend.md` (1.17), `backend-app.md` (1.12), `backend-architecture.md` (1.4), `backend-regole.md` (1.1), `security-backend.md` (1.8), `osservabilita.md` (1.3), `frontend.md` (1.20), `frontend-angular.md` (1.1), `frontend-sicurezza-test.md` (1.1), `.claude/rules-optional/backend-email.md`, `backend-infra.md`, `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 279/279.
+
+### Domanda sulla wiki una volta per sessione, mai nel profilo mini
+
+**Perché:** rilievo N7 di `ANALISI-MIGLIORAMENTI-2.md`. Finché mancava la risposta, `prompt-start` iniettava la domanda sulla wiki a ogni prompt, anche in mezzo ad altre domande e anche nel profilo `mini`, dove `documentazione.md` non è caricato. Decisione dell'utente: una volta per sessione.
+
+**Cosa:** `siteQuestion` tace nel profilo `mini` e, con il marcatore `<progetto>#sito` nello stato della sessione, si ripresenta solo al primo prompt di ogni sessione. Senza risposta torna alla sessione successiva. Il testo chiede di porla solo dopo le altre domande in sospeso. Allineati `documentazione.md` (1.4) e `README.md`.
+
+**Dove:** `plugins/kit/scripts/lib/sito.mjs`, `plugins/kit/scripts/prompt-start.mjs`, `plugins/kit/tests/sito.test.mjs`, `.claude/rules/documentazione.md`, `README.md`, `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 279/279 (tre test nuovi).
+
+### Domanda sulla GitHub CLI alla prima operazione `gh`
+
+**Perché:** rilievo N9 di `ANALISI-MIGLIORAMENTI-2.md`. Le regole facevano porre la domanda su `gh` alla prima PR o al primo rilascio, ma la prima operazione `gh` di un progetto è la rilettura delle issue a inizio sessione o la issue del piano. Il testo diceva inoltre che l'hook blocca solo `gh pr` e `gh release`, mentre blocca anche `gh issue` in scrittura. Decisione dell'utente: domanda alla prima operazione `gh`, di qualunque tipo, senza un nuovo promemoria.
+
+**Cosa:** la domanda si pone alla prima operazione `gh` di qualunque tipo; §6.16 lo ricorda per la rilettura a inizio sessione. Il testo elenca le operazioni che l'hook blocca senza la riga nel `CLAUDE.md`.
+
+**Dove:** `.claude/rules/git-flusso.md`, `.claude/rules/workflow.md`, `_template/rules-standard/git-flusso.md`, `_template/rules-standard/workflow.md`, `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 276/276.
+
+### Issue: sicurezza solo in chat, una issue padre per lavoro, via libera per tutto il piano
+
+**Perché:** rilievi N1 e N8 di `ANALISI-MIGLIORAMENTI-2.md`.
+- Le regole facevano aprire issue in autonomia per ogni problema trovato, anche per le vulnerabilità. Su un repository pubblico una issue rende nota la falla prima della correzione, contro `security-strutturato.md` («`SECURITY.md`»).
+- Una funzionalità fullstack poteva produrre 15-25 issue e una decina di attese: issue padre del piano, sub-issue per fase e per commit, una seconda issue padre per le serie di tre o più commit.
+
+Decisioni dell'utente:
+- i problemi di sicurezza si segnalano solo in chat;
+- una sola issue padre per lavoro, con una sub-issue per passo;
+- un via libera per tutto il piano, che si può dichiarare.
+
+**Cosa:**
+- §6.22: i problemi di sicurezza non diventano issue. Claude li segnala in chat con gravità, file e righe, e l'utente decide.
+- §6.15a: una sub-issue per passo, mai per commit, e una sola issue padre per lavoro, che anche le serie di commit riusano.
+- §6.15d: con la dichiarazione esplicita «via libera per tutto il piano», Claude esegue i passi in sequenza e si ferma solo nei casi anomali. La dichiarazione vale per quel piano e Claude non la presume.
+- Allineati `lavoro.md`, `security.md`, `git-flusso.md` («Integrazione GitHub», «Commit multipli» a), `feature-workflow.md`, la skill `commit-passo`, le versioni brevi e il promemoria di `prompt-start`.
+
+**Dove:** `.claude/rules/workflow.md`, `.claude/rules/lavoro.md`, `.claude/rules/security.md`, `.claude/rules/git-flusso.md`, `.claude/rules-optional/feature-workflow.md`, `_template/rules-standard/workflow.md`, `_template/rules-standard/git-flusso.md`, `plugins/kit/skills/commit-passo/SKILL.md`, `plugins/kit/scripts/prompt-start.mjs`, `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 276/276.
+
+### Stash, merge su main e develop, avviso di cambio modello
+
+**Perché:** `git stash drop`/`clear` e un `git merge` su `main` o `develop` perdono lavoro o chiudono git flow al posto dell'utente, e l'hook li lasciava passare (rilievo 2.5 di `ANALISI-MIGLIORAMENTI-2.md`). L'avviso «Cambio di modello nella sessione» scattava anche quando il modello diverso era solo quello di un subagent (rilievo 2.8). Decisioni dell'utente: bloccare stash e merge; contare solo la conversazione principale.
+
+**Cosa:** `guard-commands` blocca `git stash drop`/`clear` e `git merge` sul branch `main` o `develop`, anche dopo un `git switch` nella stessa riga. Restano consentiti `--ff-only` e la chiusura di un merge in corso (`--abort`, `--continue`, `--quit`). Testo delle regole in `core.md` §5c, `git-flusso.md` e versione breve. `hasModelChange` ignora i subagent, che restano nel dettaglio di `/kit:modelli`.
+
+**Dove:** `plugins/kit/scripts/guard-commands.mjs`, `plugins/kit/scripts/lib/modelli.mjs`, `plugins/kit/scripts/session-close.mjs`, `plugins/kit/tests/guards.test.mjs`, `plugins/kit/tests/modelli.test.mjs`, `.claude/rules/core.md`, `.claude/rules/git-flusso.md`, `_template/rules-standard/git-flusso.md`, `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 276/276.
+
+### Hook più robusti e meno costosi: BOM, stato condiviso, git e sincronizzazione
+
+**Perché:** rilievi 2.7-2.11 e 2.13 di `ANALISI-MIGLIORAMENTI-2.md`.
+- Un JSON salvato con BOM (PowerShell 5, Visual Studio) faceva fallire in silenzio la configurazione, il registro, il controllo delle traduzioni e la versione del plugin.
+- Lo stato `~/.claude/session-rules-state.json` cresceva senza limite e due sessioni in parallelo si sovrascrivevano.
+- `git status` degli hook poteva prendere `index.lock` in conflitto con l'IDE.
+- A ogni Stop si leggeva l'intero transcript, e a ogni risposta partivano fino a 5 processi git.
+- La sincronizzazione lanciava circa 70 `git show`. Dopo un rollback restava sul branch nuovo, e un lock orfano bloccava per 10 minuti.
+
+**Cosa:**
+- Nuovo `lib/io.mjs`: lettura JSON con BOM, scrittura atomica con nuovi tentativi su EPERM/EBUSY, git con `GIT_OPTIONAL_LOCKS=0` e senza finestre su Windows.
+- Lo stato si salva unendo solo le chiavi cambiate a quello su disco e togliendo le voci di cartelle sparite.
+- Lo Stop controlla il marcatore «già avvisato» prima di leggere il transcript e legge radice e stato git una volta sola, per i promemoria e per il sito.
+- `prompt-start` legge la configurazione una volta.
+- Ogni hook ha un `timeout` in `hooks.json` (10 s per PreToolUse, 15 s per gli altri).
+- La sincronizzazione legge il tag con `git ls-tree` e `git cat-file --batch`, torna al branch di partenza dopo un rollback e scarta subito un lock il cui processo non esiste più.
+
+**Dove:** `plugins/kit/scripts/lib/io.mjs` (nuovo), `lib/rules.mjs`, `lib/sito.mjs`, `lib/registro.mjs`, `lib/plugin-version.mjs`, `lib/git.mjs`, `lib/release.mjs`, `lib/sync.mjs`, `regole.mjs`, `prompt-start.mjs`, `session-close.mjs`, `guard-commands.mjs`, `plugins/kit/hooks/hooks.json`, `plugins/kit/tests/io.test.mjs` (nuovo), `plugins/kit/tests/sync.test.mjs`, `plugins/kit/tests/release.test.mjs`, `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 274/274.
+
+**Note:** se l'hook SessionStart viene interrotto a metà delle scritture, i file restano come li ha lasciati: le copie di salvataggio in `.claude/kit-backup/` permettono il ripristino a mano.
+
+### Pattern vietati: forme su più righe, falsi positivi e deroghe con Edit
+
+**Perché:** `guard-patterns` non vedeva un `catch` vuoto in stile Allman (lo standard .NET), l'SQL raw interpolato su più righe, concatenato o in forma `Async`, né MediatR e AutoMapper in `Directory.Packages.props`. Bloccava invece `fitAddon.fit()`, `Object.only()`, `page.$eval(` e un `eval(` citato in un commento. Con Edit una deroga `kit-allow` sulla riga sopra non era letta, quindi il blocco era sbagliato (P0.8 di `ANALISI-MIGLIORAMENTI.md`).
+
+**Cosa:**
+- `catch` vuoto e SQL raw si cercano anche su più righe.
+- Le regole `skip` e `api-vietata` riconoscono solo le funzioni di test e `eval` globale.
+- Nei file di codice i commenti non contano.
+- Con Edit la deroga si legge anche sulla riga del file sopra la modifica.
+- `<PackageVersion>` è controllato come `<PackageReference>`.
+
+**Dove:** `plugins/kit/scripts/guard-write.mjs`, `plugins/kit/tests/patterns.test.mjs`, `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 267/267.
+
+### Segreti: token noti, file sensibili, scritture da comando e chiavi di configurazione
+
+**Perché:** `guard-secrets` riconosceva solo PEM, chiavi AWS e JWT. Bloccava per errore chiavi come `TokenLifetime` e `PasswordMinLength`, e non vedeva i segreti scritti con un comando (`echo … > file`) o con NotebookEdit (P0.7 di `ANALISI-MIGLIORAMENTI.md`). Decisione dell'utente: l'elenco dei file rifiutati da `git add` comprende solo quelli sempre segreti.
+
+**Cosa:**
+- Nuovo `lib/secrets.mjs`, condiviso dai due hook, con token GitHub (anche fine-grained), Slack, Stripe di produzione, `AccountKey` e `_authToken` di npm.
+- Una chiave di configurazione è segreta solo se la parola sensibile è in fondo al nome.
+- `${VAR:-predefinito}` nel compose passa solo con un predefinito vuoto o segnaposto.
+- `guard-commands` blocca un segreto riconoscibile scritto su file (`>`, `tee`, `sed -i`, `Set-Content`, `Out-File`).
+- `git add` rifiuta anche chiavi SSH private, `credentials.json`, `*.keystore` e lo stato di Terraform.
+- `guard-write` copre NotebookEdit.
+- `security.md` (3.4) e `security-strutturato.md` (1.7) descrivono il controllo esteso.
+
+**Dove:** `plugins/kit/scripts/lib/secrets.mjs` (nuovo), `plugins/kit/scripts/guard-write.mjs`, `plugins/kit/scripts/guard-commands.mjs`, `plugins/kit/scripts/lib/text.mjs`, `plugins/kit/hooks/hooks.json`, `plugins/kit/tests/guards.test.mjs`, `.claude/rules/security.md`, `.claude/rules/security-strutturato.md`, `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 262/262 a fine passo. Nei test i segreti di prova sono costruiti per pezzi.
+
+**Note:** il controllo di `node` mancante (P0.6) è rimandato, per decisione dell'utente, ai prerequisiti del README e a `/kit:diagnosi`: senza `node` nessuno script del kit può partire.
+
+### Controlli attivi anche da una sottocartella del progetto
+
+**Perché:** `projectUsesKit` cercava `.claude/rules/core.md` solo nella cartella corrente. In `src/Api` si spegnevano senza avviso `guard-patterns`, gli avvisi di pratica e i promemoria di chiusura (P0.5 di `ANALISI-MIGLIORAMENTI.md`). `prompt-start` calcolava lo stato delle regole sulla cartella corrente e non sulla radice usata all'avvio (rilievo 2.12 di `ANALISI-MIGLIORAMENTI-2.md`).
+
+**Cosa:**
+- Nuovo `kitRoot`, che risale fino alla radice del repository senza avviare processi. Fuori da un repository vale solo la cartella stessa, così le regole personali in `~/.claude/rules` non contano.
+- `prompt-start` calcola la radice una sola volta e la usa per tutte le sezioni.
+- Il controllo dei test mancanti cerca dalla radice del progetto.
+
+**Dove:** `plugins/kit/scripts/lib/text.mjs`, `plugins/kit/scripts/prompt-start.mjs`, `plugins/kit/scripts/check-write.mjs`, `plugins/kit/tests/patterns.test.mjs`, `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 256/256 a fine passo.
+
+### Aggiramenti dell'hook dei comandi: virgolette, wrapper, branch e push
+
+**Perché:** `guard-commands` si aggirava con forme comuni (P0.4 di `ANALISI-MIGLIORAMENTI.md`): `git push "--force"`, `env -i git push --force`, `iex "git reset --hard"`, `rmdir /s /q`, `git switch main && git commit`. Inoltre non applicava alcune regole già scritte. Decisioni dell'utente: bloccare `git add -u` e `git commit -a`, il push verso `main` e `develop` e gli annidamenti oltre tre livelli.
+
+**Cosa:** per git e per i comandi di rimozione le virgolette non nascondono un'opzione, salvo il testo del messaggio (`-m`, `-F`). I wrapper si saltano con le loro opzioni (`env`, `sudo`, `nice`, `timeout`, `xargs`, `doas`, `stdbuf`). `iex` e `Invoke-Expression` si analizzano come `eval`. Sono bloccati:
+- `rmdir /s /q`, `del /s /q` e `-Force:$true`;
+- `git add` con `-A` in un gruppo di flag, `*`, `:/` e `-u`, e `git commit -a`;
+- un commit dopo `git switch` o `git checkout` verso `main` o `develop` nella stessa riga;
+- `git branch -d/-D` di `main` o `develop`;
+- `--no-gpg-sign`, `git -c commit.gpgsign=false` e `git -c core.hooksPath=`;
+- il push verso `main` o `develop` (refspec, `HEAD`, `--all`, o nessun refspec da quei branch);
+- un comando annidato oltre tre livelli (prima passava senza controllo).
+
+Testo delle regole aggiornato in `core.md` §5c, `git-flusso.md` («Integrazione GitHub», «Cosa non entra mai») e nella versione breve. `/kit:pr-main` si ferma invece di fare il push di `develop` non allineato.
+
+**Dove:** `plugins/kit/scripts/guard-commands.mjs`, `plugins/kit/tests/guards.test.mjs`, `plugins/kit/skills/pr-main/SKILL.md`, `.claude/rules/core.md`, `.claude/rules/git-flusso.md`, `_template/rules-standard/git-flusso.md`, `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 254/254.
+
+### `gh api` e comandi `gh` non ammessi
+
+**Perché:** `gh api` permetteva ciò che i comandi `gh` bloccati vietano (P0.3 di `ANALISI-MIGLIORAMENTI.md`): merge di una PR con `-X PUT .../merge`, cancellazione o modifica del repository, mutation GraphQL. Mancavano anche `gh auth`, `gh repo deploy-key` e `gh workflow disable/enable`. Decisione dell'utente: review e chiusura di PR restano all'utente.
+
+**Cosa:** in `gh api` in scrittura (anche `-XPUT`, `--method=`) sono bloccati: impostazioni e accessi (più `keys` e `transfer`), merge (`pulls/N/merge`, `merges`), `PATCH`, `PUT` e `DELETE` sul repository, creazione di repository (`user/repos`, `orgs/*/repos`), modifica o cancellazione di ref e le mutation GraphQL equivalenti. Issue, commenti, sub-issue e creazione di ref restano consentiti. Bloccati anche `gh auth` diverso da `status`, `gh repo deploy-key`, `gh workflow disable/enable`, `gh pr review` e `gh pr close`. `gh pr ready` segue la riga gh come `gh pr create`, e `gh workflow run` resta consentito con la conferma prevista dalla regola. Una riga in `git-flusso.md` («Integrazione GitHub») e nella versione breve.
+
+**Dove:** `plugins/kit/scripts/guard-commands.mjs`, `plugins/kit/tests/github.test.mjs`, `.claude/rules/git-flusso.md`, `_template/rules-standard/git-flusso.md`, `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 254/254.
+
+### Messaggi di commit in tutte le forme e `commit -n`
+
+**Perché:** il controllo Conventional Commits leggeva solo `-m` e `--message` (P0.2 di `ANALISI-MIGLIORAMENTI.md`): `-sm`, `--message=` e il valore attaccato passavano senza controllo. `git commit -n`, la forma corta di `--no-verify`, non era bloccato, mentre `echo --no-verify` lo era per errore.
+
+**Cosa:** il messaggio si legge da `-m`, `--message`, `--message=`, dai gruppi di flag booleane che finiscono con `m` (`-sm`, `-qm`) e dal valore attaccato; `-S<chiave>` non è scambiato per un messaggio. `git commit -n` è bloccato (`git push -n` resta un dry run). `--no-verify` non blocca più `echo`, `printf`, `Write-Host` e `Write-Output`.
+
+**Dove:** `plugins/kit/scripts/guard-commands.mjs`, `plugins/kit/tests/guards.test.mjs`, `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 254/254.
+
+### Scarto delle modifiche sull'intero albero bloccato dall'hook
+
+**Perché:** `git checkout -- .` e `git restore .` buttano tutte le modifiche non committate, come `reset --hard`, ma l'hook li lasciava passare (rilievo 2.5 di `ANALISI-MIGLIORAMENTI-2.md`). Decisione dell'utente: bloccare solo l'intero albero, non i file indicati per nome.
+
+**Cosa:** `guard-commands` blocca `git checkout -f`, `git checkout` e `git restore` con pathspec dell'intero albero (`.`, `./`, `:/`, `*`); `git restore --staged` (senza `--worktree`) e i file per nome restano consentiti. Il testo delle regole elenca il nuovo divieto: `core.md` 4.6 (§5c), `git-flusso.md` 1.3 («Integrazione GitHub», «Sempre bloccati») e la sua versione breve 1.3.
+
+**Dove:** `plugins/kit/scripts/guard-commands.mjs`, `plugins/kit/tests/guards.test.mjs`, `.claude/rules/core.md`, `.claude/rules/git-flusso.md`, `_template/rules-standard/git-flusso.md`, `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 238/238.
+
+### Commit su Windows e aggiramenti dell'hook dei comandi
+
+**Perché:** `guard-commands` bloccava commit corretti e lasciava passare comandi vietati (rilievi 2.1-2.4 di `ANALISI-MIGLIORAMENTI-2.md`, riprodotti su input di prova). Un commit con messaggio in here-string di PowerShell (`-m @'...'@`), la forma per i messaggi su più righe su Windows, era bloccato con «"@" non segue tipo(scope)». Un heredoc di un altro comando nella stessa riga veniva letto come messaggio del commit. Una continuazione di riga di PowerShell (backtick a fine riga) spezzava `git push --force` in due comandi innocui, e `echo "$(git push --force)"` passava perché il testo tra virgolette doppie non era analizzato.
+
+**Cosa:** il tokenizer riconosce le here-string di PowerShell (`@'...'@`, `@"..."@`, anche con CRLF). Ogni heredoc è sostituito da un segnaposto numerato e il commit legge solo l'heredoc del proprio segmento (anche `git commit -F - <<'EOF'`). Il comando si analizza anche con le continuazioni di PowerShell unite: basta che una delle due letture trovi un comando vietato. Le sostituzioni `$(...)` dentro le virgolette doppie si analizzano come comandi; tra virgolette singole restano testo.
+
+**Dove:** `plugins/kit/scripts/guard-commands.mjs`, `plugins/kit/tests/guards.test.mjs`, `CHANGELOG.md`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 238/238 (232 esistenti, 6 nuovi).
+
+**Note:** restano fuori i backtick dentro le virgolette doppie (sostituzione in bash, carattere di escape in PowerShell) e gli escape di PowerShell dentro una parola (per esempio ``-`-force``): da valutare con il resto della Fase 1.
+
+### Voci di rilascio del 2026-11-28 in ordine cronologico
+
+**Perché:** nel titolo del 2026-11-28 le voci `### Rilascio 3.5.0` e `### Rilascio 3.6.0` erano in fondo, con la 3.5.0 sopra la 3.6.0, contro la regola «più recente in alto» (`documentazione.md` §5b); `/kit:rilascio` legge la prima voce di rilascio che trova e avrebbe preso la 3.5.0.
+
+**Cosa:** le due voci sono spostate nel punto indicato dagli orari dei commit: la 3.6.0 sotto il banner, la 3.5.0 sotto la skill `/kit:rilascio`. Nessun testo cambiato.
+
+**Dove:** `CHANGELOG.md`.
+
+**Verifica:** solo documentazione; ordine controllato su `git log` del 2026-11-28.
+
 ## 2026-11-28
 
 ### Banner in testata del README
@@ -13,6 +419,12 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 **Dove:** `docs/assets/banner.svg`, `README.md`, `CHANGELOG.md`.
 
 **Verifica:** resa controllata con una cattura headless di Edge (il banner si legge bene a 1280 px); il file è un SVG statico senza script. Da guardare anche su GitHub, in tema scuro, al primo push.
+
+### Rilascio 3.6.0
+**Aggiunto:** skill `/kit:rilascio` per il rilascio in tre passi (bump su `release/X.Y.Z`, tag annotato su `main`, GitHub release), con un sì per ciascun passo.
+**Modificato:** le regole backend e frontend sono divise per area, con la stessa numerazione: `backend-regole.md`, `frontend-angular.md` e `frontend-sicurezza-test.md` (nessuna regola cambiata).
+**Corretto:** nessuno.
+**Sicurezza:** nessuna.
 
 ### Regole backend e frontend divise per area (#124)
 
@@ -35,6 +447,12 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 **Dove:** `plugins/kit/skills/rilascio/SKILL.md`, `plugins/kit/tests/skills-layout.test.mjs`, `plugins/kit/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `docs/skill.md`, `README.md`, `CHANGELOG.md`.
 
 **Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 232/232. La skill non è stata lanciata su un rilascio reale: tag e release restano da provare al primo uso.
+
+### Rilascio 3.5.0
+**Aggiunto:** sincronizzazione automatica delle regole del template all'avvio della sessione, spenta per default e attivabile per progetto con `"sincronizzazione": true` in `~/.claude/kit-progetti.json` (ADR 0004, #135). Il manifesto dei moduli `_template/moduli.json`, il motore con registro `.claude/kit-regole.json`, le domande una alla volta (`regole.mjs sincronizza --rispondi`, caso C di `/kit:regole`) e il ramo `bugfix/kit-regole-AAAA-MM-GG` per `main` e `develop`.
+**Modificato:** `regole.mjs` legge i moduli dal manifesto invece che da costanti; `prompt-start` non mostra l'avviso sul template quando la sincronizzazione è attiva.
+**Corretto:** nessuno.
+**Sicurezza:** nessuna.
 
 ### Prova end-to-end della sincronizzazione (#144)
 **Perché:** i test unitari del motore non dicono se copia, aggiornamento, conflitto e ripetizione funzionano insieme sui file reali del template.
@@ -90,18 +508,6 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 **Dove:** `docs/adr/0004-sincronizzazione-automatica-regole.md` (nuovo), `README.md` (nota che l'automatismo non è ancora attivo).
 **Verifica:** solo documentazione; nessun codice toccato. Test del plugin da eseguire prima del push.
 **Note:** la decisione è da approvare; finché non è accettata l'ADR non autorizza il codice.
-
-### Rilascio 3.5.0
-**Aggiunto:** sincronizzazione automatica delle regole del template all'avvio della sessione, spenta per default e attivabile per progetto con `"sincronizzazione": true` in `~/.claude/kit-progetti.json` (ADR 0004, #135). Il manifesto dei moduli `_template/moduli.json`, il motore con registro `.claude/kit-regole.json`, le domande una alla volta (`regole.mjs sincronizza --rispondi`, caso C di `/kit:regole`) e il ramo `bugfix/kit-regole-AAAA-MM-GG` per `main` e `develop`.
-**Modificato:** `regole.mjs` legge i moduli dal manifesto invece che da costanti; `prompt-start` non mostra l'avviso sul template quando la sincronizzazione è attiva.
-**Corretto:** nessuno.
-**Sicurezza:** nessuna.
-
-### Rilascio 3.6.0
-**Aggiunto:** skill `/kit:rilascio` per il rilascio in tre passi (bump su `release/X.Y.Z`, tag annotato su `main`, GitHub release), con un sì per ciascun passo.
-**Modificato:** le regole backend e frontend sono divise per area, con la stessa numerazione: `backend-regole.md`, `frontend-angular.md` e `frontend-sicurezza-test.md` (nessuna regola cambiata).
-**Corretto:** nessuno.
-**Sicurezza:** nessuna.
 
 ## 2026-11-27
 
