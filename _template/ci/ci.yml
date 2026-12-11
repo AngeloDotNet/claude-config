@@ -19,7 +19,14 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json # oppure dotnet-version: "10.0.x"
-      - run: dotnet restore --locked-mode
+      # --locked-mode solo se il repository ha i lock file (come la skill verifica): senza, il ripristino fallirebbe
+      - name: Ripristino pacchetti
+        run: |
+          if [ -n "$(git ls-files '*packages.lock.json')" ]; then
+            dotnet restore --locked-mode
+          else
+            dotnet restore
+          fi
       - run: dotnet format --verify-no-changes --no-restore # backend-regole.md §2: formattazione e regole .editorconfig
       - run: dotnet build --no-restore --configuration Release -warnaserror
       - run: dotnet test --no-build --configuration Release
