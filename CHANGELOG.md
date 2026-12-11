@@ -4,6 +4,16 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-12
 
+### Fonti delle skill di superpowers annotate
+
+**Perché:** `manutenzione-kit.md` chiede di annotare in `docs/fonti.md` fonte, regola e data per ciò che si riprende da fuori; le integrazioni da superpowers (#226) non erano ancora registrate.
+
+**Cosa:** `docs/fonti.md`: voce sul repository `superpowers` (versione 7.0.2, commit `22f0b46`, licenza MIT letta il 2026-12-11) con le regole che ne riprendono il metodo, e la dichiarazione di quanto dei `SKILL.md` è stato letto (di norma le prime 30-120 righe). Nella tabella «Non verificate», i file di approfondimento mai letti. Il testo non è copiato: è riadattato in italiano.
+
+**Dove:** `docs/fonti.md`. Issue #226 (piano), #235 (passo). `README.md` non cambia: l'elenco dei comandi rimanda a `docs/skill.md`, già aggiornato con `sessione`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405. `git diff --check` pulito.
+
 ### Prova delle skill prima del rilascio (da superpowers)
 
 **Perché:** le skill del kit si modificavano senza uno scenario che mostrasse se la regola regge sotto pressione; `manutenzione-kit.md` parlava solo delle fonti.
