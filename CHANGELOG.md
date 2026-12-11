@@ -2,6 +2,18 @@
 
 Registro delle modifiche alle regole del template: un titolo per giorno, con una sottosezione per intervento (cosa, dove e perché). Più recente in alto. Le voci fino al 15 novembre 2026 sono archiviate in `docs/changelog/` (un file per mese).
 
+## 2026-12-11
+
+### Indagine sistematica dei difetti (da superpowers)
+
+**Perché:** analisi delle skill di `superpowers` (MIT): la sezione «Indagine di un difetto» aveva 4 righe e non diceva come raccogliere le prove né quando smettere di correggere.
+
+**Cosa:** `lavoro.md` v1.8: da 4 a 8 punti. Aggiunti lettura completa degli errori, controllo delle modifiche recenti, diagnostica ai confini dei componenti con tracing all'indietro, confronto con un caso funzionante, una sola ipotesi e una sola modifica per volta e l'arresto con una domanda dopo tre correzioni fallite.
+
+**Dove:** `.claude/rules/lavoro.md`. Issue #226 (piano), #227 (passo).
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 290/290. Il test dei profili ha imposto il qualificatore sul rimando a `workflow.md` (non caricato nel profilo `mini`).
+
 ## 2026-12-05
 
 ### Rilascio 3.7.0
