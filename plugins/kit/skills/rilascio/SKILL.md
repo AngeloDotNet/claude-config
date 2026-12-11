@@ -14,22 +14,25 @@ Rispondi in italiano. Una sola domanda per messaggio e attendi la risposta. Non 
 ## Passo 0 · Lettura dello stato (sempre, sola lettura)
 
 1. `git rev-parse --show-toplevel` e `git branch --show-current`. Se il repository non c'è, dillo e fermati.
-2. Leggi la versione del file di versione del progetto (per il plugin `plugins/kit/.claude-plugin/plugin.json`, altrimenti `Directory.Build.props` o il file indicato in `CLAUDE.md`, sezione «File della versione e changelog»).
-3. Leggi l'ultima voce `### Rilascio X.Y.Z` in `CHANGELOG.md`.
+2. Leggi la versione dal file di versione indicato nel `CLAUDE.md` del progetto (sezione «File della versione e changelog»); se non è indicato, da `Directory.Build.props`. Se nemmeno quello esiste, chiedi con una domanda sola quale file contiene la versione.
+3. Cerca in `CHANGELOG.md` la voce `### Rilascio X.Y.Z` con la **versione esatta** da rilasciare (l'argomento di `bump`; per `tag` e `gh` la versione del file di versione), mai «l'ultima voce»: l'ordine del file non garantisce che la prima sia la più recente. Se la voce non c'è, dillo (con `bump` la scrivi al passo 3); se ce n'è più d'una con la stessa versione, fermati e chiedi.
 4. Riporta in tre righe: versione attuale, branch corrente, ultimo tag (`git tag --list --sort=-v:refname | head -1`).
 
 ## Argomento `bump X.Y.Z` · commit di bump
 
 1. Verifica che `X.Y.Z` sia maggiore dell'attuale in SemVer e dillo (minor per `feat`, patch per `fix`, major per breaking change). Se l'utente ha dato una versione che non rispetta SemVer rispetto alle modifiche, chiedi con una domanda sola.
-2. Verifica che il branch corrente non sia `main` né `develop`: il bump si fa su `release/X.Y.Z` (da `develop`), creato da te senza conferma se non esiste. Se esiste ed è di un altro lavoro, fermati e chiedi.
+2. Il bump si fa su `release/X.Y.Z`, mai su `main` o `develop`. Guarda il branch corrente:
+   - già `release/X.Y.Z`: prosegui lì;
+   - `develop` (il caso normale): dillo e crea `release/X.Y.Z` da `develop` con `git switch -c release/X.Y.Z`, senza chiedere conferma; se ci sono modifiche non committate, segnalale e chiedi prima come procedere;
+   - `main`, un altro branch di lavoro o un altro `release/*`, oppure `release/X.Y.Z` esiste già ma non è il branch corrente: fermati e chiedi con una domanda sola.
 3. Verifica che `CHANGELOG.md` abbia la sottosezione `### Rilascio X.Y.Z` nel titolo del giorno del rilascio; se manca, scrivila con le categorie **Aggiunto:**, **Modificato:**, **Corretto:**, **Sicurezza:** (solo quelle che servono), come da `git-flusso.md`.
 4. Modifica la versione nel file di versione del progetto.
 5. Mostra `git diff` e la voce di rilascio, poi chiedi: «Confermi il commit `chore(release): bump version to X.Y.Z`?». Solo con il sì, crea il commit aggiungendo i file per nome (mai `git add -A`), con il trailer `Co-Authored-By`.
 
 ## Argomento `tag` · tag annotato su main
 
-1. Verifica che il merge sia su `main`: `git switch main` (se c'è lavoro non committato, fermati), `git pull --ff-only`, poi che l'ultimo commit di `main` sia il merge della PR di rilascio (`git log -1 --merges`).
-2. Verifica che la versione del file di versione su `main` e la voce `### Rilascio X.Y.Z` coincidano con il tag richiesto.
+1. Verifica che il merge di rilascio sia su `main`. Se il branch corrente non è `main`, dillo e chiedi: «Passo su `main` e lo aggiorno con `git pull --ff-only`?». Solo con il sì: `git switch main` (se c'è lavoro non committato, fermati e dillo), poi `git pull --ff-only`. Poi controlla che HEAD sia un merge commit: `git rev-list --parents -n 1 HEAD` deve mostrare due genitori. Se HEAD non è un merge commit, fermati e riporta l'esito reale: il tag non si crea su un altro commit.
+2. Verifica che il file di versione letto in HEAD (su `main`) dichiari `X.Y.Z` e che in `CHANGELOG.md` esista la voce `### Rilascio X.Y.Z` con la versione esatta. Se la versione o la voce non coincidono con il tag richiesto, fermati: HEAD non è il merge di questo rilascio.
 3. Chiedi: «Creo il tag annotato `X.Y.Z` sul commit `<hash>` (<oggetto>)?». Solo con il sì: `git tag -a X.Y.Z -m "<riga di rilascio>"`.
 4. Dopo il tag chiedi separatamente: «Pubblico il tag `X.Y.Z` su origin?». Solo con il sì: `git push origin X.Y.Z`.
 
@@ -37,7 +40,7 @@ Rispondi in italiano. Una sola domanda per messaggio e attendi la risposta. Non 
 
 1. Verifica `gh --version` e `gh auth status` (sola lettura). Verifica nel `CLAUDE.md` del progetto la riga «GitHub CLI (gh) installata: sì». Se manca o dice no, fermati e dillo.
 2. Verifica che il tag `X.Y.Z` esista su origin (`git ls-remote --tags origin X.Y.Z`).
-3. Prepara titolo `X.Y.Z` e note dalla sola sottosezione `### Rilascio X.Y.Z` del CHANGELOG (dal titolo escluso).
+3. Prepara titolo `X.Y.Z` e note dalla sola sottosezione `### Rilascio X.Y.Z` del CHANGELOG, cercata con la versione esatta (dal titolo escluso).
 4. Chiedi: «Creo la GitHub release `X.Y.Z` con queste note?» (mostra le note). Solo con il sì: `gh release create X.Y.Z --title "X.Y.Z" --notes-file <file temporaneo>`. Il file temporaneo sta nella cartella scratchpad, non nel repository.
 
 ## Cosa non fa mai
