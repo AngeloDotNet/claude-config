@@ -211,7 +211,9 @@ function compare(options) {
   const moduli = loadManifest(template);
   const claude = path.join(target, "CLAUDE.md");
   const profile = (existsSync(claude) ? PROFILE_VALUE.exec(readFileSync(claude, "utf8"))?.[1]?.toLowerCase() : null) ?? null;
-  const templateModules = new Set([...mdNames(path.join(template, RULES)), ...mdNames(path.join(template, EXTRA))]);
+  // Le regole del solo template (soloTemplate) non si propongono; se un progetto le ha, risultano da rimuovere.
+  const soloTemplate = new Set(readJson(path.join(template, MANIFEST)).soloTemplate ?? []);
+  const templateModules = new Set([...mdNames(path.join(template, RULES)), ...mdNames(path.join(template, EXTRA))].filter((n) => !soloTemplate.has(n)));
   const present = new Set();
   const equal = [];
   const different = [];

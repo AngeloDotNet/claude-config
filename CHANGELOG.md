@@ -2,6 +2,348 @@
 
 Registro delle modifiche alle regole del template: un titolo per giorno, con una sottosezione per intervento (cosa, dove e perché). Più recente in alto. Le voci fino al 15 novembre 2026 sono archiviate in `docs/changelog/` (un file per mese).
 
+## 2026-12-12
+
+### Fonti delle skill di superpowers annotate
+
+**Perché:** `manutenzione-kit.md` chiede di annotare in `docs/fonti.md` fonte, regola e data per ciò che si riprende da fuori; le integrazioni da superpowers (#226) non erano ancora registrate.
+
+**Cosa:** `docs/fonti.md`: voce sul repository `superpowers` (versione 7.0.2, commit `22f0b46`, licenza MIT letta il 2026-12-11) con le regole che ne riprendono il metodo, e la dichiarazione di quanto dei `SKILL.md` è stato letto (di norma le prime 30-120 righe). Nella tabella «Non verificate», i file di approfondimento mai letti. Il testo non è copiato: è riadattato in italiano.
+
+**Dove:** `docs/fonti.md`. Issue #226 (piano), #235 (passo). `README.md` non cambia: l'elenco dei comandi rimanda a `docs/skill.md`, già aggiornato con `sessione`.
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405. `git diff --check` pulito.
+
+### Prova delle skill prima del rilascio (da superpowers)
+
+**Perché:** le skill del kit si modificavano senza uno scenario che mostrasse se la regola regge sotto pressione; `manutenzione-kit.md` parlava solo delle fonti.
+
+**Cosa:** `manutenzione-kit.md` v1.1: nuova sezione «Prova delle skill prima del rilascio» (PREFER): scenario base senza la modifica e poi con la modifica, scuse annotate e chiuse nel testo, tipo di prova per tipo di skill, forma della regola secondo il fallimento, almeno 5 ripetizioni e un controllo, `description` che dice quando usare solo per le skill invocabili da Claude, esito registrato nel CHANGELOG. Aggiunto `plugins/kit/skills/**` ai `paths:` del modulo. Non adottata la regola «nessuna skill senza un test che fallisce, anche per le modifiche»: troppo rigida per il kit.
+
+**Dove:** `.claude/rules/manutenzione-kit.md` (solo template, non si copia nei progetti). Issue #226 (piano), #234 (passo).
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405.
+
+**Note:** la descrizione di `pr-develop`, l'unica skill invocabile da Claude, riassume ciò che fa e non è allineata alla nuova regola; non l'ho cambiata, perché la regola vale per le skill nuove o modificate in modo sostanziale.
+
+### Rilevare un worktree esistente prima di crearne uno (da superpowers)
+
+**Perché:** le regole non dicevano niente sui worktree; lavorando in uno, un secondo veniva creato senza accorgersene, e l'hook `guard-commands` bloccava un commit nel worktree perché leggeva il branch della cartella principale (su `develop`) invece di quello del worktree.
+
+**Cosa:** `git-flusso.md` v1.5, «Branch (git flow)»: si rileva un worktree già attivo confrontando `git rev-parse --git-dir` e `--git-common-dir` (con la guardia per i submodule) e in tal caso non se ne crea un altro; un worktree si crea solo su richiesta o con il sì dell'utente (scelta dell'utente), con `EnterWorktree` se disponibile; dentro un worktree i comandi git usano `git -C <cartella>`, perché l'hook non legge un `cd` precedente; un branch attivo in un worktree non si cancella, e il worktree si rimuove con `git worktree remove`, mai `rm -rf`. Stessa regola in breve nella copia `standard` (v1.5).
+
+**Dove:** `.claude/rules/git-flusso.md`, `_template/rules-standard/git-flusso.md`. Issue #226 (piano), #233 (passo).
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405. Profili: `standard` 47.029 caratteri sempre caricati (soglia 49.000), `mini` invariato a 18.849.
+
+**Note:** il comportamento dell'hook con `-C` è stato verificato leggendo `guard-commands.mjs` e provato dal vivo; il rilevamento con `git-dir` e `git-common-dir` non è stato provato su un submodule.
+
+### Test visto fallire e ricezione delle review (da superpowers)
+
+**Perché:** un test scritto dopo la correzione può non fallire mai, e quindi non dimostrare nulla; e un rilievo di review si rischiava di applicarlo per cortesia o a pezzi.
+
+**Cosa:** `qualita.md` v1.6 §4: il test che riproduce un bug si esegue prima della correzione e deve fallire per il motivo atteso, poi passare (stessa regola in breve nella copia `standard` v1.6). `lavoro.md` v1.10, «Commenti di review»: niente accordo di maniera, un rilievo poco chiaro si chiede prima di applicarne altri, un rilievo che aggiunge codice non usato si scarta. Non adottata la regola «cancella il codice scritto prima del test», troppo rigida per il kit.
+
+**Dove:** `.claude/rules/qualita.md`, `_template/rules-standard/qualita.md`, `.claude/rules/lavoro.md`. Issue #226 (piano), #232 (passo).
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405. Profilo `mini` 18.849 caratteri sempre caricati (soglia 19.000, margine 151): il testo di `lavoro.md` è stato tenuto corto per questo.
+
+### Leggere, riassumere e chiedere il perché prima di una domanda (da superpowers)
+
+**Perché:** le regole dicevano di chiedere una domanda alla volta, ma non cosa fare prima della prima domanda: si rischiava di chiedere ciò che la richiesta o il codice già dicevano e di partire senza aver confermato di aver capito lo scopo.
+
+**Cosa:** tre abitudini compatibili con la domanda unica: leggere prima di chiedere; riassumere la richiesta con parole proprie (cosa, per chi, perché, ciò che si è trovato) con una riga che invita a correggere; chiedere il perché con una domanda aperta e, per le scelte con opzioni, descrivere costo e raccomandazione di ciascuna. `workflow.md` v1.4 (§6.18) e la copia `standard` v1.4; `_template/avvio-progetto.md` §1, prima delle domande di avvio. Non toccato `core.md`, per restare nella soglia del profilo `mini`.
+
+**Dove:** `.claude/rules/workflow.md`, `_template/rules-standard/workflow.md`, `_template/avvio-progetto.md`. Issue #226 (piano), #231 (passo).
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405. Profilo `mini` 18.666 caratteri (invariato), `standard` 46.351 (soglia 49.000).
+
+## 2026-12-11
+
+### Nuova skill `/kit:sessione`: rapporto su una sessione (da superpowers)
+
+**Perché:** `/kit:modelli` dice quali modelli sono stati usati e `/kit:diagnosi` controlla l'ambiente, ma niente spiegava perché una sessione è stata lenta, costosa o ha ripetuto lavoro. Spunto da `diagnosing-superpowers`: ogni rilievo cita la riga del registro, nessun numero a memoria.
+
+**Cosa:** skill di sola lettura (`model: haiku`, `disallowed-tools: Edit Write NotebookEdit`) che lancia uno script deterministico. Il rapporto riporta durata, risposte, token (una volta per messaggio), strumenti usati, chiamate identiche e file riletti da tre volte in su, errori degli strumenti, pause oltre 5 minuti e compattazioni, ciascuno con la riga del registro (il percorso compare una volta in testa). Non propone cause né correzioni. Per una sessione passata chiede l'id o il percorso del registro; l'id è validato e non ammette separatori di percorso.
+
+**Dove:** `plugins/kit/skills/sessione/SKILL.md`, `plugins/kit/scripts/sessione.mjs`, `plugins/kit/scripts/lib/sessione.mjs`, `plugins/kit/tests/sessione.test.mjs` (nuovo, 8 test), `plugins/kit/tests/skills-layout.test.mjs` (conteggio 11 → 13 dopo il merge con `develop`, che aggiunge `diagnosi`), `docs/skill.md`, `README.md`. Issue #226 (piano), #230 (passo).
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 298/298, di cui 8 nuovi in `sessione.test.mjs`. Provata anche sul registro reale della sessione di lavoro (errori e riletture coincidono con quelli noti).
+
+**Note:** il formato del registro è interno a Claude Code e non documentato: la lettura è fail-open. La versione di `plugin.json` non cambia (spetta al rilascio). La nuova skill non è ancora provata su una sessione reale lunga.
+
+### Piano con vincoli globali e punti di attenzione (da superpowers)
+
+**Perché:** il corpo della issue padre non fissava i requisiti validi per tutti i passi né gli input impliciti che la richiesta non menziona; i passi non avevano un criterio di dimensione.
+
+**Cosa:** `workflow.md` v1.2, §6.15: due sezioni nel corpo della padre, «Vincoli globali» e «Punti di attenzione della review» (fino a cinque, ciascuno con il test che lo fissa); ogni sub-issue ha un risultato verificabile da solo e i path dei file; setup e documentazione si fondono nel passo che li richiede. Stessa regola in breve nella copia `standard`.
+
+**Dove:** `.claude/rules/workflow.md`, `_template/rules-standard/workflow.md`. Issue #226 (piano), #229 (passo).
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 290/290.
+
+### Prove fresche prima di dichiarare un esito (da superpowers)
+
+**Perché:** `core.md` §6.7 diceva di eseguire build e test, ma non vietava di affermare un esito sulla base di una esecuzione vecchia, di un «dovrebbe passare» o del rapporto di un subagent.
+
+**Cosa:** `core.md` v4.7, §6.7: nessuna affermazione di esito senza il comando eseguito nel turno e l'output letto. `qualita.md` v1.5: nuova sezione «Prove richieste» con la tabella affermazione, prova necessaria e cosa non basta, più i segnali di allarme. Stessa regola in forma breve nella copia `standard`.
+
+**Dove:** `.claude/rules/core.md`, `.claude/rules/qualita.md`, `_template/rules-standard/qualita.md`. Issue #226 (piano), #228 (passo).
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 290/290.
+
+**Note:** `/kit:verifica` non cambia: già segna «non verificata» una voce che richiede un'esecuzione non fatta.
+
+### Indagine sistematica dei difetti (da superpowers)
+
+**Perché:** analisi delle skill di `superpowers` (MIT): la sezione «Indagine di un difetto» aveva 4 righe e non diceva come raccogliere le prove né quando smettere di correggere.
+
+**Cosa:** `lavoro.md` v1.8: da 4 a 8 punti. Aggiunti lettura completa degli errori, controllo delle modifiche recenti, diagnostica ai confini dei componenti con tracing all'indietro, confronto con un caso funzionante, una sola ipotesi e una sola modifica per volta e l'arresto con una domanda dopo tre correzioni fallite.
+
+**Dove:** `.claude/rules/lavoro.md`. Issue #226 (piano), #227 (passo).
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 290/290. Il test dei profili ha imposto il qualificatore sul rimando a `workflow.md` (non caricato nel profilo `mini`). Dopo il merge con `develop` il test della misura ha dato il profilo `mini` a 19.294 caratteri (soglia 19.000): il testo di questo passo e del passo sulle prove fresche è stato accorciato, ora 18.666.
+### Rimando alla guida di migrazione nel README
+
+**Perché:** `docs/migrazione.md` si raggiungeva solo passando dalla pagina di installazione.
+**Cosa:** link aggiunto nella sezione «Documentazione».
+**Dove:** `README.md`, `CHANGELOG.md`.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`.
+
+### Modulo di manutenzione per le fonti verificate
+
+**Perché:** passo della Fase 6 (issue #223, padre #220): `docs/fonti.md` non aveva chi lo mantenesse.
+**Cosa:** `.claude/rules/manutenzione-kit.md`, con `paths:` su regole, `_template/` e `fonti.md`: fonte e data per ogni norma che le cita, nessuna data senza lettura, scadenza di 6 mesi controllata prima di un rilascio (decisioni dell’utente). Sta in `soloTemplate` del manifest: non si copia nei progetti e `confronta` non lo propone. Una versione precedente del plugin non lo copia, ma `/kit:regole` lo può proporre come modulo nuovo: va rifiutato, o si aggiorna il plugin. Corretto il rimando di `fonti.md` e dell’ADR 0011 sugli identificatori. In `fonti.md` aggiunte le date già registrate in CHANGELOG, ADR e CI, indicando l’origine e senza ricontrollare, e l’elenco delle fonti non verificate.
+**Dove:** `.claude/rules/manutenzione-kit.md`, `_template/moduli.json`, `_template/avvio-progetto.md`, `plugins/kit/scripts/regole.mjs`, `plugins/kit/tests/moduli.test.mjs`, `docs/fonti.md`, `docs/mappa-kit.md`, `docs/adr/0011-identificatori-guid.md`, `CHANGELOG.md`.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`.
+
+### Guida di migrazione tra versioni
+
+**Perché:** passo della Fase 6 (issue #222, padre #220): il `CHANGELOG.md` era l’unico modo per sapere che cosa fare aggiornando il kit.
+**Cosa:** `docs/migrazione.md`, dalla 2.0.0 (decisione dell’utente): azioni per 2.0.0, 3.0.0, 3.1.0, 3.3.0 e 3.4.0; ogni nuova MAJOR aggiunge una sezione.
+**Dove:** `docs/migrazione.md`, `docs/installazione.md`, `plugins/kit/tests/refs.test.mjs` (nella sola guida non si controllano i nomi `/kit:` rimossi; link e percorsi sì), `CHANGELOG.md`.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`.
+
+### Politica SemVer del kit
+
+**Perché:** passo della Fase 6 (issue #221, padre #220): non era scritto che cosa sia un breaking change per il kit.
+**Cosa:** ADR 0014: MAJOR se chi usa il kit deve intervenire, MINOR per aggiunte e regole più severe senza interventi, PATCH per correzioni (decisione dell’utente).
+**Dove:** `docs/adr/0014-politica-semver-del-kit.md`, `CHANGELOG.md`.
+**Verifica:** `node --test plugins/kit/tests/refs.test.mjs`.
+
+### Manifest del plugin completi
+
+**Perché:** passo della Fase 5 (issue #219, padre #211; analisi, punto 4.12): mancavano campi e la descrizione era di circa 1.100 caratteri.
+**Cosa:** in `plugin.json` aggiunti `homepage`, `repository`, `license` (MIT) e `keywords`; descrizione breve, uguale nel marketplace, dove si aggiunge `category`. `version` non si ripete in `marketplace.json`: varrebbe comunque quella di `plugin.json` (decisione dell’utente).
+**Dove:** `plugins/kit/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `CHANGELOG.md`.
+**Verifica:** `claude plugin validate` e `node --test plugins/kit/tests/*.test.mjs`.
+
+### Misura del peso delle regole per profilo
+
+**Perché:** passo della Fase 5 (issue #218, padre #211): il peso delle regole poteva crescere senza che nessuno se ne accorgesse.
+**Cosa:** script che misura caratteri e token stimati (caratteri diviso 4) per profilo, e test con soglie pari al peso attuale più il 10%: sempre caricate 19.000 (`mini`), 49.000 (`standard`), 93.000 (`strutturato`); con `paths:` 149.000. Metodo e soglie approvati dall’utente.
+**Dove:** `plugins/kit/scripts/misura.mjs`, `plugins/kit/scripts/lib/misura.mjs`, `plugins/kit/tests/misura.test.mjs`, `docs/plugin.md`, `CHANGELOG.md`.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`.
+
+### ADR per otto decisioni già in vigore
+
+**Perché:** passo della Fase 5 (issue #217, padre #211): decisioni importanti stavano nelle regole senza un ADR.
+**Cosa:** ADR 0006–0013: `OperationResults`, git flow con `develop`, database e proxy fuori dal compose, architettura per progetto, niente MediatR e repository solo se motivato, identificatori, plugin come canale di distribuzione, niente Testcontainers. Le motivazioni non registrate sono segnate come ricostruite. La politica di versionamento è rinviata alla #221. Aggiornata la riga di stato dell’ADR 0004 (il codice esiste, spento per default) e aggiunto all’ADR 0001 il rimando allo 0002.
+**Dove:** `docs/adr/0006-*.md` … `docs/adr/0013-*.md`, righe di stato di ADR 0001 e 0004, `CHANGELOG.md`.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`.
+
+### README più snello: installazione e plugin in file dedicati
+
+**Perché:** il README mescolava la presentazione del template con il manuale del plugin, con sezioni lunghe che si leggono una volta sola o solo quando c’è un problema.
+**Cosa:** cartella del template, aggiornamento, disinstallazione e problemi sono in `docs/installazione.md`; sincronizzazione, hook, registro dei blocchi e sospensione in `docs/plugin.md`; nel README restano introduzione, documentazione, prerequisiti, uso in breve e il rimando ai comandi, con i puntamenti. Corretta la frase superata che dava la sincronizzazione per non collegata all’avvio. Il messaggio di `/kit:diagnosi` rimanda al nuovo file.
+**Dove:** `README.md`, `docs/installazione.md`, `docs/plugin.md`, `docs/mappa-kit.md`, `plugins/kit/scripts/lib/diagnosi.mjs`, `plugins/kit/tests/diagnosi.test.mjs`, `CHANGELOG.md`.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`.
+
+### Elenco dei comandi tolto dal README
+
+**Perché:** l’elenco dei dodici comandi era ripetuto in `README.md`, `docs/skill.md` e wiki, da tenere allineati a ogni modifica.
+**Cosa:** nel README restano i quattro comandi per iniziare e i link a `docs/skill.md` e alla wiki; le informazioni presenti solo nel README (`commit-passo`, `pr-develop`, `pr-main`, `modelli`) sono state portate in `docs/skill.md`.
+**Dove:** `README.md`, `docs/skill.md`, `CHANGELOG.md`.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`.
+
+### Test sugli obblighi caricati in ogni profilo
+
+**Perché:** un commento al post su dev.to ha fatto notare che i test controllavano la presenza dei file e i rimandi, non che gli obblighi non negoziabili fossero nel testo che ogni profilo carica davvero: una frase persa o declassata in un riordino non faceva fallire niente.
+**Cosa:** nuovo test che, per `mini`, `standard` e `strutturato`, copia il template senza aree né sicurezza estesa e cerca nei moduli sempre caricati (senza `paths:`) la security review, i test con input malevoli e il divieto di segreti nel repository, con la forza della frase. La modalità solo Git resta fuori: non copia `security.md`.
+**Dove:** `plugins/kit/tests/obblighi.test.mjs`, `CHANGELOG.md`.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 392/392. Con la riga della security review indebolita a mano il nuovo test fallisce nei tre profili; riga poi ripristinata.
+
+## 2026-12-09
+
+### Stato di git di buongiorno e buonasera con l'iniezione
+
+**Perché:** passo 10 della Fase 4 (issue #210, padre #200; analisi §4, punto 7). Le due skill facevano eseguire a Claude `git branch` e `git status` in turni separati; con l'iniezione `` ```! `` (già usata da `modelli` e `diagnosi`) l'esito arriva nel prompt, in modo deterministico e con meno turni. Decisione dell'utente: solo queste due skill; `pr-develop` e `pr-main` no, perché il loro passo 0 ha rami condizionali (controllo della riga `gh` nel `CLAUDE.md`) e i comandi verrebbero eseguiti prima di quel controllo. Anche i comandi `gh` restano fuori dall'iniezione, per lo stesso motivo.
+**Cosa:** blocco `git branch --show-current; git status --short` in testa a `buongiorno` e `buonasera`; i passi relativi usano quell'esito senza rieseguire i comandi.
+**Dove:** `plugins/kit/skills/buongiorno/SKILL.md`, `plugins/kit/skills/buonasera/SKILL.md`, `plugins/kit/tests/skills-layout.test.mjs` (2 test), `docs/skill.md`, `CHANGELOG.md`.
+**Modello:** `buongiorno` passa da `haiku` a `sonnet` (decisione dell'utente): sceglie la issue padre, ordina le sub-issue per priorità e legge i commenti, una logica a più casi per cui `haiku` era rischioso. `docs/skill.md` aggiornato (haiku: `diagnosi` e `modelli`).
+**Note:** peso di `avvia-progetto` (la skill legge `avvio-progetto.md`, circa 5.900 parole): nessun intervento, per decisione dell'utente; il costo cade una volta per progetto e il file serve per le domande nell'ordine giusto.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 389/389.
+
+### Documentazione delle skill: argomenti, caso C, ripetizioni
+
+**Perché:** passo 9 della Fase 4 (issue #209, padre #200; analisi §4, punto 6). `docs/skill.md` diceva che l'argomento è «uno solo», ma `rilascio bump X.Y.Z` e `revisione <tema> [percorso]` ne hanno due; la descrizione di `regole` non citava il caso C; «Rispondi in italiano. Una sola domanda per messaggio.» era ripetuto tre volte in `regole/SKILL.md`.
+**Cosa:** frase sugli argomenti corretta con i due casi; descrizione di `regole` completata con il caso C; ripetizione tolta dai casi A e B (resta in testa al file, che vale per tutti).
+**Dove:** `docs/skill.md`, `plugins/kit/skills/regole/SKILL.md`, `CHANGELOG.md`.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 387/387.
+
+### avvia-progetto fa il commit chore(rules) come il template
+
+**Perché:** passo 8 della Fase 4 (issue #208, padre #200; analisi §4, punto 5). Il passo 7 della skill diceva «Non creare commit», mentre `_template/avvio-progetto.md` (§0, percorsi A.4 e B.4) prescrive il commit `chore(rules)` sul branch di lavoro. Decisione dell'utente: vale il template.
+**Cosa:** il passo 7 di `skills/avvia-progetto/SKILL.md` ora crea il branch di lavoro da `develop` e un solo commit `chore(rules)` con i file dei passi 4 e 5 (per nome, dopo `git status` e `git diff --staged`); senza repository git lo dice e non committa, senza `git init`.
+**Dove:** `plugins/kit/skills/avvia-progetto/SKILL.md`, `plugins/kit/tests/skills-layout.test.mjs` (1 test), `README.md`, `docs/skill.md`, `CHANGELOG.md`.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 387/387.
+
+### Script per la voce priorita di kit-progetti.json
+
+**Perché:** passo 7 della Fase 4 (issue #207, padre #200; analisi §4, punto 4). `/kit:buonasera` faceva modificare a mano `~/.claude/kit-progetti.json`, file che contiene anche `sincronizzazione` e `sito`: un errore di riscrittura poteva spegnerle. Decisione dell'utente: script dedicato.
+**Cosa:** nuovo `scripts/priorita.mjs` (`stato`, `on`, `off`, da lanciare nella cartella del progetto): trova la radice del repository, scrive solo il campo `priorita` della voce del progetto con `writeJsonAtomic`, conserva le altre voci e gli altri campi, crea il file se manca e rifiuta (senza riscrivere) un file non valido. `buonasera` lo usa al passo 3 al posto della modifica a mano.
+**Dove:** `plugins/kit/scripts/priorita.mjs`, `plugins/kit/scripts/lib/priorita.mjs`, `plugins/kit/skills/buonasera/SKILL.md`, `plugins/kit/tests/priorita.test.mjs` (7 test), `README.md`, `docs/skill.md`, `CHANGELOG.md`.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 386/386.
+
+### commit-passo fa git fetch prima di creare il branch
+
+**Perché:** passo 6 della Fase 4 (issue #206, padre #200; analisi §4, punto 3). La skill creava il branch di lavoro dal `develop` locale senza aggiornare i riferimenti remoti: con il `develop` locale indietro il branch partiva da una base vecchia. Decisione dell'utente: se il locale è indietro si parte da `origin/develop`.
+**Cosa:** nel passo 3 di `skills/commit-passo/SKILL.md`, prima di scegliere la partenza, `git fetch origin` (non tocca branch né albero di lavoro). Se il fetch fallisce lo dice e prosegue dal `develop` locale; se `origin/develop` ha commit che il locale non ha, parte da `origin/develop` e lo dichiara, senza `pull` né `merge` sul `develop` locale.
+**Dove:** `plugins/kit/skills/commit-passo/SKILL.md`, `plugins/kit/tests/skills-layout.test.mjs` (1 test in più), `README.md`, `docs/skill.md`, `CHANGELOG.md`.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 379/379.
+**Note:** il comportamento con rete assente (proseguire dal locale, dichiarandolo) è la proposta indicata all'utente nella domanda e da lui non contestata.
+
+### Deroga `sa` / `postgres` agli utenti separati del database
+
+**Perché:** issue #225 (nata dalla chiusura della #224). Le regole imponevano utente applicativo senza DDL e utente di migrazione separato, mentre nella pratica dell'utente i progetti usano gli amministratori dei motori: la regola veniva violata senza una deroga prevista. Decisioni dell'utente: vale per tutti i profili, si chiede a ogni progetto, resta la riga «da rivalutare prima della produzione».
+**Cosa:** nuova voce «Deroga `sa` / `postgres`» in `backend-app.md` §4.4 (cosa decade, rischio residuo, non ammessa con la Row-Level Security su PostgreSQL perché i superuser la ignorano); rimandi coerenti in `security-backend.md` («Difesa in profondità su PostgreSQL») e `security-avanzata.md` («Database e canali interni»); la voce «Utenti del database» del `CLAUDE.md` ora offre le due risposte. Versioni dei moduli: `backend-app.md` 1.13, `security-backend.md` 1.9, `security-avanzata.md` 2.7.
+**Dove:** `.claude/rules/backend-app.md`, `.claude/rules/security-backend.md`, `.claude/rules/security-avanzata.md`, `CLAUDE.md`, `CHANGELOG.md`.
+**Verifica:** modifica solo di documentazione, nessun build o test da eseguire.
+**Note:** non toccati `_template/avvio-progetto.md` e l'ADR 0001, che citano la voce senza descriverne il contenuto. L'ADR 0001 elenca ancora «Utenti del database separati» come regola del profilo `strutturato`: resta vero come default, la deroga è dichiarata nel modulo.
+
+### Regole backend: ora locale, ora legale e librerie per i fusi
+
+**Perché:** valutazione delle skill di un altro progetto (`dotnet-timezone`). Le regole backend coprivano già UTC, ID IANA e `tzdata`, ma non gli orari locali ambigui o inesistenti al cambio dell'ora legale né i `DateTime` con `Kind=Unspecified`. Gli snippet della skill (`DateTime.UtcNow`, `TimeZoneConverter` di default) contraddicevano `TimeProvider` e `TimeZoneInfo`, quindi si è portato solo ciò che mancava, senza adottare la skill.
+**Cosa:** due voci in `backend.md`, dopo «Fusi orari»: «Ora locale e ora legale» (MUST: controllo di `IsAmbiguousTime`/`IsInvalidTime`, comportamento dichiarato e testato, `Kind=Unspecified` solo come input locale) e «Librerie per i fusi» (PREFER: basta `TimeZoneInfo`; `NodaTime` solo su proposta). Versione del modulo 1.18.
+**Dove:** `.claude/rules/backend.md`, `CHANGELOG.md`.
+**Verifica:** modifica solo di documentazione, nessun build o test da eseguire.
+**Note:** scartate le altre tre skill valutate (`csharp-async` già coperta da `backend-regole.md`; `dotnet-best-practices` in conflitto con xUnit v3; `frontend-design` in conflitto con le regole frontend).
+
+### pr-develop e pr-main non scrivono più nel CLAUDE.md
+
+**Perché:** passo 5 della Fase 4 (issue #205, padre #200; analisi §4, punto 1). Al passo 3 le due skill, se mancava la riga «GitHub CLI (gh) installata», la chiedevano e la scrivevano nel `CLAUDE.md` durante il flusso della PR: la modifica restava non committata e il `commit-passo` successivo la raccoglieva. La domanda ripeteva inoltre ciò che il passo 0 aveva già verificato (`gh` installata e autenticata). Decisione dell'utente: le skill non scrivono.
+**Cosa:** il passo 3, identico nelle due skill, è ora di sola lettura. Se la riga dice «sì» si prosegue; se manca, ha un formato non valido o dice «no», la skill termina subito senza scrivere nulla e dice all'utente di far registrare la riga fuori dalla skill (Claude la chiede e la scrive alla prima operazione `gh`, `git-flusso.md`, «Integrazione GitHub»), di committarla e di rilanciare.
+**Dove:** `plugins/kit/skills/pr-develop/SKILL.md`, `plugins/kit/skills/pr-main/SKILL.md`, `plugins/kit/tests/skills-sync.test.mjs` (2 test in più), `CHANGELOG.md`.
+**Verifica:** il test che impone il passo 3 identico nelle due skill passa; i nuovi test controllano che il passo sia di sola lettura e termini senza scrivere. Esito della suite nel riepilogo del passo.
+**Note:** nei progetti in cui la riga non è stata ancora registrata la prima PR richiede un giro in più (registrare, committare, rilanciare). Di norma la riga c'è già: la scrivono la issue del piano e `/kit:buongiorno`.
+
+### Correzioni della skill rilascio
+
+**Perché:** passo 4 della Fase 4 (issue #204, padre #200; analisi §4, punto 2). La skill leggeva «l'ultima voce `### Rilascio`», che con un CHANGELOG non ordinato poteva essere quella sbagliata; il caso «parto da `develop`» era scritto in modo ambiguo; citava un file di questo repository (`plugins/kit/.claude-plugin/plugin.json`) dentro una skill generica; per il tag usava `git log -1 --merges`, che non controlla che HEAD sia il merge di rilascio, e passava su `main` con `git switch` e `git pull` senza dirlo.
+**Cosa:** in `skills/rilascio/SKILL.md`: (1) la voce di rilascio si cerca con la **versione esatta** da rilasciare (argomento di `bump`, oppure versione del file di versione per `tag` e `gh`), con fermata se è duplicata; (2) il bump dice come comportarsi a seconda del branch: già `release/X.Y.Z` prosegue, da `develop` crea `release/X.Y.Z` e lo dichiara, in ogni altro caso si ferma e chiede; (3) il file di versione è quello indicato nel `CLAUDE.md`, altrimenti `Directory.Build.props`, altrimenti una domanda, senza percorsi di questo repository; (4) per il tag, se non si è su `main` chiede «Passo su `main` e lo aggiorno con `git pull --ff-only`?» prima di agire, poi verifica che HEAD sia un merge commit (due genitori) e che file di versione e voce di CHANGELOG coincidano con la versione del tag, altrimenti si ferma.
+**Dove:** `plugins/kit/skills/rilascio/SKILL.md`, `plugins/kit/tests/changelog.test.mjs` (nuovo), `CHANGELOG.md`.
+**Verifica:** `CHANGELOG.md` risulta già in ordine decrescente (3.7.0, 3.6.0, 3.5.0, …): la correzione segnalata dall'analisi era stata fatta in precedenza. Il nuovo test lo controlla (versioni decrescenti e senza duplicati) e controlla che la skill non torni alle formulazioni sbagliate. Esito della suite nel riepilogo del passo.
+**Note:** per questo repository il `CLAUDE.md` non dichiara il file della versione (è il template, con il segnaposto): la skill lo chiederà con una domanda; se si vuole evitarla va dichiarato in «File della versione e changelog», fuori da un flusso di PR (vedi #205).
+
+### Registro locale dei blocchi degli hook
+
+**Perché:** passo 3 della Fase 4 (issue #203, padre #200). I falsi positivi degli hook (per esempio `TokenLifetime` scambiato per segreto, o le here-string di PowerShell) si scoprivano solo quando qualcuno se ne accorgeva: serviva un dato per dare priorità alle correzioni.
+**Cosa:** nuovo `scripts/lib/blocchi.mjs`. A ogni blocco `guard-commands`, `guard-write` e `limit-one-question` aggiungono una riga JSON a `~/.claude/kit-log.jsonl`: `ts`, `hook`, `regola`, `esito` (`bloccato`) e `progetto` (nome della cartella). Mai il contenuto del comando, del file o del messaggio, né nomi di branch o di file. La regola di `guard-commands` si ricava dal motivo del blocco con una tabella di espressioni (`push-force`, `git-add-ampio`, `reset-hard`, `scarto-modifiche`, `rm-ricorsivo`, `gh-vietato`, …; `altro` se non riconosciuto); per `guard-write` è `segreto` o l'id di `guard-patterns`; per `limit-one-question` è `domanda-multipla`. Il file si riduce alle ultime 1000 righe oltre 1 MiB; `KIT_LOG=off` spegne la scrittura; un errore di scrittura non cambia l'esito dell'hook; con `KIT_HOOKS=off` non si scrive nulla. `/kit:diagnosi` mostra i blocchi degli ultimi sette giorni e le cinque regole più frequenti.
+**Dove:** `plugins/kit/scripts/lib/blocchi.mjs` (nuovo), `plugins/kit/scripts/lib/interruttore.mjs` (esporta `radiceRepository`), `plugins/kit/scripts/lib/diagnosi.mjs`, `guard-commands.mjs`, `guard-write.mjs`, `limit-one-question.mjs`, `plugins/kit/tests/blocchi.test.mjs` (nuovo, 39 test), `plugins/kit/tests/diagnosi.test.mjs` (2 test in più), i test `guards`, `github`, `github-project` e `patterns` (usano `KIT_LOG=off`), `README.md`, `docs/mappa-kit.md`, `CHANGELOG.md`.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 374/374. Dopo l'intera suite `~/.claude/kit-log.jsonl` non esiste: i test non scrivono nel registro reale.
+**Note:** il registro non misura da solo i falsi positivi: dice quali regole scattano più spesso, e la valutazione resta a una persona. Non registra le deroghe `kit-allow` né gli avvisi di `check-write`: si può aggiungere se serve. Chi aggiunge un test che fa scattare un blocco deve passare `KIT_LOG=off`, altrimenti scrive nel registro reale.
+
+### Interruttore KIT_HOOKS per sospendere gli hook
+
+**Perché:** passo 2 della Fase 4 (issue #202, padre #200). Per sospendere il kit, per esempio per capire se un blocco è un falso positivo, restava solo il `kit-allow`, che copre i soli pattern di scrittura, o la disinstallazione del plugin. Decisione dell'utente: l'interruttore sospende tutti gli hook, blocchi compresi.
+**Cosa:** nuovo `scripts/lib/interruttore.mjs`. Gli hook sono sospesi se la variabile d'ambiente `KIT_HOOKS` vale `off`, `0` o `false`, oppure se la voce del progetto in `~/.claude/kit-progetti.json` ha `"hooks": "off"` (solo la stringa; anche da una sottocartella, la radice si trova cercando `.git` senza avviare git). Tutti i sette hook (`limit-one-question`, `guard-commands`, `guard-write`, `check-write`, `session-close`, `session-start`, `prompt-start`) escono con exit 0 e nessun output come prima istruzione. `/kit:diagnosi` mostra una riga «Hook del kit»: `OK` se attivi, `AVVISO` se sospesi, con il motivo. Il README ha la sezione «Sospendere gli hook» e `docs/mappa-kit.md` una nota.
+**Dove:** `plugins/kit/scripts/lib/interruttore.mjs` (nuovo), i sette script in `plugins/kit/scripts/`, `plugins/kit/scripts/lib/diagnosi.mjs`, `plugins/kit/tests/interruttore.test.mjs` (nuovo, 16 test), `plugins/kit/tests/diagnosi.test.mjs` (3 test in più), `README.md`, `docs/mappa-kit.md`, `CHANGELOG.md`.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 333/333. I test controllano, per ogni hook, che senza interruttore agisca e con `KIT_HOOKS=off` no, e che una voce di un altro progetto, `"hooks": false` o una configurazione illeggibile non sospendano nulla.
+**Note:** durante la sospensione i divieti sono solo regole scritte. «Lo imposta solo l'utente» è una regola: nessun controllo impedisce a Claude di scrivere `"hooks": "off"` nel file di configurazione personale; da valutare se serve un blocco (`guard-write`). Chi sviluppa il plugin con `KIT_HOOKS` impostata deve toglierla prima dei test.
+
+### Nuovo comando /kit:diagnosi
+
+**Perché:** passo 1 della Fase 4 (issue #201, padre #200). Capire «perché l'hook non scatta» richiedeva di leggere il codice: serviva un controllo unico dell'ambiente del kit, deterministico e in sola lettura.
+**Cosa:** nuova skill `diagnosi` (modello `haiku`, `disable-model-invocation`, `Edit` e `Write` vietati) che lancia `scripts/diagnosi.mjs`. Il rapporto ha una riga per controllo, `OK`, `INFO`, `AVVISO` o `ERRORE`, e un riepilogo: versione di Node; versione del plugin installato; `KIT_CONFIG_TEMPLATE_DIR` (impostata, esistente, con il manifest dei moduli) e confronto delle versioni del plugin; progetto del kit (`.claude/rules/core.md`), profilo, moduli sempre caricati e con `paths:`, versione di `core.md` rispetto al template; GitHub CLI sul PC (`gh auth status`) e coerenza con la riga del `CLAUDE.md` (sì, no, assente, formato non valido) e con la riga del Project; voce del progetto in `~/.claude/kit-progetti.json` (sincronizzazione, priorità, sito). Per errori e avvisi la skill propone il rimedio, senza applicarlo. I conteggi delle skill (undici → dodici) sono aggiornati in README, `docs/skill.md`, `docs/mappa-kit.md`, `plugin.json` e `marketplace.json`.
+**Dove:** `plugins/kit/scripts/diagnosi.mjs` e `plugins/kit/scripts/lib/diagnosi.mjs` (nuovi), `plugins/kit/skills/diagnosi/SKILL.md` (nuovo), `plugins/kit/tests/diagnosi.test.mjs` (nuovo, 24 test), `plugins/kit/tests/skills-layout.test.mjs`, `plugins/kit/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `README.md`, `docs/skill.md`, `docs/mappa-kit.md`, `CHANGELOG.md`.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 314/314 (24 nuovi). Lo script provato anche a mano in questo repository.
+**Note:** la versione del plugin non è cambiata (si decide al rilascio). L'espressione della riga `gh` è copiata da `guard-commands.mjs` e un test controlla che restino uguali. Nel repository del template la riga «Profilo» è un segnaposto, quindi il rapporto mostra un avviso sul profilo: è corretto. Non controlla gli hook in esecuzione (per quello `claude --debug`).
+
+### ADR sul punto d'ingresso senza top-level statements
+
+**Perché:** passo 9 della Fase 3 (issue #199, padre #190). Il MUST di `backend-regole.md` che vieta i top-level statements va contro il modello standard dei template .NET e non aveva una motivazione scritta. L'altra precisazione della issue (generatore EF Core per i `Guid`) era già corretta in `backend-regole.md`.
+**Cosa:** nuovo `docs/adr/0005-punto-di-ingresso-senza-top-level-statements.md`, stato accettata: decisione dell'utente di mantenere il divieto come MUST, con i motivi tecnici (punto d'ingresso uguale in ogni progetto, composizione in metodi di estensione, `WebApplicationFactory<Program>` senza `partial class` a mano) e le conseguenze (un progetto creato con `dotnet new` va corretto; una deroga richiede l'approvazione dell'utente).
+**Dove:** `docs/adr/0005-punto-di-ingresso-senza-top-level-statements.md` (nuovo), `CHANGELOG.md`. Nessuna modifica a regole, `.editorconfig` o script.
+**Verifica:** test del plugin: esito nel riepilogo del passo.
+**Note:** la motivazione originale della regola non era registrata: l'ADR indica i motivi tecnici che la sostengono e li segna da verificare sulla documentazione di ASP.NET Core se la regola viene rivista.
+
+### Glob del Dockerfile coerente; `backend-architecture.md` resta intero
+
+**Perché:** passo 8 della Fase 3 (issue #198, padre #190). `osservabilita.md` usava `**/Dockerfile` e `docker.md` usava `**/Dockerfile*`: un `Dockerfile.prod` non caricava `osservabilita.md`. In più la issue chiedeva di valutare la divisione di `backend-architecture.md` (13,4 KB) in Vertical Slice e Clean.
+**Cosa:** in `osservabilita.md` (1.4) il glob diventa `**/Dockerfile*`. Divisione: decisione dell'utente di non farla. Le sezioni pesano 1,7 KB (§2a Vertical Slice), 8,2 KB (§2b Clean) e 3 KB (§2c comune): il guadagno sarebbe di circa 8 KB solo nei progetti Vertical Slice, contro un modulo in più, la scelta all'avvio in `regole.mjs`, i rimandi §2a/§2b/§2c da aggiornare e una migrazione per i progetti esistenti.
+**Dove:** `.claude/rules/osservabilita.md`, `CHANGELOG.md`.
+**Verifica:** i pattern compose di `osservabilita.md` e `docker.md` coincidono già. Test del plugin: esito nel riepilogo del passo.
+**Note:** la divisione si può riprendere in futuro, con un piano a parte.
+
+### Regole allineate al funzionamento di Claude Code: subagent, plan mode e domanda unica
+
+**Perché:** passo 7 della Fase 3 (issue #197, padre #190). `lavoro.md` vietava i subagent di iniziativa senza dire come si concilia con il plan mode, che prevede gli agent Explore e Plan; la regola di `AskUserQuestion` (una domanda per chiamata) poteva scontrarsi con le istruzioni del plan mode; §6.3 chiedeva di mostrare il codice modificato, che con Edit e Write è già visibile (token pagati due volte). Ogni modifica è stata approvata dall'utente, una per volta.
+**Cosa:**
+- `lavoro.md` (1.8): il divieto di subagent di iniziativa vale anche in plan mode (Explore e Plan solo su richiesta o se previsti dal `CLAUDE.md`); la riga sul plan mode rimanda alla regola sui subagent e alla domanda unica.
+- `core.md` (4.7) e riepilogo nel `CLAUDE.md`: anche in plan mode, o se un'altra istruzione suggerisce il contrario, prevale la regola di una sola domanda per chiamata di `AskUserQuestion`.
+- `workflow.md` (1.2) e la versione breve `_template/rules-standard/workflow.md` (1.2), §6.3: si modifica solo la parte necessaria e nel messaggio non si ripete il codice già visibile nel diff; il codice si mostra in chat solo se non passa da Edit o Write, o su richiesta.
+**Dove:** `.claude/rules/lavoro.md`, `.claude/rules/core.md`, `.claude/rules/workflow.md`, `_template/rules-standard/workflow.md`, `CLAUDE.md`, `CHANGELOG.md`.
+**Verifica:** test del plugin: esito nel riepilogo del passo.
+**Note:** i progetti che hanno già copiato le regole le ricevono con `/kit:regole` o con la sincronizzazione all'avvio.
+
+### Mappa unica di skill, hook e regole
+
+**Perché:** passo 6 della Fase 3 (issue #196, padre #190). `docs/skill.md` copriva solo le skill; cosa blocca o avvisa ogni hook, e quando, era sparso tra `README.md` e il codice, e mancava una tabella di quando si carica ogni modulo per profilo e tipo di progetto.
+**Cosa:** nuovo `docs/mappa-kit.md` con tre parti: le skill (una riga ciascuna, con il rimando a `docs/skill.md`), gli hook (evento, a cosa si applicano, script, se bloccano o avvisano, e il dettaglio di `guard-commands`, `guard-write`, `check-write` e `session-close`) e le regole (moduli sempre in contesto, moduli con `paths:`, cartella di ogni modulo per profilo e tipo di progetto, moduli opzionali, solo Git). Il `README.md` la collega.
+**Dove:** `docs/mappa-kit.md` (nuovo), `README.md`, `CHANGELOG.md`.
+**Verifica:** i dati vengono da `hooks/hooks.json`, dalle intestazioni degli script, da `_template/moduli.json`, dalle intestazioni `paths:` dei moduli e dalla logica di copia di `regole.mjs`. Test del plugin: esito nel riepilogo del passo.
+**Note:** la mappa è scritta a mano: si può rompere se cambiano gli hook o il manifest. Un controllo automatico della coerenza non c'è; se lo vuoi è una issue a parte.
+
+### Prerequisiti, KIT_CONFIG_TEMPLATE_DIR e disinstallazione nel README
+
+**Perché:** passo 5 della Fase 3 (issue #195, padre #190). `KIT_CONFIG_TEMPLATE_DIR` era nominata solo di passaggio, ma `regole` e `avvia-progetto` si fermano senza; mancavano prerequisiti, avvertenze, disinstallazione e diagnosi dei problemi.
+**Cosa:** quattro sezioni nuove nel `README.md`: «Prerequisiti» (Claude Code e sistemi supportati, Node nel `PATH`, git, `gh`, repository remoto per `/kit:avvia-progetto` nei profili `standard` e `strutturato`), «Cartella del template» (clone, impostazione su Windows e su macOS/Linux, riavvio, cosa succede senza), «Disinstallazione» e «Se qualcosa non funziona».
+**Dove:** `README.md`, `CHANGELOG.md`.
+**Verifica:** comandi di disinstallazione, sistemi supportati e `claude --debug` letti sulla documentazione ufficiale di Claude Code il 2026-12-09; requisiti di Node dedotti dal codice degli script (solo moduli integrati, nessun import da `node:util`). Test del plugin: esito nel riepilogo del passo.
+**Note:** la issue indicava Node 18.3 «per `parseArgs`», ma `regole.mjs` ha un proprio `parseArgs` e non usa `node:util`: il README indica quindi una LTS ancora supportata (provato con Node 24) e non un minimo. Il blocco `env` di `settings.json` come alternativa alla variabile di sistema non è verificato per gli hook. macOS e Linux non sono stati provati.
+
+### global.json per fissare l'SDK .NET 10 nel template
+
+**Perché:** passo 4 della Fase 3 (issue #194, padre #190). Il template non aveva un `global.json`, benché `backend-regole.md` («Pacchetti») lo imponga: sulla macchina ci sono gli SDK 10.0.405 e 11.0.101 e `dotnet new` produceva `net11.0`, contro la regola .NET 10 / C# 14. Decisione dell'utente: versione fissa .NET 10.
+**Cosa:** nuovo `_template/global.example.json` (SDK `10.0.100`, `rollForward: latestFeature`, `allowPrerelease: false`: accetta qualsiasi 10.0.x e mai l'11). `avvio-progetto.md` (§4b) dice che per un backend .NET Claude lo copia come `global.json` nella root della soluzione, senza domanda e senza sovrascrivere un file esistente. Il file è tra quelli di consultazione copiati dallo script `regole`.
+**Dove:** `_template/global.example.json` (nuovo), `_template/avvio-progetto.md`, `plugins/kit/scripts/lib/layout.mjs`, `plugins/kit/skills/regole/SKILL.md`, `CHANGELOG.md`.
+**Verifica:** con il file in una cartella di prova `dotnet --version` dà 10.0.405, senza dà 11.0.101. Test del plugin eseguiti (esito nel riepilogo del passo).
+**Note:** il passaggio a una nuova versione di .NET richiede di aggiornare insieme regole e `global.example.json`. Il file ha estensione `.example.json` per non fissare l'SDK dentro `_template/` di questo repository.
+
+### Workflow di controllo del titolo delle PR verso develop
+
+**Perché:** passo 3 della Fase 3 (issue #193, padre #190). Il lint dei commit era citato in `rules-standard/git-flusso.md` e in `pr-main`, ma in `_template/ci/` non esisteva un workflow. Decisione dell'utente: controllare il titolo della PR, che con lo squash diventa il commit, senza richiedere Node nei progetti solo .NET.
+**Cosa:** nuovo `_template/ci/pr-title.yml` con `amannn/action-semantic-pull-request` (licenza MIT, v6.1.4) fissata al commit SHA, solo su PR verso `develop`, permesso `pull-requests: read`, nessun checkout. Tipi di `git-flusso.md` (senza `style`), descrizione in minuscolo e senza punto finale. Il file è nell'elenco dei file di consultazione copiati dallo script `regole`. I riferimenti nelle regole parlano ora di «lint del titolo».
+**Dove:** `_template/ci/pr-title.yml` (nuovo), `_template/rules-standard/git-flusso.md`, `_template/avvio-progetto.md`, `plugins/kit/skills/pr-main/SKILL.md`, `plugins/kit/scripts/lib/layout.mjs`, `CHANGELOG.md`.
+**Verifica:** licenza, versione e SHA letti sul repository ufficiale il 2026-12-09 (da rifare al primo uso, `core.md` §3); espressione della descrizione provata su esempi; workflow non eseguito su GitHub. Esito dei test del plugin nel riepilogo del passo.
+**Note:** la lunghezza massima di 72 caratteri e il tipo `merge` non sono controllati dal workflow. Non controlla i singoli commit del branch: restano al hook `guard-commands` in locale.
+
+### Ripristino NuGet condizionale nel workflow CI di esempio
+
+**Perché:** passo 2 della Fase 3 (issue #192, padre #190). `_template/ci/ci.yml` lanciava sempre `dotnet restore --locked-mode`, che fallisce nei progetti senza `packages.lock.json`. La skill `verifica` lo rende già condizionale.
+**Cosa:** il passo di ripristino usa `--locked-mode` solo se `git ls-files '*packages.lock.json'` trova almeno un lock file (a qualsiasi profondità), altrimenti `dotnet restore`.
+**Dove:** `_template/ci/ci.yml`, `CHANGELOG.md`.
+**Verifica:** logica di rilevamento provata a mano in un repository temporaneo (senza lock file, con un lock file in `src/Api`, dopo la rimozione). Il workflow non è stato eseguito su GitHub: non c'è un test del plugin che lo copra. Test del plugin 290/290.
+**Note:** nessuna modifica a `README.md`, che non descrive il passo.
+
+### Permessi di esempio corretti in settings.example.json
+
+**Perché:** passo 1 della Fase 3 (issue #191, padre #190). Il permesso per `dotnet format` non corrispondeva al comando reale di `verifica`, mancavano gli allow di sola lettura (le skill si fermavano sui prompt), i deny erano asimmetrici tra `Read` ed `Edit` e `.env` era protetto solo nella root.
+**Cosa:** sintassi con lo spazio prima dell'asterisco (`Bash(dotnet build *)`); allow per `dotnet format` in sola verifica (con e senza soluzione), `dotnet restore`, `git show`, `git branch --show-current` e `--list`, `gh issue list`, `gh pr view`; deny di `Read` e `Edit` identici, con pattern `**/` (anche `src/Api/.env`), più `.env.test` e `secrets/`, `id_rsa*` anche in modifica.
+**Dove:** `_template/settings.example.json`, `_template/avvio-progetto.md` (descrizione del file), `CHANGELOG.md`.
+**Verifica:** sintassi dei permessi controllata sulla documentazione di Claude Code; JSON valido; test del plugin eseguiti (esito sotto nel riepilogo del passo).
+**Note:** le varianti `.env.*` restano elencate una per una, così `.env.example` resta leggibile. `git branch` non è consentito in forma libera, perché `-D` cancella branch.
+
 ## 2026-12-05
 
 ### Rilascio 3.7.0

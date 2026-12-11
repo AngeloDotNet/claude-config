@@ -17,6 +17,7 @@ function run(script, input) {
     input: JSON.stringify(input),
     encoding: "utf8",
     timeout: 15000,
+    env: { ...process.env, KIT_LOG: "off" }, // i blocchi dei test non vanno nel registro reale (lib/blocchi.mjs)
   });
   return { code: r.status, err: r.stderr ?? "", out: r.stdout ?? "" };
 }

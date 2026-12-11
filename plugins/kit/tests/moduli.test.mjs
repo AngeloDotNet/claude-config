@@ -31,10 +31,25 @@ function run(...args) {
 test("il manifest elenca gli stessi moduli dei file del template, nella cartella giusta", () => {
   const rules = names(path.join(template, ".claude", "rules"));
   const optional = names(path.join(template, ".claude", "rules-optional"));
-  assert.deepEqual(manifest.moduli.map((m) => m.nome).sort(), [...rules, ...optional].sort());
+  assert.deepEqual([...manifest.moduli.map((m) => m.nome), ...manifest.soloTemplate].sort(), [...rules, ...optional].sort());
   for (const m of manifest.moduli) {
     const folder = m.cartella === "rules-optional" ? optional : rules;
     assert.ok(folder.includes(m.nome), `${m.nome} non sta in ${m.cartella}`);
+  }
+});
+
+test("i moduli del solo template non arrivano in nessun progetto", () => {
+  assert.ok(manifest.soloTemplate.length > 0);
+  for (const args of [["--profilo", "mini"], ["--profilo", "standard"], ["--profilo", "strutturato", "--backend", "--frontend", "--sicurezza-estesa"], ["--solo-git"]]) {
+    const dir = mkdtempSync(path.join(os.tmpdir(), "kit-moduli-"));
+    try {
+      const r = run("copia", "--template", template, "--target", dir, ...args);
+      assert.equal(r.code, 0, r.err);
+      const copiati = ["rules", "rules-optional"].flatMap((sub) => names(path.join(dir, ".claude", sub)));
+      for (const nome of manifest.soloTemplate) assert.ok(!copiati.includes(nome), `${nome} copiato con ${args.join(" ")}`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   }
 });
 

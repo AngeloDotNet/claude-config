@@ -1,7 +1,7 @@
 ---
 paths:
   - "**/*.{cs,csproj,props}"
-  - "**/Dockerfile"
+  - "**/Dockerfile*"
   - "**/docker-compose*.{yml,yaml}"
   - "**/compose*.{yml,yaml}"
   - "observability/**"
@@ -14,7 +14,7 @@ paths:
 
 # Osservabilità (logging, OpenTelemetry, stack)
 
-> Versione 1.3 — ultima revisione: 2026-12-02.
+> Versione 1.4 — ultima revisione: 2026-12-09.
 
 > Richiede `core.md`. Estratto da `core.md` §5 («Operatività e CI», dove restano CI/CD e Git). Si carica sui file backend, Docker e `observability/`; un progetto senza backend dichiara il logging nel `CLAUDE.md`.
 

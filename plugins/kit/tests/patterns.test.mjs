@@ -26,6 +26,7 @@ function write(file_path, content, cwd = project()) {
     input: JSON.stringify({ cwd, tool_input: { file_path, content } }),
     encoding: "utf8",
     timeout: 15000,
+    env: { ...process.env, KIT_LOG: "off" }, // i blocchi dei test non vanno nel registro reale (lib/blocchi.mjs)
   });
   return { code: r.status, err: r.stderr ?? "" };
 }
@@ -210,6 +211,7 @@ test("Edit: la deroga kit-allow sulla riga del file sopra la modifica è letta",
         input: JSON.stringify({ cwd: dir, tool_input: { file_path: file, old_string: "[Fact]", new_string } }),
         encoding: "utf8",
         timeout: 15000,
+        env: { ...process.env, KIT_LOG: "off" },
       }).status;
     assert.equal(edit('[Fact(Skip = "lento")]'), 0);
     writeFileSync(file, "// commento qualsiasi\n[Fact]\npublic void T() {}\n");

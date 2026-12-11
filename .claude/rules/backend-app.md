@@ -10,7 +10,7 @@ paths:
 
 # Regole Backend: logica applicativa e infrastruttura
 
-> Versione 1.12 — ultima revisione: 2026-12-02.
+> Versione 1.13 — ultima revisione: 2026-12-09.
 
 > Richiede `core.md` e `backend.md`. Si carica insieme a `backend.md` sui file `*.cs`, `*.csproj`, `*.props`. Contiene §4: errori e risposte API (4.1), concorrenza (4.2), paginazione (4.3), database ed EF Core (4.4), integration test (4.5), utente corrente e proprietà (4.6); la numerazione dei paragrafi è quella storica di `backend.md`.
 
@@ -52,6 +52,7 @@ paths:
 - **Migrazioni compatibili con la versione precedente (expand/contract, MUST):** durante un rilascio la versione precedente dell'app può ancora girare sullo schema nuovo. Per questo si procede in tre fasi: **expand** (aggiungere tabelle o colonne nullable o con default, senza togliere nulla), poi il codice che usa il nuovo schema, poi **contract** (rimuovere colonne o tabelle non più usate) in un rilascio successivo. Mai rinominare o eliminare una colonna nello stesso rilascio che smette di usarla.
 - **Rollback del rilascio:** prima del rilascio si decide come tornare indietro. Il codice precedente deve poter leggere lo schema nuovo (per questo expand/contract). Una migrazione già applicata non si modifica: si annulla con una migrazione nuova (`lavoro.md`, «Imprevisti e rollback»).
 - **Privilegi:** l'app serve le richieste con un utente a privilegi minimi (DML sì, DDL no); mai con il proprietario dello schema. Le migrazioni usano un **utente separato con DDL**, dal profilo `strutturato` (a prescindere dal livello ASVS, `docs/adr/0001-profili.md`): una seconda stringa di connessione (`ConnectionStrings:Migrations`, valore reale solo da variabile d'ambiente valorizzata da `.env`, voce in `.env.example`), usata solo dal job di migrazione (il bundle) e mai per servire richieste.
+- **Deroga `sa` / `postgres` (tutti i profili):** si può usare l'utente amministratore del motore (`sa` per SQL Server, `postgres` per PostgreSQL) per l'app e per le migrazioni, al posto degli utenti separati. Si chiede a ogni progetto (nel profilo `mini` il default è nel `CLAUDE.md`) e si dichiara nel `CLAUDE.md` («Utenti del database») con il motivo e la riga «da rivalutare prima della produzione»; Claude la ricorda quando prepara un rilascio. Con la deroga decadono l'utente di migrazione separato, il vincolo «non proprietario delle tabelle» e l'assenza di `BYPASSRLS`. Rischio residuo: se l'app viene compromessa, ha privilegi amministrativi sul server. Con la Row-Level Security su PostgreSQL la deroga non è ammessa, perché i superuser la ignorano.
 - **Letture:** `AsNoTracking` e proiezioni con `Select` verso DTO. Vietato N+1; indici definiti esplicitamente.
 - **Query raw:** solo parametrizzate.
 - **Log di EF Core:** `EnableSensitiveDataLogging` (che scrive nei log i valori dei parametri) e `EnableDetailedErrors` solo in Development, mai in produzione: i valori possono essere dati personali o segreti (`security.md`, «Dati e Segreti»).
