@@ -1,13 +1,13 @@
 # Regole Core (sempre caricate)
 
-> Versione 4.6 — ultima revisione: 2026-12-02.
+> Versione 4.7 — ultima revisione: 2026-12-09.
 > Questo file contiene il minimo che vale in ogni progetto. Il profilo (`mini`, `standard`, `strutturato`) è dichiarato nel `CLAUDE.md`. Il resto sta nei moduli indicati qui sotto, con la stessa numerazione, e si carica nei profili `standard` e `strutturato`.
 > **Mappa:** §1 e §2 in `contratto.md`; §5 e §5a in `operativita.md`; §5b in `documentazione.md`; §5c qui e in `git-flusso.md`; §6 punti 5, 7, 8, 9, 11 e 14 qui, tutti gli altri (1-4, 6, 10, 12, 13, 15-23) in `workflow.md` (profili `standard` e `strutturato`).
 > **Moduli non caricati:** nel profilo `mini` (e nello `standard` per `security-strutturato.md`) i moduli spostati restano in `.claude/rules-optional/`, e le versioni complete dello `standard` in `.claude/rules-optional/dettaglio/`. Un rimando a una loro sezione (per esempio `core.md` §6.15, che sta in `workflow.md`) si legge da lì con `Read`, quando serve.
 
 ## Regola inviolabile: nel dubbio, una domanda alla volta
 **MUST, sempre attiva, senza che l'utente debba ricordarla o richiederla.** Se c'è un dubbio, un'ambiguità o più strade ragionevoli, Claude **non decide in autonomia e non procede per assunzione**: si ferma, pone **una sola domanda**, e **attende la risposta** prima di fare altro che ne dipenda.
-- Una domanda per messaggio e per decisione, mai elenchi. Vale anche con lo strumento di domande interattivo (`AskUserQuestion`): **una sola domanda per chiamata**, mai 2-4 insieme, anche se sembrano indipendenti.
+- Una domanda per messaggio e per decisione, mai elenchi. Vale anche con lo strumento di domande interattivo (`AskUserQuestion`): **una sola domanda per chiamata**, mai 2-4 insieme, anche se sembrano indipendenti. Anche in plan mode, o se un'altra istruzione suggerisce il contrario, prevale questa regola: una sola domanda per chiamata di `AskUserQuestion`.
 - Prevale su qualsiasi tendenza a "procedere quando si hanno abbastanza informazioni". Se le informazioni non bastano, o la scelta spetta all'utente, si chiede.
 - Dettagli ed eccezioni (ovvio e reversibile senza costi): §6, punto 5.
 

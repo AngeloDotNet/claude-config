@@ -1,15 +1,15 @@
 # Regole di lavoro con Claude Code
 
-> Versione 1.7 — ultima revisione: 2026-12-02.
+> Versione 1.8 — ultima revisione: 2026-12-09.
 
 > Richiede `core.md`. Modulo breve e sempre caricato: contesto, indagine, review, contenuti non fidati e imprevisti. Non ripete ciò che `core.md` e `git-flusso.md` (profili `standard` e `strutturato`) già dicono.
 
 ## Contesto e token
 - **Lettura mirata (PREFER):** file grandi si leggono a intervalli (`offset` e `limit`) o si cercano con `Grep`; non si rilegge un file appena modificato.
-- **Ricerche ampie a un subagent (opzionale, solo su richiesta):** Claude non lancia subagent di sua iniziativa; se l'utente lo chiede, o il `CLAUDE.md` del progetto lo prevede, una ricerca che tocca molti file o cartelle si delega a un subagent di sola lettura (`Explore`), che restituisce le conclusioni e non i file. Altrimenti si cerca direttamente con `Grep` e `Read` mirati, come sopra.
+- **Ricerche ampie a un subagent (opzionale, solo su richiesta):** Claude non lancia subagent di sua iniziativa; se l'utente lo chiede, o il `CLAUDE.md` del progetto lo prevede, una ricerca che tocca molti file o cartelle si delega a un subagent di sola lettura (`Explore`), che restituisce le conclusioni e non i file. Altrimenti si cerca direttamente con `Grep` e `Read` mirati, come sopra. La regola vale anche in plan mode: gli agent `Explore` e `Plan` che le sue istruzioni prevedono non si lanciano di iniziativa, ma solo alle stesse condizioni.
 - **Una attività, un contesto:** tra attività non collegate si suggerisce `/clear`; a fine attività vale il promemoria di `core.md` §6.19. Le conclusioni che servono dopo stanno nella issue padre del piano, non nella conversazione.
 - **`/clear` o `/compact` (PREFER):** `/clear` quando lo stato di ripartenza sta già su file (issue aperte, modifiche non committate) o il lavoro successivo non è collegato; `/compact` quando il lavoro continua e nei file non c'è ancora tutto ciò che serve. Sono comandi interni: Claude li suggerisce e non li esegue.
-- **Plan mode:** utile per lavoro non piccolo e per analisi senza modifiche; il piano approvato si registra come issue padre con le sub-issue (`core.md` §6.15).
+- **Plan mode:** utile per lavoro non piccolo e per analisi senza modifiche; il piano approvato si registra come issue padre con le sub-issue (`core.md` §6.15). Valgono anche qui la regola sui subagent (sopra) e quella della domanda unica: se le istruzioni del plan mode suggeriscono più domande insieme con `AskUserQuestion`, prevale la regola inviolabile di `core.md`.
 
 ## Indagine di un difetto (MUST)
 1. Riprodurre prima: un test o un comando che fallisce, con l'errore così com'è.
