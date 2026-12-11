@@ -4,6 +4,18 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-11
 
+### Nuova skill `/kit:sessione`: rapporto su una sessione (da superpowers)
+
+**Perché:** `/kit:modelli` dice quali modelli sono stati usati e `/kit:diagnosi` controlla l'ambiente, ma niente spiegava perché una sessione è stata lenta, costosa o ha ripetuto lavoro. Spunto da `diagnosing-superpowers`: ogni rilievo cita la riga del registro, nessun numero a memoria.
+
+**Cosa:** skill di sola lettura (`model: haiku`, `disallowed-tools: Edit Write NotebookEdit`) che lancia uno script deterministico. Il rapporto riporta durata, risposte, token (una volta per messaggio), strumenti usati, chiamate identiche e file riletti da tre volte in su, errori degli strumenti, pause oltre 5 minuti e compattazioni, ciascuno con la riga del registro (il percorso compare una volta in testa). Non propone cause né correzioni. Per una sessione passata chiede l'id o il percorso del registro; l'id è validato e non ammette separatori di percorso.
+
+**Dove:** `plugins/kit/skills/sessione/SKILL.md`, `plugins/kit/scripts/sessione.mjs`, `plugins/kit/scripts/lib/sessione.mjs`, `plugins/kit/tests/sessione.test.mjs` (nuovo, 8 test), `plugins/kit/tests/skills-layout.test.mjs` (conteggio 11 → 12), `docs/skill.md`, `README.md`. Issue #226 (piano), #230 (passo).
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 298/298, di cui 8 nuovi in `sessione.test.mjs`. Provata anche sul registro reale della sessione di lavoro (errori e riletture coincidono con quelli noti).
+
+**Note:** il formato del registro è interno a Claude Code e non documentato: la lettura è fail-open. La versione di `plugin.json` non cambia (spetta al rilascio). La nuova skill non è ancora provata su una sessione reale lunga.
+
 ### Piano con vincoli globali e punti di attenzione (da superpowers)
 
 **Perché:** il corpo della issue padre non fissava i requisiti validi per tutti i passi né gli input impliciti che la richiesta non menziona; i passi non avevano un criterio di dimensione.
