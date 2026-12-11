@@ -4,6 +4,18 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-11
 
+### Prove fresche prima di dichiarare un esito (da superpowers)
+
+**Perché:** `core.md` §6.7 diceva di eseguire build e test, ma non vietava di affermare un esito sulla base di una esecuzione vecchia, di un «dovrebbe passare» o del rapporto di un subagent.
+
+**Cosa:** `core.md` v4.7, §6.7: nessuna affermazione di esito senza il comando eseguito nel turno e l'output letto. `qualita.md` v1.5: nuova sezione «Prove richieste» con la tabella affermazione, prova necessaria e cosa non basta, più i segnali di allarme. Stessa regola in forma breve nella copia `standard`.
+
+**Dove:** `.claude/rules/core.md`, `.claude/rules/qualita.md`, `_template/rules-standard/qualita.md`. Issue #226 (piano), #228 (passo).
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 290/290.
+
+**Note:** `/kit:verifica` non cambia: già segna «non verificata» una voce che richiede un'esecuzione non fatta.
+
 ### Indagine sistematica dei difetti (da superpowers)
 
 **Perché:** analisi delle skill di `superpowers` (MIT): la sezione «Indagine di un difetto» aveva 4 righe e non diceva come raccogliere le prove né quando smettere di correggere.

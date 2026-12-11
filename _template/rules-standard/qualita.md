@@ -1,6 +1,6 @@
 # Regole di qualità e checklist di consegna (versione standard)
 
-> Versione 1.4 — ultima revisione: 2026-12-02.
+> Versione 1.5 — ultima revisione: 2026-12-11.
 > Versione breve per il profilo `standard`, estratto di `core.md` §0b e §4. Il testo completo è in `.claude/rules-optional/dettaglio/qualita.md`, da leggere su richiesta. Richiede `core.md`.
 
 ## 0b. Checklist di consegna
@@ -8,7 +8,7 @@ Prima di dichiarare concluso un compito, verifica (le voci non pertinenti si ign
 - [ ] Nessuna decisione presa per assunzione: le scelte dubbie si chiedono.
 - [ ] Piano come issue padre per il lavoro non piccolo, aggiornato a ogni passo.
 - [ ] `README.md` e `CHANGELOG.md` creati o aggiornati per questo passo.
-- [ ] Build senza warning e test passati, con gli errori riportati così come sono.
+- [ ] Build senza warning e test passati, con gli errori riportati così come sono. Ogni «passa» o «corretto» si scrive solo dopo aver eseguito il comando nel turno corrente e letto l'output; «dovrebbe funzionare» o il rapporto di un subagent non bastano (`core.md` §6.7).
 - [ ] Commenti XML in italiano sui tipi e i membri pubblici; gli altri commenti di codice in italiano, salvo richiesta diversa.
 - [ ] Pacchetti senza vulnerabilità note (audit NuGet e npm).
 - [ ] Test con input malevoli per ogni modifica che tocca input, autenticazione o dati.
