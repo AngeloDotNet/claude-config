@@ -4,6 +4,16 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-11
 
+### Piano con vincoli globali e punti di attenzione (da superpowers)
+
+**Perché:** il corpo della issue padre non fissava i requisiti validi per tutti i passi né gli input impliciti che la richiesta non menziona; i passi non avevano un criterio di dimensione.
+
+**Cosa:** `workflow.md` v1.2, §6.15: due sezioni nel corpo della padre, «Vincoli globali» e «Punti di attenzione della review» (fino a cinque, ciascuno con il test che lo fissa); ogni sub-issue ha un risultato verificabile da solo e i path dei file; setup e documentazione si fondono nel passo che li richiede. Stessa regola in breve nella copia `standard`.
+
+**Dove:** `.claude/rules/workflow.md`, `_template/rules-standard/workflow.md`. Issue #226 (piano), #229 (passo).
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 290/290.
+
 ### Prove fresche prima di dichiarare un esito (da superpowers)
 
 **Perché:** `core.md` §6.7 diceva di eseguire build e test, ma non vietava di affermare un esito sulla base di una esecuzione vecchia, di un «dovrebbe passare» o del rapporto di un subagent.
