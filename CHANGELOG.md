@@ -4,6 +4,12 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-12
 
+### Rilascio 3.8.0
+**Aggiunto:** comandi `/kit:diagnosi` (rapporto sull'ambiente del kit) e `/kit:sessione` (rapporto su una sessione dal registro, con la riga di ogni rilievo); interruttore `KIT_HOOKS=off` e registro locale dei blocchi degli hook (`KIT_LOG=off`); priorità di `buonasera` calcolate da script e misura dei token per profilo; workflow `pr-title.yml` e `global.example.json` nel template; ADR 0005-0014, `docs/mappa-kit.md`, `installazione.md`, `plugin.md` e `migrazione.md`; modulo di manutenzione del kit (solo template) con le fonti in `docs/fonti.md`; regole su indagine sistematica dei difetti, prove fresche prima di dichiarare un esito, piano con vincoli globali e punti di attenzione, lettura e riepilogo prima della prima domanda, test visto fallire, rilevamento del worktree e prova delle skill; test sugli obblighi per profilo.
+**Modificato:** README diviso in pagine dedicate; manifest del plugin completati (tredici comandi); `buongiorno` e `regole` alleggerite, `buongiorno` sul modello sonnet; `.editorconfig` con regole di stile rilassate (in contrasto con l'ADR 0005, da allineare); versioni di `core.md` 4.8, `lavoro.md` 1.10, `qualita.md` 1.6, `workflow.md` 1.4 e `git-flusso.md` 1.5.
+**Corretto:** `rilascio` legge la voce esatta della versione; `pr-develop` e `pr-main` non scrivono nel `CLAUDE.md`; `commit-passo` fa `git fetch` prima di scegliere la partenza; `avvia-progetto` allineata al commit del template; ripristino della CI con l'SDK fissato; glob del Dockerfile in `osservabilita.md`.
+**Sicurezza:** la deroga `sa`/`postgres` agli utenti separati del database non è ammessa con la Row-Level Security.
+
 ### Fonti delle skill di superpowers annotate
 
 **Perché:** `manutenzione-kit.md` chiede di annotare in `docs/fonti.md` fonte, regola e data per ciò che si riprende da fuori; le integrazioni da superpowers (#226) non erano ancora registrate.
