@@ -10,7 +10,7 @@ paths:
 
 # Regole Backend (.NET 10, Architettura & Dati)
 
-> Versione 1.17 — ultima revisione: 2026-12-02.
+> Versione 1.18 — ultima revisione: 2026-12-09.
 
 > Richiede `core.md` (contratto con il frontend, licenze, workflow). Per la sicurezza vedi anche `security.md` e `security-backend.md`. Il modulo è diviso in quattro file con la stessa intestazione `paths:`: questo (stack, comunicazione, dati, operatività, servizi di contorno) e `backend-regole.md` (§2, regole di struttura, validazione, codice, errori, configurazione e job). In più, `backend-architecture.md` (§2a Vertical Slice, §2b Clean Architecture, §2c accesso ai dati e pattern) e `backend-app.md` (§4 logica applicativa e infrastruttura). La numerazione dei paragrafi è rimasta quella storica.
 
@@ -93,3 +93,5 @@ Poiché più container applicativi girano in parallelo, nessuno stato deve viver
 - **Preferenze utente:** tema e fuso orario IANA (es. `Europe/Rome`) sono salvati nel profilo e inclusi nel payload del profilo, se il progetto ha un profilo utente; altrimenti la sede si concorda (vedi `frontend.md` §4.1).
 - **Date:** storage SEMPRE in UTC. In C# usa `DateTimeOffset` oppure `DateTime` con `Kind=Utc`. Su PostgreSQL `timestamp with time zone`.
 - **Fusi orari:** i fusi si identificano con il nome IANA (es. `Europe/Rome`), mai con un offset fisso, e `TimeZoneInfo` li risolve nel container: il runtime deve includere `tzdata` (con Docker, vedi `docker.md`). Le pianificazioni ricorrenti in ora locale salvano l'orario locale e il fuso IANA; l'istante successivo si calcola ogni volta con `TimeZoneInfo`, perché l'ora legale sposta l'istante. Il fuso non si salva mai come solo offset.
+- **Ora locale e ora legale (MUST):** convertire un orario locale in UTC con `TimeZoneInfo.ConvertTimeToUtc` può dare un orario ambiguo (ripetuto al cambio autunnale) o non valido (saltato al cambio primaverile). Prima si controllano `IsAmbiguousTime` e `IsInvalidTime`; il comportamento scelto (per esempio prima occorrenza, slittamento in avanti) si dichiara e ha un test sulle date di cambio ora. Un `DateTime` con `Kind=Unspecified` è ammesso solo come input locale da convertire subito, mai salvato né restituito.
+- **Librerie per i fusi (PREFER):** `TimeZoneInfo` basta, perché da .NET 6 risolve gli ID IANA anche su Windows (con ICU). `TimeZoneConverter` non serve di norma; `NodaTime` si propone solo per calcoli di calendario o pianificazioni complesse, come dipendenza da dichiarare (`core.md` §6.8 e §6.18).

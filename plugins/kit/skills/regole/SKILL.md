@@ -1,5 +1,5 @@
 ---
-description: Gestisce le regole Claude di un progetto. Se il progetto non le ha, le copia dal template con i moduli e il profilo scelti (caso A). Se le ha già, le confronta con il template e le aggiorna con conferma (caso B). Si lancia solo su richiesta, con la cartella del progetto come argomento.
+description: Gestisce le regole Claude di un progetto. Se il progetto non le ha, le copia dal template con i moduli e il profilo scelti (caso A). Se le ha già, le confronta con il template e le aggiorna con conferma (caso B). Con la sincronizzazione all'avvio attiva, risolve una alla volta le domande in sospeso (caso C). Si lancia solo su richiesta, con la cartella del progetto come argomento.
 model: sonnet
 argument-hint: [cartella-progetto]
 disable-model-invocation: true
@@ -14,7 +14,7 @@ Copie, confronti, aggiornamenti, spostamenti e cancellazioni li fa lo script `sc
 
 ## Caso A: copia delle regole
 
-Rispondi in italiano. Una sola domanda per messaggio. Il template è la cartella indicata dalla variabile d'ambiente `KIT_CONFIG_TEMPLATE_DIR`.
+Il template è la cartella indicata dalla variabile d'ambiente `KIT_CONFIG_TEMPLATE_DIR`.
 
 1. Se la variabile non è impostata o la cartella non contiene `.claude/rules/core.md`, dillo e fermati.
 2. **Progetto di destinazione.** Se è stato passato un argomento, è quello (con precedenza su tutto). Altrimenti usa la cartella corrente se è valida: non coincide con il template (`KIT_CONFIG_TEMPLATE_DIR`), non ha ancora `.claude/rules/` ed è un repository git (`git rev-parse --show-toplevel`); in tal caso scrivi in una riga «Copio le regole in `<cartella>`» e prosegui senza chiedere. Se la cartella corrente non è valida (per esempio è il template), chiedi il percorso con una sola domanda. In ogni caso verifica che la cartella esista e non coincida con il template.
@@ -22,13 +22,13 @@ Rispondi in italiano. Una sola domanda per messaggio. Il template è la cartella
 4. Chiedi se il progetto è **solo Git** (solo branch e commit: nessun backend, frontend o sicurezza previsti). Con «sì» non chiedere profilo, moduli né `NuGet.config` e `.editorconfig`: passa al punto 6.
 5. **Profilo e moduli** (solo con «no» al punto 4). Se il `CLAUDE.md` del progetto ha già il campo «Profilo», usa quello; altrimenti chiedi, con una sola domanda, `strutturato` (default), `standard` o `mini`. Poi chiedi, una per volta e in quest'ordine, se includere: il backend, il frontend Angular, le regole di sicurezza estese (`security.md` non si chiede: si copia sempre, perché i suoi obblighi valgono in ogni profilo) e, tra i moduli opzionali, `feature-workflow.md`, `backend-email.md`, `backend-infra.md`. `docker.md` non si chiede: si attiva solo su richiesta esplicita dell'utente e lo script lo mette sempre in `.claude/rules-optional/`, non caricato; dillo nel riepilogo. Dove vada ogni modulo per profilo (versioni brevi dello `standard` comprese) lo decide lo script.
 6. **File di root.** Chiedi, uno per volta e solo per quelli che mancano: `NuGet.config`, `.editorconfig`, `.gitignore`, `.gitattributes` (con «solo Git» solo gli ultimi due). `CLAUDE.md` non si chiede: lo script lo copia se manca e, se esiste, tocca solo la riga «Profilo» quando non è dichiarata. Un profilo già dichiarato non si cambia.
-7. **Esecuzione.** `copia --template "<template>" --target "<progetto>"` seguito da `--solo-git`, oppure da `--profilo <valore>` e, secondo le risposte, `--backend`, `--frontend`, `--sicurezza-estesa`, `--opzionali a,b`; con i file di root scelti, `--root file,file`. Lancia prima la stessa riga con `--dry-run`: mostra in breve cosa verrà copiato o saltato, poi eseguila senza dry-run, senza chiedere altre conferme. Lo script copia anche in `_template/` i file di consultazione (`avvio-progetto.md`, `settings.example.json`, `eslint.config.example.js`, `ci/`): non sono attivi, l'attivazione si decide dopo con `avvio-progetto.md`. Non sovrascrive file esistenti.
+7. **Esecuzione.** `copia --template "<template>" --target "<progetto>"` seguito da `--solo-git`, oppure da `--profilo <valore>` e, secondo le risposte, `--backend`, `--frontend`, `--sicurezza-estesa`, `--opzionali a,b`; con i file di root scelti, `--root file,file`. Lancia prima la stessa riga con `--dry-run`: mostra in breve cosa verrà copiato o saltato, poi eseguila senza dry-run, senza chiedere altre conferme. Lo script copia anche in `_template/` i file di consultazione (`avvio-progetto.md`, `settings.example.json`, `global.example.json`, `eslint.config.example.js`, `ci/`): non sono attivi, l'attivazione si decide dopo con `avvio-progetto.md`. Non sovrascrive file esistenti.
 8. Chiudi con il riepilogo di cosa è stato copiato e saltato e con il prossimo passo: aprire Claude Code nel progetto, compilare i campi del `CLAUDE.md` rimasti a segnaposto (per un progetto esistente: «Applica le regole di questo progetto») e verificare con `/context`.
 9. Non creare commit.
 
 ## Caso B: aggiornamento delle regole
 
-Rispondi in italiano. Una sola domanda per messaggio. Il template è la cartella indicata dalla variabile d'ambiente `KIT_CONFIG_TEMPLATE_DIR`.
+Il template è la cartella indicata dalla variabile d'ambiente `KIT_CONFIG_TEMPLATE_DIR`.
 
 1. Se la variabile non è impostata o la cartella non contiene `.claude/rules/core.md`, dillo e fermati.
 2. Progetto: se è stato passato un argomento, è quello; altrimenti usa la cartella corrente se è un repository git, ha `.claude/rules/` e non coincide con il template (dillo in una riga e prosegui); altrimenti chiedi il percorso con una sola domanda. Verifica che esista e che non coincida con il template.

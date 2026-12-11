@@ -59,7 +59,7 @@
 - La descrizione riporta cosa cambia e perché, come è stato testato, gli impatti (migrazioni, variabili d'ambiente, breaking change) e `Closes #N`.
 - **Strategia di merge (a cura dell'utente):** `feature/*` e `bugfix/*` verso `develop` con squash; ogni PR che coinvolge `main` (`develop`, `release/*`, `hotfix/*` verso `main`, e il ritorno in `develop`) con merge commit, mai squash o rebase.
 - Se `main` ha commit che `develop` non ha, si sincronizza prima con una PR dedicata (`bugfix/sync-main-into-develop`, o il primo nome libero `-2`, `-3`) chiusa con merge commit.
-- Il lint dei commit si esegue solo sulle PR verso `develop`.
+- Il lint si esegue sul titolo della PR, solo sulle PR verso `develop`, dove il titolo diventa il commit di squash (workflow `_template/ci/pr-title.yml`); non sui singoli commit del branch.
 
 ## Rilascio
 - Versionamento SemVer; la versione vive in un solo punto (per esempio `Directory.Build.props`).

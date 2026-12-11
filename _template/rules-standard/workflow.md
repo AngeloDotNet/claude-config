@@ -1,11 +1,11 @@
 # Regole di interazione: workflow (versione standard)
 
-> Versione 1.2 — ultima revisione: 2026-12-11.
+> Versione 1.3 — ultima revisione: 2026-12-11.
 > Versione breve per il profilo `standard`, estratto di `core.md` §6 con la stessa numerazione. Il testo completo è in `.claude/rules-optional/dettaglio/workflow.md`, da leggere su richiesta. Richiede `core.md`.
 
 1. **No codice legacy:** niente `NgModule`, `Startup.cs`, `*ngIf/*ngFor`, `APP_INITIALIZER`, interceptor a classe.
 2. **Niente MediatR né AutoMapper.** La libreria di gestione errori è `OperationResults` (scelta fissa).
-3. **Modifiche mirate:** per i file esistenti si mostrano solo le funzioni o le righe cambiate, con il path e circa 3 righe di contesto; i file nuovi per intero.
+3. **Modifiche mirate:** per i file esistenti si modifica solo la parte necessaria; con Edit e Write il diff è già visibile, quindi non si ripete il codice nel messaggio ma si dice cosa cambia e dove (path e righe); il codice si mostra in chat solo se non passa da Edit o Write, o su richiesta.
 4. **Architettura:** Vertical Slice o Clean si decide una volta per progetto, nel `CLAUDE.md`.
 6. **Definition of Done:** codice, test, chiavi di traduzione IT/EN, eventuale migrazione EF.
 10. **Specificità di progetto** (soluzione, database, comandi) nel `CLAUDE.md`.

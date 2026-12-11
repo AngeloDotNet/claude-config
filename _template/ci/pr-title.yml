@@ -1,0 +1,40 @@
+# Controllo del titolo della pull request (git-flusso.md, «Messaggi di commit»; git-pr-rilascio.md, «Pull Request»).
+# Solo per le PR verso develop, dove lo squash fa del titolo il messaggio di commit: formato
+# `tipo(scope): descrizione` (Conventional Commits), tipi di git-flusso.md, descrizione in minuscolo e senza punto finale.
+# Non si esegue sulle PR verso main, che si chiudono con merge commit (`merge: <sintesi> (#NNN)`).
+# Il workflow non fa checkout né esegue codice della PR: legge solo il titolo, con permessi di sola lettura.
+#
+# Copiare in .github/workflows/ del progetto. Action fissata al commit SHA, con la versione in commento
+# (amannn/action-semantic-pull-request, licenza MIT, v6.1.4 verificata il 2026-12-09 sul repository ufficiale; rifarlo al primo uso).
+# Se gli scope sono limitati nel CLAUDE.md («Scope Conventional Commits ammessi»), aggiungere l'input `scopes`.
+name: pr-title
+
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, reopened, edited, synchronize]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  pr-title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            refactor
+            perf
+            test
+            docs
+            build
+            ci
+            chore
+            revert
+          subjectPattern: ^(?![A-Z]).+(?<!\.)$
+          subjectPatternError: La descrizione "{subject}" deve iniziare in minuscolo e non finire con un punto (git-flusso.md).

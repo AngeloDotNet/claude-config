@@ -15,8 +15,10 @@ export const ROOT_FILES = ["NuGet.config", ".editorconfig", ".gitignore", ".gita
 export const REFERENCE = [
   "_template/avvio-progetto.md",
   "_template/settings.example.json",
+  "_template/global.example.json",
   "_template/eslint.config.example.js",
   "_template/ci/ci.yml",
+  "_template/ci/pr-title.yml",
   "_template/ci/kit-allow.yml",
   "_template/ci/kit-allow-report.mjs",
   "_template/ci/kit-allow-report.test.mjs",
