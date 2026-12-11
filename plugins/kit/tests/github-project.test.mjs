@@ -18,6 +18,7 @@ function guard(command, cwd) {
     input: JSON.stringify({ tool_input: { command }, cwd }),
     encoding: "utf8",
     timeout: 15000,
+    env: { ...process.env, KIT_LOG: "off" }, // i blocchi dei test non vanno nel registro reale (lib/blocchi.mjs)
   });
   return { code: r.status, err: r.stderr ?? "" };
 }

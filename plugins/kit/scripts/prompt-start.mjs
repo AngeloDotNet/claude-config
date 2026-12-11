@@ -63,10 +63,13 @@ function rulesChangedSection(cwd, state) {
   return text;
 }
 
+import { hooksSospesiDa } from "./lib/interruttore.mjs";
+
 let raw = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (chunk) => (raw += chunk));
 process.stdin.on("end", () => {
+  if (hooksSospesiDa(raw)) process.exit(0); // KIT_HOOKS=off: hook sospesi (lib/interruttore.mjs)
   const parts = [REMINDER];
   try {
     let cwd = process.cwd();
