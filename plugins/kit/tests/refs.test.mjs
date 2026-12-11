@@ -21,6 +21,9 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..",
 const SCANNED = [".claude/rules", ".claude/rules-optional", "_template", "plugins/kit/skills", "plugins/kit/scripts", "docs", "README.md", "CLAUDE.md"];
 const SKIPPED = new Set(["docs/adr", "docs/changelog"]);
 
+/** La guida di migrazione nomina i comandi rimossi: lì non si controllano i nomi /kit:, il resto sì. */
+const OLD_SKILL_NAMES = new Set(["docs/migrazione.md"]);
+
 /** File che possono essere destinazione di un rimando (testo completo, non le versioni brevi dello standard). */
 const TARGET_DIRS = [".claude/rules", ".claude/rules-optional"];
 const TARGET_FILES = ["_template/avvio-progetto.md", "CLAUDE.md"];
@@ -114,7 +117,11 @@ test("nessun rimando rotto tra regole, skill, script e documentazione", () => {
   const broken = files.flatMap((file) =>
     read(file)
       .split(/\r?\n/)
-      .flatMap((line, index) => check(line).map((ref) => `${file}:${index + 1} → ${ref}`)),
+      .flatMap((line, index) =>
+        check(line)
+          .filter((ref) => !(OLD_SKILL_NAMES.has(file) && ref.startsWith("/kit:")))
+          .map((ref) => `${file}:${index + 1} → ${ref}`),
+      ),
   );
   assert.deepEqual(broken, []);
 });

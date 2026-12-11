@@ -1,0 +1,43 @@
+# Guida di migrazione tra versioni
+
+Che cosa fare quando si aggiorna il kit a una versione che richiede un intervento o cambia comportamento. Si parte dalla 2.0.0. Il criterio di versionamento è nell'[ADR 0014](adr/0014-politica-semver-del-kit.md); ogni nuova versione MAJOR aggiunge qui una sezione.
+
+## In ogni aggiornamento
+
+1. Aggiorna il clone del template (`git pull`) e il plugin: passi in [installazione.md](installazione.md#aggiornare-il-plugin).
+2. In ogni progetto con le regole lancia `/kit:regole`: mostra le differenze, chiede conferma e salva un `.bak`.
+3. Se salti più versioni, leggi tutte le sezioni intermedie, dalla più vecchia.
+
+## 3.4.0: sicurezza frontend sempre caricata
+
+- Le regole di sicurezza frontend (ex `security-frontend.md`) sono nella §9 di `frontend.md` e si caricano sui file frontend in ogni profilo, anche senza la «sicurezza estesa».
+- **Da fare:** un progetto frontend che non le aveva le riceve per la prima volta; controlla il codice esistente su `innerHTML`, storage e CSP.
+
+## 3.3.0: moduli Git rinominati
+
+- `git.md` e `git-avanzato.md` non esistono più: le regole sono in `git-flusso.md` e in `core.md` §5c. Uscita come minor; secondo l'ADR 0014 oggi sarebbe MAJOR.
+- **Da fare:** `/kit:regole` rimuove i due file, con `.bak` e un solo ok. Correggi i rimandi a quei file nel `CLAUDE.md` del progetto.
+
+## 3.1.0: commenti di codice in italiano
+
+- Il default per i commenti di codice, XML `<summary>` compresi, diventa l'italiano; identificatori e messaggi di commit restano in inglese ([ADR 0002](adr/0002-commenti-in-italiano.md)).
+- **Da fare:** nulla sui file. Se un progetto deve avere commenti in inglese, chiedilo esplicitamente.
+
+## 3.0.0: comandi accorpati
+
+| Prima | Ora |
+|---|---|
+| `/kit:consegna` | `/kit:verifica` |
+| `/kit:copia-regole`, `/kit:aggiorna-regole` | `/kit:regole` |
+
+## 2.0.0: profili, issue e comandi di revisione
+
+| Prima | Ora |
+|---|---|
+| `/kit:sicurezza`, `/kit:gdpr-dati`, `/kit:accessi-api`, `/kit:dati-efcore`, `/kit:accessibilita-ui`, `/kit:colori-tema`, `/kit:localizzazione`, `/kit:qualita-test`, `/kit:review-regole` | `/kit:revisione <tema>` |
+| `/kit:verifica-frontend` | `/kit:verifica` |
+| `/kit:aggiorna-docs` | `/kit:buonasera` |
+| `PIANO.md`, `CHECKLIST.md` | issue padre con le sub-issue |
+
+- Arrivano i profili `mini`, `standard` e `strutturato`: un progetto già avviato resta `strutturato` finché non lo cambi nel `CLAUDE.md`.
+- **Da fare:** se hai un `PIANO.md` con passi aperti, Claude chiede se migrarlo in issue; non lo cancella da solo.
