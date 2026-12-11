@@ -8,6 +8,7 @@ La regola è in `core.md` §3: si verificano versione e licenza sulla fonte uffi
 - **Strumenti di osservabilità** (`osservabilita.md`): licenze verificate il 2026-10-25 sui repository ufficiali. Prometheus, OpenTelemetry Collector e Jaeger sono Apache-2.0; Grafana è AGPL-3.0-only.
 - **Strumenti di sicurezza e licenze** (`security-avanzata.md`, «Supply chain»): licenze verificate il 2026-10-25 per `license-checker-rseidelsohn` e `nuget-license`.
 - **OWASP ZAP** (`security-strutturato.md`, «Scansione dinamica»): Apache-2.0, verificato il 2026-11-04.
+- **Skill di `superpowers`** (clone locale `E:\Disco_E\Progetti\superpowers`, versione 7.0.2, commit `22f0b46` del 2026-11-03): licenza MIT, copyright Jesse Vincent, dal file `LICENSE`, letta il 2026-12-11. Il testo non è copiato: è riadattato in italiano e abbreviato in `lavoro.md` (indagine, review), `core.md` §6.7 e `qualita.md` (prove fresche, test visto fallire), `workflow.md` §6.15 e §6.18, `git-flusso.md` (worktree), `manutenzione-kit.md` (prova delle skill) e nella skill `sessione` (da `diagnosing-superpowers`). I `SKILL.md` delle 15 skill sono stati letti il 2026-12-11 e il 2026-12-12 solo in parte (di norma le prime 30-120 righe; per `systematic-debugging` fino alla riga 209, per `writing-skills` anche le righe 93-104 e 163-312).
 
 ## Fonti di sicurezza
 - **OWASP ASVS 5.0.0** (`security-strutturato.md`, «Mappa ASVS»): elenco dei titoli letto il 2026-11-04 su `github.com/OWASP/ASVS/tree/v5.0.0/5.0/en`. Il livello di ogni requisito (L1, L2, L3) non è stato letto requisito per requisito: il testo dell'ASVS va consultato per il livello scelto.
@@ -42,3 +43,4 @@ Citate nelle regole, senza una lettura registrata. Da controllare prima di un ri
 | Date di fine supporto di .NET e Angular | `backend.md`, `frontend-angular.md` | non verificato |
 | CodeQL e gitleaks (licenza e uso) | `operativita.md`, `git-flusso.md` | non verificato |
 | OpenTelemetry (comportamento delle API .NET) | `osservabilita.md` | non verificato |
+| File di approfondimento delle skill di `superpowers` (`root-cause-tracing.md`, `defense-in-depth.md`, `references/*` di `writing-skills`, `code-reviewer.md`, `session-discovery.md`) e la parte non letta dei `SKILL.md` | `lavoro.md`, `workflow.md`, `manutenzione-kit.md`, skill `sessione` | non letto |

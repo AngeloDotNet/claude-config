@@ -1,6 +1,6 @@
 # Regole Git: flusso, commit, pull request, rilascio e skill (versione standard)
 
-> Versione 1.4 — ultima revisione: 2026-12-02.
+> Versione 1.5 — ultima revisione: 2026-12-12.
 > Versione breve per il profilo `standard`. Il testo completo è in `.claude/rules-optional/dettaglio/git-flusso.md`, e per pull request, rilascio e skill in `.claude/rules-optional/git-pr-rilascio.md`, da leggere su richiesta. Richiede `core.md`.
 
 ## Integrazione GitHub
@@ -19,6 +19,7 @@
 - Mai commit diretti su `main` o `develop`. Se `develop` manca, Claude chiede se crearlo da `main`, senza altre conferme.
 - Se il branch di partenza è avanzato o ci sono conflitti, Claude lo segnala e non committa finché non sono risolti; applica una risoluzione solo dopo l'ok.
 - Merge, aggiornamento del branch e chiusure di git flow sono a cura dell'utente.
+- Worktree: se `git rev-parse --git-dir` è diverso da `--git-common-dir` (e non è un submodule) Claude è già in uno e non ne crea un altro; ne crea uno solo su richiesta o con il sì dell'utente, con `EnterWorktree` se c'è. Dentro un worktree i comandi git usano `git -C <cartella>` (l'hook non legge un `cd` precedente); un branch attivo in un worktree non si cancella, e il worktree si rimuove con `git worktree remove`, mai `rm -rf`.
 
 ## Messaggi di commit
 - Conventional Commits in inglese: `tipo(scope): descrizione`, tipi `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`, `revert`.
