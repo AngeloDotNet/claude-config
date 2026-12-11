@@ -1,6 +1,6 @@
 # Note di verifica delle fonti
 
-Questo file non è caricato da Claude: raccoglie le date di lettura e di verifica delle fonti citate nelle regole, così che i moduli restino più corti. Le regole stanno nei moduli di `.claude/rules/`; qui c'è solo la storia della verifica. Quando una fonte cambia, si aggiorna la nota e si verifica di nuovo la regola.
+Questo file non è caricato da Claude: raccoglie le date di lettura e di verifica delle fonti citate nelle regole, così che i moduli restino più corti. Le regole stanno nei moduli di `.claude/rules/`; qui c'è solo la storia della verifica. Quando una fonte cambia, si aggiorna la nota e si verifica di nuovo la regola. Chi mantiene il file e ogni quanto: `.claude/rules/manutenzione-kit.md` (scadenza 6 mesi).
 
 ## Versione e licenza di pacchetti e strumenti
 La regola è in `core.md` §3: si verificano versione e licenza sulla fonte ufficiale prima dell'uso.
@@ -13,5 +13,32 @@ La regola è in `core.md` §3: si verificano versione e licenza sulla fonte uffi
 - **OWASP ASVS 5.0.0** (`security-strutturato.md`, «Mappa ASVS»): elenco dei titoli letto il 2026-11-04 su `github.com/OWASP/ASVS/tree/v5.0.0/5.0/en`. Il livello di ogni requisito (L1, L2, L3) non è stato letto requisito per requisito: il testo dell'ASVS va consultato per il livello scelto.
 
 ## Fonti tecniche
-- **Strategia di identificatori** (`backend.md`, «Dati»): `CreateVersion7()` su SQL Server, dopo benchmark sullo schema reale. Le fonti web non ufficiali sono discordi; verificato il 2026-11-13.
+- **Strategia di identificatori** (`backend-regole.md`, «Identificatori»): `CreateVersion7()` su SQL Server, dopo benchmark sullo schema reale. Le fonti web non ufficiali sono discordi; verificato il 2026-11-13.
 - **Gli ID e le impostazioni del Roslyn e dei SDK** (`security-avanzata.md`, «Crittografia»): si verificano al primo uso sulla versione del SDK installata. Non sono stati riletti dalla documentazione nella sessione che ha scritto la regola.
+
+## Date riprese da CHANGELOG, ADR e CI
+Riportate il 2026-12-11 (issue #223) dalle registrazioni indicate, senza ricontrollare le fonti. La scadenza dei 6 mesi si conta dalla data della lettura.
+
+| Fonte | Regola che la usa | Letta il | Da dove viene la data |
+|---|---|---|---|
+| OWASP CSP e HTML5 Security Cheat Sheet; guida Angular alla sicurezza (nonce, Trusted Types) | `frontend-sicurezza-test.md` §9 | 2026-11-04 | `changelog/2026-11.md` |
+| OWASP Top 10 2025 (A03, A06, A10) | `security-avanzata.md` | 2026-11-04 | `changelog/2026-11.md` |
+| Dependabot (`cooldown`), package source mapping di NuGet (Microsoft Learn), hardening delle GitHub Actions | `security-avanzata.md`, «Supply chain» | 2026-11-04 | `changelog/2026-11.md` |
+| OWASP File Upload, Forgot Password e Password Storage Cheat Sheet; `PasswordHasherOptions` (.NET 10) | `security-backend.md` | 2026-11-04 | `changelog/2026-11.md` |
+| Licenze commerciali di MediatR (dalla 13) e AutoMapper (dalla 15): post di Jimmy Bogard, raggiunto con una ricerca web | `backend.md` §1 | 2026-11-13 | `changelog/2026-11.md` |
+| GitHub Actions di `_template/ci/ci.yml` (versioni e SHA) | `operativita.md` §5 | 2026-11-10 | intestazione di `ci.yml` |
+| Migrazioni di EF Core («Applying Migrations», Microsoft Learn) | `backend-app.md` §4.4 | 2026-11-27 | ADR 0003 |
+| CSP e nonce di PrimeNG (primeng.dev) | `security-backend.md` | 2026-12-02 | `CHANGELOG.md` |
+| Documentazione di Claude Code (comandi di disinstallazione, sistemi supportati, `claude --debug`) | `README.md`, `installazione.md` | 2026-12-09 | `CHANGELOG.md` |
+| `amannn/action-semantic-pull-request` (licenza, versione, SHA) | `_template/ci/pr-title.yml` | 2026-12-09 | `CHANGELOG.md` |
+| Documentazione di Claude Code, manifest di plugin e marketplace (letta in parte) | `plugin.json`, `marketplace.json` | 2026-12-11 | lettura per la #219 |
+
+## Non verificate
+Citate nelle regole, senza una lettura registrata. Da controllare prima di un rilascio (`manutenzione-kit.md`).
+
+| Fonte da leggere | Regola che la usa | Stato |
+|---|---|---|
+| Guide angular.dev su zoneless e `autoCsp` | `frontend.md`, `frontend-angular.md`, `security-backend.md` | non verificato |
+| Date di fine supporto di .NET e Angular | `backend.md`, `frontend-angular.md` | non verificato |
+| CodeQL e gitleaks (licenza e uso) | `operativita.md`, `git-flusso.md` | non verificato |
+| OpenTelemetry (comportamento delle API .NET) | `osservabilita.md` | non verificato |
