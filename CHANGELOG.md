@@ -4,6 +4,18 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-12
 
+### Prova delle skill prima del rilascio (da superpowers)
+
+**Perché:** le skill del kit si modificavano senza uno scenario che mostrasse se la regola regge sotto pressione; `manutenzione-kit.md` parlava solo delle fonti.
+
+**Cosa:** `manutenzione-kit.md` v1.1: nuova sezione «Prova delle skill prima del rilascio» (PREFER): scenario base senza la modifica e poi con la modifica, scuse annotate e chiuse nel testo, tipo di prova per tipo di skill, forma della regola secondo il fallimento, almeno 5 ripetizioni e un controllo, `description` che dice quando usare solo per le skill invocabili da Claude, esito registrato nel CHANGELOG. Aggiunto `plugins/kit/skills/**` ai `paths:` del modulo. Non adottata la regola «nessuna skill senza un test che fallisce, anche per le modifiche»: troppo rigida per il kit.
+
+**Dove:** `.claude/rules/manutenzione-kit.md` (solo template, non si copia nei progetti). Issue #226 (piano), #234 (passo).
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405.
+
+**Note:** la descrizione di `pr-develop`, l'unica skill invocabile da Claude, riassume ciò che fa e non è allineata alla nuova regola; non l'ho cambiata, perché la regola vale per le skill nuove o modificate in modo sostanziale.
+
 ### Rilevare un worktree esistente prima di crearne uno (da superpowers)
 
 **Perché:** le regole non dicevano niente sui worktree; lavorando in uno, un secondo veniva creato senza accorgersene, e l'hook `guard-commands` bloccava un commit nel worktree perché leggeva il branch della cartella principale (su `develop`) invece di quello del worktree.
