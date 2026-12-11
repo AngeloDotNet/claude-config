@@ -4,6 +4,18 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-12
 
+### Rilevare un worktree esistente prima di crearne uno (da superpowers)
+
+**Perché:** le regole non dicevano niente sui worktree; lavorando in uno, un secondo veniva creato senza accorgersene, e l'hook `guard-commands` bloccava un commit nel worktree perché leggeva il branch della cartella principale (su `develop`) invece di quello del worktree.
+
+**Cosa:** `git-flusso.md` v1.5, «Branch (git flow)»: si rileva un worktree già attivo confrontando `git rev-parse --git-dir` e `--git-common-dir` (con la guardia per i submodule) e in tal caso non se ne crea un altro; un worktree si crea solo su richiesta o con il sì dell'utente (scelta dell'utente), con `EnterWorktree` se disponibile; dentro un worktree i comandi git usano `git -C <cartella>`, perché l'hook non legge un `cd` precedente; un branch attivo in un worktree non si cancella, e il worktree si rimuove con `git worktree remove`, mai `rm -rf`. Stessa regola in breve nella copia `standard` (v1.5).
+
+**Dove:** `.claude/rules/git-flusso.md`, `_template/rules-standard/git-flusso.md`. Issue #226 (piano), #233 (passo).
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405. Profili: `standard` 47.029 caratteri sempre caricati (soglia 49.000), `mini` invariato a 18.849.
+
+**Note:** il comportamento dell'hook con `-C` è stato verificato leggendo `guard-commands.mjs` e provato dal vivo; il rilevamento con `git-dir` e `git-common-dir` non è stato provato su un submodule.
+
 ### Test visto fallire e ricezione delle review (da superpowers)
 
 **Perché:** un test scritto dopo la correzione può non fallire mai, e quindi non dimostrare nulla; e un rilievo di review si rischiava di applicarlo per cortesia o a pezzi.
