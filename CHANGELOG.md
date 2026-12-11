@@ -4,6 +4,16 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-12
 
+### Test visto fallire e ricezione delle review (da superpowers)
+
+**Perché:** un test scritto dopo la correzione può non fallire mai, e quindi non dimostrare nulla; e un rilievo di review si rischiava di applicarlo per cortesia o a pezzi.
+
+**Cosa:** `qualita.md` v1.6 §4: il test che riproduce un bug si esegue prima della correzione e deve fallire per il motivo atteso, poi passare (stessa regola in breve nella copia `standard` v1.6). `lavoro.md` v1.10, «Commenti di review»: niente accordo di maniera, un rilievo poco chiaro si chiede prima di applicarne altri, un rilievo che aggiunge codice non usato si scarta. Non adottata la regola «cancella il codice scritto prima del test», troppo rigida per il kit.
+
+**Dove:** `.claude/rules/qualita.md`, `_template/rules-standard/qualita.md`, `.claude/rules/lavoro.md`. Issue #226 (piano), #232 (passo).
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405. Profilo `mini` 18.849 caratteri sempre caricati (soglia 19.000, margine 151): il testo di `lavoro.md` è stato tenuto corto per questo.
+
 ### Leggere, riassumere e chiedere il perché prima di una domanda (da superpowers)
 
 **Perché:** le regole dicevano di chiedere una domanda alla volta, ma non cosa fare prima della prima domanda: si rischiava di chiedere ciò che la richiesta o il codice già dicevano e di partire senza aver confermato di aver capito lo scopo.
