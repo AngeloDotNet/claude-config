@@ -2,6 +2,18 @@
 
 Registro delle modifiche alle regole del template: un titolo per giorno, con una sottosezione per intervento (cosa, dove e perché). Più recente in alto. Le voci fino al 15 novembre 2026 sono archiviate in `docs/changelog/` (un file per mese).
 
+## 2026-12-12
+
+### Leggere, riassumere e chiedere il perché prima di una domanda (da superpowers)
+
+**Perché:** le regole dicevano di chiedere una domanda alla volta, ma non cosa fare prima della prima domanda: si rischiava di chiedere ciò che la richiesta o il codice già dicevano e di partire senza aver confermato di aver capito lo scopo.
+
+**Cosa:** tre abitudini compatibili con la domanda unica: leggere prima di chiedere; riassumere la richiesta con parole proprie (cosa, per chi, perché, ciò che si è trovato) con una riga che invita a correggere; chiedere il perché con una domanda aperta e, per le scelte con opzioni, descrivere costo e raccomandazione di ciascuna. `workflow.md` v1.4 (§6.18) e la copia `standard` v1.4; `_template/avvio-progetto.md` §1, prima delle domande di avvio. Non toccato `core.md`, per restare nella soglia del profilo `mini`.
+
+**Dove:** `.claude/rules/workflow.md`, `_template/rules-standard/workflow.md`, `_template/avvio-progetto.md`. Issue #226 (piano), #231 (passo).
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405. Profilo `mini` 18.666 caratteri (invariato), `standard` 46.351 (soglia 49.000).
+
 ## 2026-12-11
 
 ### Nuova skill `/kit:sessione`: rapporto su una sessione (da superpowers)

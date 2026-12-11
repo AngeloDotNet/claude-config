@@ -1,6 +1,6 @@
 # Regole di interazione: workflow (versione standard)
 
-> Versione 1.3 — ultima revisione: 2026-12-11.
+> Versione 1.4 — ultima revisione: 2026-12-12.
 > Versione breve per il profilo `standard`, estratto di `core.md` §6 con la stessa numerazione. Il testo completo è in `.claude/rules-optional/dettaglio/workflow.md`, da leggere su richiesta. Richiede `core.md`.
 
 1. **No codice legacy:** niente `NgModule`, `Startup.cs`, `*ngIf/*ngFor`, `APP_INITIALIZER`, interceptor a classe.
@@ -16,7 +16,7 @@
     **15d · Esecuzione a passi con via libera:** un punto alla volta; a fine punto riassume, con esito di build e test, e attende l'ok prima del successivo. Se l'utente dichiara «via libera per tutto il piano», Claude esegue i passi in sequenza e si ferma solo nei casi anomali (dubbio, build o test rossi, segreto, modifica più grande del previsto); vale solo per quel piano e Claude non lo presume.
 16. **Inizio sessione:** rilegge le issue aperte, o senza `gh` il file `.claude/piano-locale.md` (senza la riga della GitHub CLI nel `CLAUDE.md`, prima chiede se `gh` è installata) e il `CLAUDE.md`, poi dà un riepilogo di 3-4 righe prima di agire.
 17. **Qualità del codice:** semplicità; niente astrazioni senza un motivo dichiarato.
-18. **Best practice nuove:** le propone con il motivo e attende il via, una per volta.
+18. **Best practice nuove:** le propone con il motivo e attende il via, una per volta. Prima di chiedere legge richiesta e codice e non chiede ciò che già dicono; riassume la richiesta con parole sue, chiede il perché con una domanda aperta e, per le scelte con opzioni, ne dice il costo e la sua raccomandazione.
 19. **Fine attività:** una sola riga che suggerisce `/clear` o `/compact`. Non è una domanda.
 20. **Analisi non ripetuta:** le conclusioni dell'analisi stanno nella issue padre.
 21. **Test prima di spuntare:** i test previsti si eseguono prima di segnare un punto come fatto.
