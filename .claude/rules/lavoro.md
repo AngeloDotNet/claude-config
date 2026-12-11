@@ -1,6 +1,6 @@
 # Regole di lavoro con Claude Code
 
-> Versione 1.8 — ultima revisione: 2026-12-09.
+> Versione 1.9 — ultima revisione: 2026-12-11.
 
 > Richiede `core.md`. Modulo breve e sempre caricato: contesto, indagine, review, contenuti non fidati e imprevisti. Non ripete ciò che `core.md` e `git-flusso.md` (profili `standard` e `strutturato`) già dicono.
 
@@ -12,10 +12,15 @@
 - **Plan mode:** utile per lavoro non piccolo e per analisi senza modifiche; il piano approvato si registra come issue padre con le sub-issue (`core.md` §6.15). Valgono anche qui la regola sui subagent (sopra) e quella della domanda unica: se le istruzioni del plan mode suggeriscono più domande insieme con `AskUserQuestion`, prevale la regola inviolabile di `core.md`.
 
 ## Indagine di un difetto (MUST)
-1. Riprodurre prima: un test o un comando che fallisce, con l'errore così com'è.
-2. Un'ipotesi alla volta, verificata sul codice o sui log; niente correzioni "a tentativi".
-3. Correggere la causa, non il sintomo; un test di regressione (`qualita.md` §4 (profili `standard` e `strutturato`)). Mai disattivare o allentare un test per far passare la suite.
-4. Se la causa è fuori dall'ambito richiesto, riportarla e aprire una issue per il problema (`core.md` §6.22); un problema di sicurezza si segnala solo in chat, mai con una issue.
+Nessuna correzione prima di aver capito la causa, anche sotto pressione o con una correzione «ovvia».
+1. Riprodurre prima: un test o un comando che fallisce, con l'errore così com'è. Leggere per intero errori e stack trace; se non si riproduce in modo stabile, raccogliere altri dati.
+2. Controllare cosa è cambiato di recente (`git diff`, ultimi commit, dipendenze, configurazione, ambiente).
+3. Con più componenti in catena (API → servizio → database), prima di correggere aggiungere una diagnostica temporanea a ogni confine (cosa entra, cosa esce) per vedere **dove** si rompe, e togliere poi la diagnostica. Con un errore in fondo a una catena di chiamate, risalire all'origine del valore errato e correggere lì.
+4. Confrontare con un caso simile che funziona: elencare ogni differenza, senza scartarne nessuna.
+5. Un'ipotesi alla volta («la causa è X perché Y»), verificata con la modifica più piccola; niente correzioni "a tentativi" né aggiunte sopra una che non ha funzionato. Se non si sa, si dice «non capisco X» e si chiede.
+6. Correggere la causa, non il sintomo, con una sola modifica e senza «già che ci sono»; un test di regressione che prima fallisce per il motivo giusto (`qualita.md` §4 (profili `standard` e `strutturato`)). Mai disattivare o allentare un test per far passare la suite.
+7. **Dopo tre correzioni fallite** ci si ferma: se ognuna rivela un nuovo accoppiamento o richiede un refactoring ampio, il problema è probabilmente di architettura. Si espone all'utente con una sola domanda (`core.md` §6.5) prima della quarta.
+8. Se la causa è fuori dall'ambito richiesto, riportarla e aprire una issue per il problema (`core.md` §6.22); un problema di sicurezza si segnala solo in chat, mai con una issue.
 
 ## Review prima della PR
 - **PREFER:** `/code-review` sulle modifiche prima di aprire la PR; `/security-review` per i temi sensibili (`security.md`, «Regola operativa»).

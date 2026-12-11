@@ -1,6 +1,6 @@
 # Regole di qualità e checklist di consegna
 
-> Versione 1.4 — ultima revisione: 2026-12-02.
+> Versione 1.5 — ultima revisione: 2026-12-11.
 > Richiede `core.md`. Estratto da `core.md` §0b (checklist di consegna) e §4 (test e qualità), con la stessa numerazione: i riferimenti «§0b» e «§4» restano validi. Caricato nei profili standard e strutturato; nel profilo mini sta in `.claude/rules-optional/`.
 
 ## 0b. Checklist di consegna
@@ -29,6 +29,20 @@ Prima di dichiarare concluso un compito, verifica (le voci non pertinenti al pro
 - [ ] Copertura sul codice nuovo o modificato ≥ 80% (§4).
 - [ ] ▲ Nessun valore reale (chiavi JWT, password SMTP/Redis, ecc.) in `appsettings.json`: solo segnaposto; valori reali da variabili d'ambiente valorizzate da `.env`, elencati in `.env.example`.
 - [ ] Se toccati Dockerfile o compose: `docker compose config` valido, immagine buildata, nessun segreto nei file, `.env.example` aggiornato.
+
+### Prove richieste (`core.md` §6.7)
+Ogni affermazione di esito si accompagna all'output del comando eseguito nel turno corrente; senza, si scrive lo stato reale («non verificato»).
+
+| Affermazione | Prova necessaria | Non basta |
+|---|---|---|
+| I test passano | output del comando di test: 0 fallimenti, numero di test eseguiti | una esecuzione precedente, «dovrebbe passare» |
+| Build riuscita | comando di build con codice di uscita 0 e senza warning | il lint pulito, i log «normali» |
+| Lint e formattazione puliti | output dello strumento senza errori | un controllo parziale |
+| Bug corretto | il test che riproduce il sintomo, prima rosso e ora verde | il codice modificato, «l'ho cambiato» |
+| Requisiti soddisfatti | confronto riga per riga con la richiesta o con la issue | i test verdi |
+| Un subagent ha finito | il diff reale (`git diff`) e l'esito da te rieseguito | il suo rapporto di «successo» |
+
+Segnali di allarme: «dovrebbe», «probabilmente», «sembra», un'espressione di soddisfazione prima del controllo, un commit o una PR senza aver rieseguito i controlli.
 
 ## 4. Test e Qualità
 - **Backend:** xUnit v3 per i progetti nuovi (un progetto esistente su xUnit v2 resta tale finché non si decide la migrazione per progetto), con due livelli: **unit test** (handler, validatori, servizi e logica di business isolati, con dipendenze sostituite, senza database né rete) e **integration test** (con `WebApplicationFactory`, per endpoint, pipeline e accesso ai dati). Ogni nuova funzionalità prevede entrambi i livelli dove hanno senso; se uno dei due non si applica, lo dichiari. Gli integration test, su database reale di prova, sono regolati da `backend-app.md` §4.5 (progetto dedicato, isolamento, privilegi, mock). **Struttura dei progetti di unit test:** in Clean Architecture, un progetto per livello, nominato `[Solution].UnitTests.<Livello>` (`Domain`, `Application`, `Infrastructure`, e `Api` solo se ha logica propria); ogni progetto referenzia solo il proprio livello e quelli da cui dipende, così una dipendenza vietata non compila. I test di architettura stanno in `[Solution].UnitTests.Architecture`, che referenzia tutti i livelli. Fake e builder condivisi da più livelli stanno in `[Solution].UnitTests.Shared`, solo se servono davvero a più di un progetto. In Vertical Slice resta un unico progetto `[Solution].UnitTests`. La struttura si registra nel `CLAUDE.md` del progetto (campo «Struttura degli unit test»). Se un test richiede un database diverso (es. SQLite), **chiedi prima di procedere**: SQLite non è mai una scelta di default, perché può comportarsi diversamente dal motore reale. Mai EF Core InMemory.

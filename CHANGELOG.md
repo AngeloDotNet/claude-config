@@ -4,6 +4,49 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-11
 
+### Nuova skill `/kit:sessione`: rapporto su una sessione (da superpowers)
+
+**Perché:** `/kit:modelli` dice quali modelli sono stati usati e `/kit:diagnosi` controlla l'ambiente, ma niente spiegava perché una sessione è stata lenta, costosa o ha ripetuto lavoro. Spunto da `diagnosing-superpowers`: ogni rilievo cita la riga del registro, nessun numero a memoria.
+
+**Cosa:** skill di sola lettura (`model: haiku`, `disallowed-tools: Edit Write NotebookEdit`) che lancia uno script deterministico. Il rapporto riporta durata, risposte, token (una volta per messaggio), strumenti usati, chiamate identiche e file riletti da tre volte in su, errori degli strumenti, pause oltre 5 minuti e compattazioni, ciascuno con la riga del registro (il percorso compare una volta in testa). Non propone cause né correzioni. Per una sessione passata chiede l'id o il percorso del registro; l'id è validato e non ammette separatori di percorso.
+
+**Dove:** `plugins/kit/skills/sessione/SKILL.md`, `plugins/kit/scripts/sessione.mjs`, `plugins/kit/scripts/lib/sessione.mjs`, `plugins/kit/tests/sessione.test.mjs` (nuovo, 8 test), `plugins/kit/tests/skills-layout.test.mjs` (conteggio 11 → 13 dopo il merge con `develop`, che aggiunge `diagnosi`), `docs/skill.md`, `README.md`. Issue #226 (piano), #230 (passo).
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 298/298, di cui 8 nuovi in `sessione.test.mjs`. Provata anche sul registro reale della sessione di lavoro (errori e riletture coincidono con quelli noti).
+
+**Note:** il formato del registro è interno a Claude Code e non documentato: la lettura è fail-open. La versione di `plugin.json` non cambia (spetta al rilascio). La nuova skill non è ancora provata su una sessione reale lunga.
+
+### Piano con vincoli globali e punti di attenzione (da superpowers)
+
+**Perché:** il corpo della issue padre non fissava i requisiti validi per tutti i passi né gli input impliciti che la richiesta non menziona; i passi non avevano un criterio di dimensione.
+
+**Cosa:** `workflow.md` v1.2, §6.15: due sezioni nel corpo della padre, «Vincoli globali» e «Punti di attenzione della review» (fino a cinque, ciascuno con il test che lo fissa); ogni sub-issue ha un risultato verificabile da solo e i path dei file; setup e documentazione si fondono nel passo che li richiede. Stessa regola in breve nella copia `standard`.
+
+**Dove:** `.claude/rules/workflow.md`, `_template/rules-standard/workflow.md`. Issue #226 (piano), #229 (passo).
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 290/290.
+
+### Prove fresche prima di dichiarare un esito (da superpowers)
+
+**Perché:** `core.md` §6.7 diceva di eseguire build e test, ma non vietava di affermare un esito sulla base di una esecuzione vecchia, di un «dovrebbe passare» o del rapporto di un subagent.
+
+**Cosa:** `core.md` v4.7, §6.7: nessuna affermazione di esito senza il comando eseguito nel turno e l'output letto. `qualita.md` v1.5: nuova sezione «Prove richieste» con la tabella affermazione, prova necessaria e cosa non basta, più i segnali di allarme. Stessa regola in forma breve nella copia `standard`.
+
+**Dove:** `.claude/rules/core.md`, `.claude/rules/qualita.md`, `_template/rules-standard/qualita.md`. Issue #226 (piano), #228 (passo).
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 290/290.
+
+**Note:** `/kit:verifica` non cambia: già segna «non verificata» una voce che richiede un'esecuzione non fatta.
+
+### Indagine sistematica dei difetti (da superpowers)
+
+**Perché:** analisi delle skill di `superpowers` (MIT): la sezione «Indagine di un difetto» aveva 4 righe e non diceva come raccogliere le prove né quando smettere di correggere.
+
+**Cosa:** `lavoro.md` v1.8: da 4 a 8 punti. Aggiunti lettura completa degli errori, controllo delle modifiche recenti, diagnostica ai confini dei componenti con tracing all'indietro, confronto con un caso funzionante, una sola ipotesi e una sola modifica per volta e l'arresto con una domanda dopo tre correzioni fallite.
+
+**Dove:** `.claude/rules/lavoro.md`. Issue #226 (piano), #227 (passo).
+
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 290/290. Il test dei profili ha imposto il qualificatore sul rimando a `workflow.md` (non caricato nel profilo `mini`). Dopo il merge con `develop` il test della misura ha dato il profilo `mini` a 19.294 caratteri (soglia 19.000): il testo di questo passo e del passo sulle prove fresche è stato accorciato, ora 18.666.
 ### Rimando alla guida di migrazione nel README
 
 **Perché:** `docs/migrazione.md` si raggiungeva solo passando dalla pagina di installazione.

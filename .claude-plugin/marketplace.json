@@ -11,7 +11,7 @@
     {
       "name": "kit",
       "source": "./plugins/kit",
-      "description": "Regole di sviluppo applicate da hook (domanda unica, comandi e segreti bloccati, avvisi di qualità) e dodici comandi /kit:... per avvio, commit, PR, rilascio, verifica e diagnosi.",
+      "description": "Regole di sviluppo applicate da hook (domanda unica, comandi e segreti bloccati, avvisi di qualità) e tredici comandi /kit:... per avvio, commit, PR, rilascio, verifica e diagnosi.",
       "category": "development"
     }
   ]

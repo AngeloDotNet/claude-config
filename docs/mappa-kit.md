@@ -19,6 +19,7 @@ Sempre su richiesta dell'utente; l'unica che Claude può lanciare da sé, dopo i
 | `verifica` | Checklist di consegna e controlli di build, test, lint e audit | No (sola lettura) |
 | `revisione` | Revisione per tema | No (sola lettura) |
 | `modelli` | Modelli usati nella sessione | No (sola lettura) |
+| `sessione` | Rapporto su una sessione dal registro su disco (durata, token, ripetizioni, errori, pause), con la riga di ogni rilievo | No (sola lettura) |
 | `diagnosi` | Diagnostica l'ambiente del kit (Node, template, versione del plugin, profilo, `gh`, configurazione) | No (sola lettura) |
 
 ## 2. Hook
