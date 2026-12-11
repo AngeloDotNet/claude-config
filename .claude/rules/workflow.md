@@ -1,12 +1,12 @@
 # Regole di interazione: workflow esteso
 
-> Versione 1.1 — ultima revisione: 2026-12-02.
+> Versione 1.2 — ultima revisione: 2026-12-09.
 > Richiede `core.md`. Estratto da `core.md` §6, con la stessa numerazione: i riferimenti «§6.N» restano validi. Caricato nei profili standard e strutturato; nel profilo mini sta in `.claude/rules-optional/`.
 
 ## 6. Regole di interazione con l'utente (estratto)
 1. **No codice legacy:** niente `NgModule`, `Startup.cs`, `*ngIf/*ngFor`, `APP_INITIALIZER`, interceptor a classe.
 2. **Niente terze parti per mapping/dispatching:** non proporre MediatR né AutoMapper. L'handler/servizio ha la forma scelta dal progetto (`backend-architecture.md` §2a) e il mapping avviene tramite estensioni. La libreria di gestione errori è `OperationResults` di Marco Minerva, scelta fissa (la variante AppEngine è sospesa, vedi `backend.md` §1).
-3. **Modifiche mirate:** per file esistenti mostra solo la funzione o le righe modificate, indicando il path del file e circa 3 righe di contesto. I file nuovi vanno mostrati per intero.
+3. **Modifiche mirate:** per i file esistenti si modifica solo la parte necessaria, senza riscrivere il file. Con Edit e Write il diff è già visibile, quindi nel messaggio non si ripete il codice: si dice cosa cambia e dove (path e righe). Il codice si mostra in chat solo se non passa da Edit o Write, o su richiesta dell'utente.
 4. **Chiarimento architetturale:** l'architettura (Vertical Slice o Clean) si decide una volta per progetto e sta nel `CLAUDE.md` di progetto. Chiedi solo se non è specificata e il progetto è nuovo; nei moduli successivi segui la scelta già fatta.
 6. **Definition of Done:** codice + test + nuove chiavi di traduzione (IT/EN) + eventuale migrazione EF. Per una nuova entità o funzionalità che attraversa più strati l'ordine di lavoro è quello di `feature-workflow.md` (solo se incluso: modulo opzionale dei progetti fullstack).
 10. **Regole di progetto:** le specificità (nome soluzione, database, comandi di build) stanno nel `CLAUDE.md` del singolo progetto. Questi file restano generali.

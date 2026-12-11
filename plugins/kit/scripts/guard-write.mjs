@@ -204,6 +204,9 @@ function textAbove(input, file) {
 
 // --- ingresso ---
 
+/** Regole che hanno bloccato l'ultima scrittura («segreto» o l'id di guard-patterns), per il registro dei blocchi. */
+const blockedRules = [];
+
 /** Messaggi di blocco, uno per controllo che ha trovato qualcosa (lista vuota = nessun blocco). */
 function blockingMessages(input, file) {
   const messages = [];
@@ -213,6 +216,7 @@ function blockingMessages(input, file) {
   try {
     const reasons = secretFindings(file, text);
     if (reasons.length) {
+      blockedRules.push("segreto");
       messages.push(
         `Bloccato dall'hook guard-secrets in ${path.basename(file)}: ${reasons.join("; ")}. ` +
           "Usa un segnaposto (CHANGE-ME-…, ${VAR}); il valore reale va in variabili d'ambiente o secrets ed è elencato in " +
@@ -233,6 +237,7 @@ function blockingMessages(input, file) {
       }
       const found = violations(file, text, above);
       if (found.length) {
+        for (const v of found) blockedRules.push(v.id);
         const msg = found
           .map((v) => `regola "${v.id}" (riga ${v.line}): ${v.why}. Se è un'eccezione legittima, scrivi sulla stessa riga o su quella sopra: kit-allow: ${v.id} — <motivo>`)
           .join("; ");
@@ -246,13 +251,19 @@ function blockingMessages(input, file) {
   return messages;
 }
 
+import { registraBlocco } from "./lib/blocchi.mjs";
+import { hooksSospesiDa } from "./lib/interruttore.mjs";
+
 let raw = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (chunk) => (raw += chunk));
 process.stdin.on("end", () => {
+  if (hooksSospesiDa(raw)) process.exit(0); // KIT_HOOKS=off: hook sospesi (lib/interruttore.mjs)
   let messages = [];
+  let cwd = process.cwd();
   try {
     const input = JSON.parse(raw);
+    cwd = typeof input?.cwd === "string" && input.cwd ? input.cwd : cwd;
     // NotebookEdit indica il file con notebook_path.
     const target = input?.tool_input?.file_path ?? input?.tool_input?.notebook_path;
     const file = typeof target === "string" ? target : "";
@@ -262,6 +273,7 @@ process.stdin.on("end", () => {
   }
   if (messages.length) {
     process.stderr.write(messages.join("\n") + "\n");
+    for (const regola of new Set(blockedRules)) registraBlocco({ hook: "guard-write", regola, cwd });
     process.exit(2);
   }
   process.exit(0);

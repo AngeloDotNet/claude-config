@@ -24,3 +24,12 @@ for (const n of [0, 3]) {
     assert.equal(step("pr-main", n), step("pr-develop", n));
   });
 }
+
+for (const skill of ["pr-develop", "pr-main"]) {
+  test(`${skill}: il passo 3 legge la riga gh e, se manca, termina senza scrivere nel CLAUDE.md`, () => {
+    const passo = step(skill, 3);
+    assert.match(passo, /sola lettura/);
+    assert.match(passo, /termina subito senza scrivere nulla/);
+    assert.doesNotMatch(passo, /scrivi la riga|chiedi con una sola domanda/);
+  });
+}

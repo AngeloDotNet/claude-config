@@ -726,21 +726,28 @@ function checkOne(command, cwd, depth) {
   return null;
 }
 
+import { regolaDaMotivo, registraBlocco } from "./lib/blocchi.mjs";
+import { hooksSospesiDa } from "./lib/interruttore.mjs";
+
 let raw = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (chunk) => (raw += chunk));
 process.stdin.on("end", () => {
+  if (hooksSospesiDa(raw)) process.exit(0); // KIT_HOOKS=off: hook sospesi (lib/interruttore.mjs)
   let reason = null;
+  let cwd = process.cwd();
   try {
     const input = JSON.parse(raw);
     const command = input?.tool_input?.command;
-    if (typeof command === "string") reason = check(command, input.cwd || process.cwd());
+    cwd = input?.cwd || cwd;
+    if (typeof command === "string") reason = check(command, cwd);
   } catch {
     process.exit(0);
   }
   if (reason) {
     const tail = blockHint ?? "Le regole (core.md §6.11, git-flusso.md) vietano a Claude questa operazione: la esegue l'utente.";
     process.stderr.write(`Bloccato dall'hook guard-commands: ${reason}. ${tail}\n`);
+    registraBlocco({ hook: "guard-commands", regola: regolaDaMotivo(reason), cwd });
     process.exit(2);
   }
   process.exit(0);
