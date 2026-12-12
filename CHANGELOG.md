@@ -4,6 +4,42 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-12
 
+### GDPR: ciò che si fa dal codice
+**Perché:** le regole coprivano inventario, retention, cancellazione ed esportazione, ma non i destinatari esterni, le segnalazioni al titolare (DPIA, registro, accordi, trasferimenti) né i consensi lato server.
+**Cosa:** destinatari esterni nell'inventario; segnalazioni al titolare senza redigere documenti; storico dei consensi per chi ha un profilo, con diniego se il consenso manca.
+**Dove:** `security-avanzata.md`, `frontend.md`, `plugins/kit/skills/revisione/temi/gdpr-dati.md`, `docs/fonti.md`. Issue #214.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405; `git diff --check` pulito.
+**Note:** non è consulenza legale; la modifica al tema della revisione non è stata provata con uno scenario.
+
+### Versione di Angular in `frontend.md`
+**Perché:** `frontend.md` §1 indicava ancora «minimo 20», non più supportato e in contrasto con la regola sulla versione supportata.
+**Cosa:** il testo rimanda a `frontend-angular.md` §2.
+**Dove:** `frontend.md`. Seguito della issue #213.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405.
+
+### Performance del frontend, p95 e due correzioni su Angular
+**Perché:** le soglie dei Core Web Vitals e l'obiettivo p95 non dicevano chi li misura e quando; un esempio usava un nome che la CLI non genera più; le regole citavano Angular 20, non più supportato.
+**Cosa:** Lighthouse prima del rilascio per le pagine pubbliche; poche regole PREFER su immagini e font; p95 verificato secondo il tipo di progetto, con il campo «Prestazioni critiche»; esempio del servizio senza suffisso `.service`; versione di Angular supportata, senza un numero fisso.
+**Dove:** `frontend-angular.md`, `frontend-sicurezza-test.md`, `backend.md`, `CLAUDE.md`, `docs/fonti.md`. Issue #213; le altre voci sono nella #245.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405; `git diff --check` pulito.
+
+### Politica di versionamento delle API
+**Perché:** le regole chiedevano solo `Asp.Versioning` e `Deprecation`/`Sunset`: non dicevano dove sta la versione, quante restano attive, cosa resta compatibile durante un rilascio né se il client generato si committa.
+**Cosa:** versione nel path; al massimo due versioni attive, con data di dismissione nel `CLAUDE.md`; dentro la stessa versione solo aggiunte, client tollerante e backend rilasciato prima; client generato committato (eccezione al divieto sui file generati) e controllato in CI; test consumer-driven non obbligatori.
+**Dove:** `contratto.md`, `core.md`, `backend.md`, `backend-regole.md`, `frontend-angular.md`, `qualita.md`, `git-flusso.md` (anche le versioni di `_template/rules-standard/`), `feature-workflow.md`, `CLAUDE.md`, `_template/ci/ci.yml` (passo commentato). Issue #212.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405; `git diff --check` pulito.
+**Note:** il passo di CI è commentato perché script e cartella dipendono dal progetto; non è stato eseguito in una CI.
+
+### Descrizione di `pr-develop` nello stile delle skill invocabili
+**Perché:** `manutenzione-kit.md` chiede che la `description` di una skill lanciabile da Claude dica quando usarla, non i passi, altrimenti Claude segue il riassunto senza leggere il corpo.
+**Cosa:** `plugins/kit/skills/pr-develop/SKILL.md`: `description` riscritta come «Usala quando…»; i passi restano nel corpo.
+**Verifica:** suite del plugin eseguita.
+
+### Ripristino delle regole di stile in `.editorconfig`
+**Perché:** la modifica della 3.8.0 aveva rilassato le regole di stile, in contrasto con `backend-regole.md` (stile MUST a `warning`), `backend.md` (campi privati `_camelCase`) e l’ADR 0005 (niente top-level statements).
+**Cosa:** `.editorconfig` torna ai valori precedenti: namespace uguale alla cartella, `var` solo con tipo evidente, expression body e `csharp_style_prefer_top_level_statements = false` a `warning`, campi privati `underscore_camel_case`; tolte le tre voci non previste dalle regole.
+**Verifica:** suite del plugin eseguita.
+
 ### Rilascio 3.8.0
 **Aggiunto:** comandi `/kit:diagnosi` (rapporto sull'ambiente del kit) e `/kit:sessione` (rapporto su una sessione dal registro, con la riga di ogni rilievo); interruttore `KIT_HOOKS=off` e registro locale dei blocchi degli hook (`KIT_LOG=off`); priorità di `buonasera` calcolate da script e misura dei token per profilo; workflow `pr-title.yml` e `global.example.json` nel template; ADR 0005-0014, `docs/mappa-kit.md`, `installazione.md`, `plugin.md` e `migrazione.md`; modulo di manutenzione del kit (solo template) con le fonti in `docs/fonti.md`; regole su indagine sistematica dei difetti, prove fresche prima di dichiarare un esito, piano con vincoli globali e punti di attenzione, lettura e riepilogo prima della prima domanda, test visto fallire, rilevamento del worktree e prova delle skill; test sugli obblighi per profilo.
 **Modificato:** README diviso in pagine dedicate; manifest del plugin completati (tredici comandi); `buongiorno` e `regole` alleggerite, `buongiorno` sul modello sonnet; `.editorconfig` con regole di stile rilassate (in contrasto con l'ADR 0005, da allineare); versioni di `core.md` 4.8, `lavoro.md` 1.10, `qualita.md` 1.6, `workflow.md` 1.4 e `git-flusso.md` 1.5.

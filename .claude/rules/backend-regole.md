@@ -10,7 +10,7 @@ paths:
 
 # Regole Backend: struttura, convenzioni, errori e job
 
-> Versione 1.1 — ultima revisione: 2026-12-02.
+> Versione 1.2 — ultima revisione: 2026-12-12.
 > Richiede `core.md` e `backend.md`. Sezione 2 di `backend.md`, estratta per dimensione: stessa numerazione (§2). Si carica insieme a `backend.md`, `backend-architecture.md` e `backend-app.md` sui file `*.cs`, `*.csproj`, `*.props`.
 
 ## 2. Regole Backend
@@ -31,7 +31,7 @@ paths:
 ### Validazione, versioni e OpenAPI
 - **Validazione (PREFER):** **si preferisce `FluentValidation` alle Data Annotation** in tutti gli sviluppi backend. I DTO in ingresso si validano con `AbstractValidator<T>` (regole fuori dal DTO, testabili in isolamento), con messaggi basati su chiavi di traduzione (`WithMessage("ERROR_FIELD_REQUIRED")`). I DTO e le entità non portano attributi di validazione (`[Required]`, `[StringLength]`, `[Range]`, ecc.). Lo stesso criterio vale per la validazione delle Options (`ValidateOnStart`): si preferisce `IValidateOptions<T>` (anche con un validatore FluentValidation al suo interno) agli attributi `[Required]` sulla classe. Versione e licenza di FluentValidation si verificano come da `core.md` §3, e i due approcci non si mescolano sullo stesso DTO.
   - **Eccezione:** le Data Annotation restano ammesse solo dove un framework le richiede o dove sono nettamente più semplici (es. attributi richiesti da una libreria esterna; la configurazione della persistenza resta in `IEntityTypeConfiguration`, mai come attributi sul modello): in quel caso Claude **lo segnala e chiede conferma**, non le introduce di iniziativa.
-- **Versionamento (MUST):** `Asp.Versioning` (es. `/api/v1/...`).
+- **Versionamento (MUST):** `Asp.Versioning`, con la versione nel path (`/api/v1/...`); versioni attive e compatibilità in `contratto.md` §1.
 - **OpenAPI (MUST):** il supporto è **sempre abilitato** nei progetti con API: documentazione nativa (`AddOpenApi` e `MapOpenApi`), con commenti XML sugli endpoint (vedi `documentazione.md`, §5b), tipi di risposta dichiarati (`Produces`/`ProducesProblem`) e schema usabile per generare i client (`core.md` §1).
   - **UI interattiva solo in Development (MUST):** in produzione non è mai esposta. Se l'API è autenticata, la UI deve permettere di inserire il token.
   - **Scelta della UI (PREFER):** Swagger UI (pacchetto `Swashbuckle.AspNetCore.SwaggerUI`, che legge il documento nativo, senza usare il generatore di Swashbuckle); **Scalar** solo se l'utente lo chiede.

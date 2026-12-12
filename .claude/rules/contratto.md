@@ -15,7 +15,7 @@ paths:
 
 # Contratto Frontend ↔ Backend e stack di riferimento
 
-> Versione 1.2 — ultima revisione: 2026-11-27.
+> Versione 1.3 — ultima revisione: 2026-12-12.
 > Estratto da `core.md` §1 e §2, con la stessa numerazione. Caricato sui file backend e frontend (`paths:`) nei profili standard e strutturato.
 
 ## 1. Contratto Frontend ↔ Backend (condiviso)
@@ -27,6 +27,14 @@ Queste regole valgono per entrambi i lati e non vanno reinterpretate.
 - **JSON:** `System.Text.Json` con `camelCase`; enum come stringhe.
 - **Paginazione:** query `pageNumber` (base 1), `pageSize`, `sortBy`, `sortDirection`; risposta `{ items, totalCount, pageNumber, pageSize }`.
 - **Contratto API:** lo schema OpenAPI è la fonte di verità; i client TypeScript si generano da esso.
+- **Versione nel path (MUST):** la versione dell'API si dichiara nel path (`/api/v1/...`), non in un header né in un parametro di query.
+- **Versioni attive (MUST):** al massimo due, la corrente e la precedente: prima di pubblicare la terza si dismette la più vecchia. La data di dismissione si concorda per progetto, si registra nel `CLAUDE.md` (campo «Versioni API») e va nell'header `Sunset`.
+- **Compatibilità dentro la stessa versione (MUST):** durante un rilascio un browser può avere ancora aperto il frontend precedente, quindi:
+  - si fanno solo aggiunte; ogni modifica incompatibile richiede una nuova versione;
+  - un campo nuovo in richiesta è facoltativo;
+  - il client ignora i campi che non conosce e gestisce un valore enum sconosciuto senza errori;
+  - il backend si rilascia prima del frontend.
+- **Avviso di ricarica (opzionale):** un avviso che invita a ricaricare un frontend rimasto indietro si propone solo se serve (`core.md` §6.5).
 
 ---
 

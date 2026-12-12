@@ -16,7 +16,7 @@ paths:
 
 # Regole di flusso per entità (backend → frontend)
 
-> Versione 1.0 — ultima revisione: 2026-12-02.
+> Versione 1.1 — ultima revisione: 2026-12-12.
 > Richiede `core.md` e `backend.md` e `frontend.md` (progetti fullstack); per i commit `git-flusso.md`. **Modulo opzionale**: solo per progetti fullstack, e solo se l'utente conferma di volerlo usare. Vale per Vertical Slice e per Clean Architecture. Descrive **in che ordine** si sviluppa una nuova entità (o funzionalità CRUD) e cosa va verificato a ogni fase; il *come* sta nei moduli richiamati.
 
 ## 0. Quando si usa
@@ -49,7 +49,7 @@ Ordine interno, ciascun passo che builda e passa i test:
 ## 3. Fase 2 — Contratto OpenAPI e client
 1. Avvia l'API ed esporta/verifica lo schema OpenAPI aggiornato; lo schema versionato è la fonte di verità (`core.md` §1).
 2. Controlla la differenza rispetto allo schema precedente: una modifica incompatibile fa fallire il test di contratto e va discussa con l'utente prima di proseguire.
-3. **Rigenera il client TypeScript** con il comando registrato nel `CLAUDE.md` (campo "Generazione client API"). Il client sta nella cartella dedicata di `frontend-angular.md` §2. Il codice generato non si modifica a mano e non si riscrive: se è sbagliato si corregge lo schema o la configurazione del generatore.
+3. **Rigenera il client TypeScript** con il comando registrato nel `CLAUDE.md` (campo "Generazione client API"). Il client sta nella cartella dedicata di `frontend-angular.md` §2. Il client rigenerato si committa (`frontend-angular.md` §2). Il codice generato non si modifica a mano e non si riscrive: se è sbagliato si corregge lo schema o la configurazione del generatore.
 4. Verifica che il frontend compili con il client rigenerato.
 
 **Uscita dalla fase:** schema e client allineati, nessun diff manuale nel codice generato.

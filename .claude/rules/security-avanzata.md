@@ -1,6 +1,6 @@
 # Sicurezza avanzata: progettazione, crittografia e test di input
 
-> Versione 2.7 — ultima revisione: 2026-12-09.
+> Versione 2.8 — ultima revisione: 2026-12-12.
 > Richiede `security.md` e `core.md`. Estratto da `security.md` con gli stessi titoli di sezione. Caricato nei profili standard e strutturato. Contiene anche supply chain, rotazione dei segreti, connessione al database e dati personali (base, valgono da `standard`). Le sezioni ASVS, scansione dinamica, mobile, threat model e test di sicurezza automatici sono in `security-strutturato.md` (solo profilo strutturato).
 
 ## Progettazione sicura e fail closed
@@ -40,6 +40,13 @@ Si scrivono nel progetto `IntegrationTests` (vedi `backend-app.md` §4.5) e fann
 ## GDPR operativo lato server
 Questa sezione vale in ogni profilo in cui il progetto tratta dati personali (ADR 0001, regola 3). Le basi giuridiche, la valutazione d'impatto e gli obblighi verso gli interessati si decidono con il titolare del trattamento, non da Claude.
 - **Inventario dei dati personali:** un elenco di tabelle e campi che contengono dati personali, con categoria, scopo e durata prevista, in un file del progetto (per esempio `docs/dati-personali.md`). Una migrazione che aggiunge dati personali lo aggiorna nello stesso commit.
+- **Destinatari esterni (MUST):** lo stesso file elenca ogni servizio esterno che riceve dati personali (per esempio posta, identity provider, analytics), con le categorie di dati e se li tratta fuori dallo Spazio economico europeo (o «da verificare»). L'integrazione di un nuovo servizio lo aggiorna nello stesso commit.
+- **Segnalazioni al titolare (MUST):** Claude avvisa, senza redigere documenti né decidere se l'obbligo si applica, quando emerge:
+  - una possibile valutazione d'impatto (DPIA, art. 35): decisioni automatizzate o profilazione con effetti rilevanti, categorie particolari di dati o dati giudiziari su larga scala, sorveglianza sistematica di aree accessibili al pubblico, o un altro rischio elevato;
+  - un nuovo trattamento, per il registro (art. 30);
+  - un nuovo responsabile del trattamento, con cui serve un accordo (art. 28);
+  - un trasferimento di dati fuori dallo Spazio economico europeo (art. 44 e seguenti).
+- **Consensi lato server (MUST, per i trattamenti che il titolare basa sul consenso):** per chi ha un profilo o un'identità nota si tiene uno storico in sola aggiunta: persona, finalità, versione del testo mostrato, data in UTC, concesso o revocato. Prima del trattamento il server controlla l'ultimo stato per quella finalità e, se manca o non è leggibile, nega. Revocare è semplice quanto concedere (art. 7). Lo storico rientra in retention, esportazione e cancellazione: cosa conservare come prova dopo una cancellazione lo decide il titolare. Un test copre assenza e revoca. Per i visitatori anonimi resta `frontend.md` §6.
 - **Retention:** per ogni categoria, il tempo di conservazione è dichiarato nel `CLAUDE.md` (campo «Retention dei dati personali per categoria»). Alla scadenza un job o una procedura cancella o anonimizza i dati, e il comportamento è testato.
 - **Cancellazione su richiesta:** una procedura (o un endpoint protetto da autorizzazione) cancella o anonimizza i dati di un interessato, incluse le copie nei log, e dichiara la scadenza delle copie nei backup. Un integration test verifica che, dopo la cancellazione, il dato non sia più leggibile dall'applicazione.
 - **Esportazione:** su richiesta dell'interessato, i suoi dati sono consegnati in un formato leggibile (per esempio JSON), solo a lui dopo l'autenticazione, senza dati di altre persone.

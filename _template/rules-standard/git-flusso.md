@@ -1,6 +1,6 @@
 # Regole Git: flusso, commit, pull request, rilascio e skill (versione standard)
 
-> Versione 1.5 — ultima revisione: 2026-12-12.
+> Versione 1.6 — ultima revisione: 2026-12-12.
 > Versione breve per il profilo `standard`. Il testo completo è in `.claude/rules-optional/dettaglio/git-flusso.md`, e per pull request, rilascio e skill in `.claude/rules-optional/git-pr-rilascio.md`, da leggere su richiesta. Richiede `core.md`.
 
 ## Integrazione GitHub
@@ -40,7 +40,7 @@
 - Se un hook fallisce o un test è rosso, Claude corregge la causa e ricrea il commit; non passa al successivo.
 
 ## Cosa non entra mai nel repository
-- Segreti, `.env`, certificati, chiavi, dump di database, file generati (`bin`, `obj`, `node_modules`, `dist`), file di IDE personali.
+- Segreti, `.env`, certificati, chiavi, dump di database, file generati (`bin`, `obj`, `node_modules`, `dist`; fa eccezione il client API generato, `frontend-angular.md` §2), file di IDE personali.
 - Controlli prima del commit: `git diff --cached --check`; file grandi o binari inattesi segnalati. I lock file si committano; i file di build no.
 
 ## Repository, fine riga e hook
