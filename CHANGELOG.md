@@ -4,6 +4,11 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-12
 
+### Descrizione di `pr-develop` nello stile delle skill invocabili
+**Perché:** `manutenzione-kit.md` chiede che la `description` di una skill lanciabile da Claude dica quando usarla, non i passi, altrimenti Claude segue il riassunto senza leggere il corpo.
+**Cosa:** `plugins/kit/skills/pr-develop/SKILL.md`: `description` riscritta come «Usala quando…»; i passi restano nel corpo.
+**Verifica:** suite del plugin eseguita.
+
 ### Ripristino delle regole di stile in `.editorconfig`
 **Perché:** la modifica della 3.8.0 aveva rilassato le regole di stile, in contrasto con `backend-regole.md` (stile MUST a `warning`), `backend.md` (campi privati `_camelCase`) e l’ADR 0005 (niente top-level statements).
 **Cosa:** `.editorconfig` torna ai valori precedenti: namespace uguale alla cartella, `var` solo con tipo evidente, expression body e `csharp_style_prefer_top_level_statements = false` a `warning`, campi privati `underscore_camel_case`; tolte le tre voci non previste dalle regole.
