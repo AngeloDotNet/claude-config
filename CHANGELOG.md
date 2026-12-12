@@ -4,6 +4,12 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-12
 
+### Performance del frontend, p95 e due correzioni su Angular
+**Perché:** le soglie dei Core Web Vitals e l'obiettivo p95 non dicevano chi li misura e quando; un esempio usava un nome che la CLI non genera più; le regole citavano Angular 20, non più supportato.
+**Cosa:** Lighthouse prima del rilascio per le pagine pubbliche; poche regole PREFER su immagini e font; p95 verificato secondo il tipo di progetto, con il campo «Prestazioni critiche»; esempio del servizio senza suffisso `.service`; versione di Angular supportata, senza un numero fisso.
+**Dove:** `frontend-angular.md`, `frontend-sicurezza-test.md`, `backend.md`, `CLAUDE.md`, `docs/fonti.md`. Issue #213; le altre voci sono nella #245.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405; `git diff --check` pulito.
+
 ### Politica di versionamento delle API
 **Perché:** le regole chiedevano solo `Asp.Versioning` e `Deprecation`/`Sunset`: non dicevano dove sta la versione, quante restano attive, cosa resta compatibile durante un rilascio né se il client generato si committa.
 **Cosa:** versione nel path; al massimo due versioni attive, con data di dismissione nel `CLAUDE.md`; dentro la stessa versione solo aggiunte, client tollerante e backend rilasciato prima; client generato committato (eccezione al divieto sui file generati) e controllato in CI; test consumer-driven non obbligatori.

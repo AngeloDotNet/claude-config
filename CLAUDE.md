@@ -123,6 +123,7 @@ Con la sincronizzazione attiva per il progetto (`"sincronizzazione": true` nella
 - **Scadenza/rotazione segreti:** [..]
 - **Monitor esterno e health check:** [no | sì: `/health/live` e `/health/ready`, monitor: ..] (concordato, non presunto; vedi `backend-regole.md` §2 e, con Docker, `docker.md`)
 - **Soglie di performance diverse dal default:** [nessuna | ...]
+- **Prestazioni critiche:** [no (default) | sì: test di carico prima del rilascio, scenari e strumento ..] (lo decide l'utente; vedi `backend.md` §8)
 
 ## Git
 - **Modello branch (git flow):** git flow completo con `develop`, obbligatorio in ogni progetto (`feature`/`bugfix`/`release` da `develop`, `hotfix` da `main`; vedi `git-flusso.md`) — Claude crea da solo il branch di lavoro quando serve, senza chiederti conferma; se `develop` manca, chiede se crearlo

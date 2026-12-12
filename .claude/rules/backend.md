@@ -10,7 +10,7 @@ paths:
 
 # Regole Backend (.NET 10, Architettura & Dati)
 
-> Versione 1.19 — ultima revisione: 2026-12-12.
+> Versione 1.20 — ultima revisione: 2026-12-12.
 
 > Richiede `core.md` (contratto con il frontend, licenze, workflow). Per la sicurezza vedi anche `security.md` e `security-backend.md`. Il modulo è diviso in quattro file con la stessa intestazione `paths:`: questo (stack, comunicazione, dati, operatività, servizi di contorno) e `backend-regole.md` (§2, regole di struttura, validazione, codice, errori, configurazione e job). In più, `backend-architecture.md` (§2a Vertical Slice, §2b Clean Architecture, §2c accesso ai dati e pattern) e `backend-app.md` (§4 logica applicativa e infrastruttura). La numerazione dei paragrafi è rimasta quella storica.
 
@@ -83,7 +83,7 @@ Poiché più container applicativi girano in parallelo, nessuno stato deve viver
 ## 8. Feature Flag, Deprecazione e Performance
 - **Feature flag:** `Microsoft.FeatureManagement` (MIT), con flag a vita breve da rimuovere dopo il rilascio completo. Mai flag per la sicurezza.
 - **Deprecazione API:** versione nuova affiancata alla vecchia, header `Deprecation` e `Sunset`, data di dismissione dichiarata. Mai cambiare un contratto esistente in modo incompatibile senza nuova versione. Al massimo due versioni attive (`contratto.md` §1).
-- **Performance:** obiettivo p95 < 300 ms per letture semplici e < 1 s per scritture, salvo diversa indicazione. Misura prima di ottimizzare (OpenTelemetry, `EXPLAIN`). Per i progetti critici, test di carico con uno strumento gratuito a licenza permissiva (es. Bombardier, MIT); verifica la licenza prima di proporne altri.
+- **Performance:** obiettivo p95 < 300 ms per letture semplici e < 1 s per scritture, salvo diversa indicazione. Misura prima di ottimizzare (OpenTelemetry, `EXPLAIN`). **Verifica del p95, secondo il tipo di progetto:** in un progetto con prestazioni critiche (lo decide l'utente, campo «Prestazioni critiche» del `CLAUDE.md`) prima del rilascio si esegue un test di carico e l'esito si annota nella PR, con uno strumento gratuito a licenza permissiva (es. Bombardier, MIT; verifica la licenza prima di proporne altri). Con lo stack di osservabilità il p95 si legge dalle metriche. Negli altri casi l'obiettivo resta un riferimento: senza una misura non si dichiara rispettato.
 
 ---
 

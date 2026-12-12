@@ -17,6 +17,10 @@ La regola è in `core.md` §3: si verificano versione e licenza sulla fonte uffi
 - **Strategia di identificatori** (`backend-regole.md`, «Identificatori»): `CreateVersion7()` su SQL Server, dopo benchmark sullo schema reale. Le fonti web non ufficiali sono discordi; verificato il 2026-11-13.
 - **Gli ID e le impostazioni del Roslyn e dei SDK** (`security-avanzata.md`, «Crittografia»): si verificano al primo uso sulla versione del SDK installata. Non sono stati riletti dalla documentazione nella sessione che ha scritto la regola.
 
+- **Versioni supportate di Angular** (`frontend-angular.md`, «Versione supportata»): `angular.dev/reference/releases`, letta il 2026-12-12: 22 attiva, 21 LTS fino a giugno 2027, versioni fino alla 20 non più supportate.
+- **Nomi generati dalla CLI Angular** (`frontend-angular.md`, «Cartella per elemento»): `schema.json` e `index.ts` di `schematics/angular/service` nel ramo `main` di `angular/angular-cli`, letti il 2026-12-12: senza `--type` non si aggiunge il suffisso `.service`.
+- **Lighthouse, INP e TBT** (`frontend-angular.md`, «Misura dei Core Web Vitals»): `web.dev/articles/vitals` e `web.dev/articles/tbt`, letti il 2026-12-12.
+
 ## Date riprese da CHANGELOG, ADR e CI
 Riportate il 2026-12-11 (issue #223) dalle registrazioni indicate, senza ricontrollare le fonti. La scadenza dei 6 mesi si conta dalla data della lettura.
 
@@ -40,7 +44,7 @@ Citate nelle regole, senza una lettura registrata. Da controllare prima di un ri
 | Fonte da leggere | Regola che la usa | Stato |
 |---|---|---|
 | Guide angular.dev su zoneless e `autoCsp` | `frontend.md`, `frontend-angular.md`, `security-backend.md` | non verificato |
-| Date di fine supporto di .NET e Angular | `backend.md`, `frontend-angular.md` | non verificato |
+| Date di fine supporto di .NET | `backend.md` | non verificato |
 | CodeQL e gitleaks (licenza e uso) | `operativita.md`, `git-flusso.md` | non verificato |
 | OpenTelemetry (comportamento delle API .NET) | `osservabilita.md` | non verificato |
 | File di approfondimento delle skill di `superpowers` (`root-cause-tracing.md`, `defense-in-depth.md`, `references/*` di `writing-skills`, `code-reviewer.md`, `session-discovery.md`) e la parte non letta dei `SKILL.md` | `lavoro.md`, `workflow.md`, `manutenzione-kit.md`, skill `sessione` | non letto |
