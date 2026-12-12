@@ -1,5 +1,5 @@
 ---
-description: Apre con gh una pull request dal branch di lavoro (feature/ o bugfix/) verso develop, come da git-flusso.md. Titolo Conventional Commits (diventa il commit di squash), descrizione secondo git-flusso.md, push e creazione senza conferma intermedia (il lancio della skill è il via libera). Non fa il merge. Si usa solo se la GitHub CLI è installata e autenticata. Si lancia solo su richiesta.
+description: Usala quando l’utente chiede di aprire una pull request verso develop dal branch di lavoro (feature/ o bugfix/) e la GitHub CLI è installata e autenticata. Non fa il merge. Si lancia solo su richiesta.
 model: sonnet
 ---
 
