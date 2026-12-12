@@ -10,7 +10,7 @@ paths:
 
 # Regole Angular e TypeScript
 
-> Versione 1.1 — ultima revisione: 2026-12-02.
+> Versione 1.2 — ultima revisione: 2026-12-12.
 > Richiede `core.md` e `frontend.md`. Sezione 2 di `frontend.md`, estratta per dimensione: stessa numerazione (§2). Si carica sui file `*.ts`, `*.html`, `*.css`, `*.scss`, `angular.json`, `tsconfig*.json` (intestazione `paths:` di `frontend.md`).
 
 ## 2. Regole Angular & TypeScript
@@ -28,7 +28,7 @@ paths:
 - **Form (MUST):** Typed Reactive Forms (non template-driven) per i form non banali. Gli errori di validazione server-side (per campo) vanno mappati sui rispettivi controlli. **Signal Forms:** non si usano finché la versione installata non li dà come stabili (verifica su angular.dev); poi si propongono per i form nuovi, senza migrare quelli esistenti (`core.md` §6.18).
 - **Routing (MUST):** lazy loading delle route per feature (`loadComponent` / `loadChildren`), sempre, anche senza micro frontend: è già ciò che rende veloce il caricamento iniziale. I guard servono alla UX, mai come unico controllo di sicurezza. I micro frontend sono un'opzione ulteriore, non il default (§12).
 - **Guard e resolver (PREFER):** guard e resolver funzionali (`CanActivateFn`, `ResolveFn`); `canMatch` per non caricare il chunk di una route non consentita; `withComponentInputBinding()` per ricevere parametri di route e query string come `input()` invece di leggere `ActivatedRoute`.
-- **Client API (PREFER):** preferisci generare client e modelli TypeScript dallo schema OpenAPI (NSwag / OpenAPI Generator) invece di riscriverli a mano. I file generati stanno in una cartella dedicata e riconoscibile (es. `api/generated/`) e **non si modificano mai a mano**: ogni cambiamento passa dallo schema o dalla configurazione del generatore. Il comando di generazione è uno script npm e sta nel `CLAUDE.md` (tabella Comandi); il client si rigenera a ogni modifica dello schema.
+- **Client API (PREFER):** preferisci generare client e modelli TypeScript dallo schema OpenAPI (NSwag / OpenAPI Generator) invece di riscriverli a mano. I file generati stanno in una cartella dedicata e riconoscibile (es. `api/generated/`) e **non si modificano mai a mano**: ogni cambiamento passa dallo schema o dalla configurazione del generatore. Il comando di generazione è uno script npm e sta nel `CLAUDE.md` (tabella Comandi); il client si rigenera a ogni modifica dello schema. **Il client generato si committa (MUST)**, come eccezione al divieto sui file generati (`core.md` §5c): la CI lo rigenera dallo schema committato e fallisce se trova differenze, anche di file nuovi o rimossi.
 - **Gestione errori HTTP (MUST):** `HttpInterceptorFn` funzionale registrato con `provideHttpClient(withInterceptors([...]))`. I messaggi globali passano dal `MessageService` di PrimeNG (Toast). Gli errori di validazione per campo vanno invece mostrati sul form, non nel toast. 401/403 hanno un trattamento dedicato: redirect al login; refresh del token solo se il progetto prevede il rinnovo (vedi `security-backend.md`).
   - **Trattamento per codice** (contratto in `core.md` §1, mappatura server in `backend-app.md` §4.1): l'interceptor legge il `ProblemDetails` e traduce le chiavi con i parametri ricevuti (§4.2).
     | Codice | Comportamento |

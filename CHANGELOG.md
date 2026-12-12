@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-12
 
+### Politica di versionamento delle API
+**Perché:** le regole chiedevano solo `Asp.Versioning` e `Deprecation`/`Sunset`: non dicevano dove sta la versione, quante restano attive, cosa resta compatibile durante un rilascio né se il client generato si committa.
+**Cosa:** versione nel path; al massimo due versioni attive, con data di dismissione nel `CLAUDE.md`; dentro la stessa versione solo aggiunte, client tollerante e backend rilasciato prima; client generato committato (eccezione al divieto sui file generati) e controllato in CI; test consumer-driven non obbligatori.
+**Dove:** `contratto.md`, `core.md`, `backend.md`, `backend-regole.md`, `frontend-angular.md`, `qualita.md`, `git-flusso.md` (anche le versioni di `_template/rules-standard/`), `feature-workflow.md`, `CLAUDE.md`, `_template/ci/ci.yml` (passo commentato). Issue #212.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405; `git diff --check` pulito.
+**Note:** il passo di CI è commentato perché script e cartella dipendono dal progetto; non è stato eseguito in una CI.
+
 ### Descrizione di `pr-develop` nello stile delle skill invocabili
 **Perché:** `manutenzione-kit.md` chiede che la `description` di una skill lanciabile da Claude dica quando usarla, non i passi, altrimenti Claude segue il riassunto senza leggere il corpo.
 **Cosa:** `plugins/kit/skills/pr-develop/SKILL.md`: `description` riscritta come «Usala quando…»; i passi restano nel corpo.

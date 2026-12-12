@@ -1,6 +1,6 @@
 # Regole Core (sempre caricate)
 
-> Versione 4.8 — ultima revisione: 2026-12-11.
+> Versione 4.9 — ultima revisione: 2026-12-12.
 > Questo file contiene il minimo che vale in ogni progetto. Il profilo (`mini`, `standard`, `strutturato`) è dichiarato nel `CLAUDE.md`. Il resto sta nei moduli indicati qui sotto, con la stessa numerazione, e si carica nei profili `standard` e `strutturato`.
 > **Mappa:** §1 e §2 in `contratto.md`; §5 e §5a in `operativita.md`; §5b in `documentazione.md`; §5c qui e in `git-flusso.md`; §6 punti 5, 7, 8, 9, 11 e 14 qui, tutti gli altri (1-4, 6, 10, 12, 13, 15-23) in `workflow.md` (profili `standard` e `strutturato`).
 > **Moduli non caricati:** nel profilo `mini` (e nello `standard` per `security-strutturato.md`) i moduli spostati restano in `.claude/rules-optional/`, e le versioni complete dello `standard` in `.claude/rules-optional/dettaglio/`. Un rimando a una loro sezione (per esempio `core.md` §6.15, che sta in `workflow.md`) si legge da lì con `Read`, quando serve.
@@ -36,7 +36,7 @@ Checklist di consegna (§0b) e test e qualità (§4): in `qualita.md` (profili `
 Regole minime per ogni progetto versionato, in ogni profilo:
 - **Branch (git flow):** `develop` è obbligatorio. Mai commit diretti su `main` o `develop`; il lavoro sta su `feature/`, `bugfix/` o `release/` (da `develop`) e `hotfix/` (da `main`). Il branch di lavoro lo crea Claude senza chiedere conferma.
 - **Messaggi di commit in inglese, Conventional Commits:** `tipo(scope): descrizione`, con tipi `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`, `revert`. Oggetto all'imperativo, minuscolo, senza punto finale, massimo 72 caratteri. Mai messaggi generici (`update`, `fix`, `wip`).
-- **Contenuto dei commit:** aggiungi i file per nome, mai `git add -A` alla cieca (né `git add -u` o `git commit -a`, che aggiungono tutti i file tracciati). Prima di ogni commit controlla `git status` e `git diff --staged`. Nessun segreto, `.env`, dump di database o file generato entra nel repository; se compare qualcosa che sembra un segreto, fermati e segnalalo.
+- **Contenuto dei commit:** aggiungi i file per nome, mai `git add -A` alla cieca (né `git add -u` o `git commit -a`, che aggiungono tutti i file tracciati). Prima di ogni commit controlla `git status` e `git diff --staged`. Nessun segreto, `.env`, dump di database o file generato entra nel repository (unica eccezione per i file generati: il client API, `frontend-angular.md` §2); se compare qualcosa che sembra un segreto, fermati e segnalalo.
 - **Vietati:** `push --force` (e varianti), `reset --hard`, `--no-verify`, `clean -f`, `rm -rf` (e `Remove-Item -Recurse -Force`), lo scarto delle modifiche non committate sull'intero albero (`checkout -f`, `checkout -- .`, `restore .` senza `--staged`), `stash drop`/`clear` e `merge` su `main` o `develop`. Per annullare un commit già pubblicato usa `git revert`.
 - **Push, PR, tag e rilasci:** solo con il via dell'utente. Mai push verso `main` o `develop`: si aggiornano solo con una PR. La GitHub CLI (`gh`) si usa solo se il `CLAUDE.md` la dichiara installata.
 Il flusso completo (branch, messaggi, integrazione GitHub, pull request, rilascio e skill) è in `git-flusso.md` (profili `standard` e `strutturato`).

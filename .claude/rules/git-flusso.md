@@ -1,6 +1,6 @@
 # Regole Git: flusso, branch e commit
 
-> Versione 1.5 — ultima revisione: 2026-12-12.
+> Versione 1.6 — ultima revisione: 2026-12-12.
 > Richiede `core.md`. Caricato nei profili standard e strutturato; nel profilo mini sta in `.claude/rules-optional/`. Le regole minime per ogni progetto versionato sono in `core.md` §5c. Pull request, rilascio, skill del plugin ed esempio di commit stanno in `.claude/rules-optional/git-pr-rilascio.md`, che non si carica da solo: lo leggono con `Read` le skill `/kit:pr-develop`, `/kit:pr-main` e `/kit:rilascio`, e Claude prima di aprire una PR, creare un tag o un rilascio fuori dalle skill.
 
 ## Integrazione GitHub: operazioni consentite e GitHub CLI
@@ -68,7 +68,7 @@ Una funzionalità non è un unico commit gigante: è una **serie di commit picco
 
 
 ## Cosa non entra mai nel repository
-- Segreti, `.env`, certificati, chiavi, dump di database, file generati (`bin`, `obj`, `node_modules`, `dist`) e file di IDE personali. Verifica `.gitignore` all'inizio del progetto.
+- Segreti, `.env`, certificati, chiavi, dump di database, file generati (`bin`, `obj`, `node_modules`, `dist`; fa eccezione il client API generato, `frontend-angular.md` §2) e file di IDE personali. Verifica `.gitignore` all'inizio del progetto.
 - Prima di ogni commit controlla `git status` e `git diff --staged`: aggiungi i file per nome, mai `git add -A` alla cieca (▲ verificato da `guard-commands`: blocca `git add -A`, `git add .`, `git add -u`, `git commit -a` e i file sensibili). Se compare qualcosa che sembra un segreto, fermati e segnalalo.
 - **Controlli automatici sulle modifiche in stage:** `git diff --cached --check` (spazi finali, marcatori di conflitto, fine riga misti); `gitleaks` solo se è già installato sulla macchina (altrimenti lo dici, senza installarlo); segnala file aggiunti molto grandi o binari non attesi prima di committarli.
 - I lock file (`packages.lock.json`, `package-lock.json`) vanno committati; i file di build no.
