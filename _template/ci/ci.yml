@@ -48,6 +48,13 @@ jobs:
           cache: npm
           cache-dependency-path: src/web/package-lock.json
       - run: npm ci --ignore-scripts # eccezioni: security-avanzata.md «Supply chain»
+      # Client API committato e allineato allo schema (frontend-angular.md §2): togliere i commenti e adattare
+      # script e cartella; se il generatore richiede .NET o Java, aggiungere il relativo setup a questo job.
+      # - name: Client API allineato allo schema
+      #   run: |
+      #     npm run api:generate
+      #     git status --porcelain -- src/app/api/generated
+      #     test -z "$(git status --porcelain -- src/app/api/generated)"
       - run: npm run lint
       - run: npm test
       - run: npm run build

@@ -38,6 +38,7 @@ Con la sincronizzazione attiva per il progetto (`"sincronizzazione": true` nella
 - **Gestione errori/risultati:** OperationResults (Marco Minerva) — scelta fissa; la variante AppEngine è sospesa fino a nuova modifica delle regole (vedi `backend.md` §1)
 - **Validazione backend:** [FluentValidation (default, preferita alle Data Annotation) | deroga: .. (motivo)]
 - **Esposizione del documento OpenAPI:** [solo build (nessun endpoint) | solo Development | anche produzione: protezione ..] (chiesto ogni volta, non presunto; la UI Swagger resta solo in Development)
+- **Versioni API:** [una sola (`v1`) | corrente `v..` e precedente `v..`, data di dismissione ..] (la data si concorda quando nasce la seconda versione; vedi `contratto.md` §1)
 - **Tecnologia frontend:** [Angular | Blazor (nessun modulo di regole: da creare)] (chiesto, non presunto)
 - **Sviluppo mobile:** [no | PWA | Ionic + Capacitor | .NET MAUI | Flutter | React Native | altro: ..] (chiesto, non presunto)
 - **ORM:** [EF Core (default) | Dapper | EF Core + Dapper per: ..] (chiesto, non presunto; Dapper si valuta ogni volta)
