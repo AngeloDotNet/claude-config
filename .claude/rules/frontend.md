@@ -10,11 +10,11 @@ paths:
 
 # Regole Frontend (Angular, TypeScript & UI)
 
-> Versione 1.20 — ultima revisione: 2026-12-02.
+> Versione 1.21 — ultima revisione: 2026-12-12.
 > Richiede `core.md` (contratto con il backend, licenze, workflow). Per la sicurezza vedi anche `security.md` e `frontend-sicurezza-test.md` (§9).
 
 ## 1. Stack Frontend
-- **Framework:** Angular (ultima versione stabile compatibile con PrimeNG; minimo 20, dove zoneless è stabile). Componenti Standalone e Signals in modo nativo.
+- **Framework:** Angular (versione supportata, compatibile con PrimeNG: `frontend-angular.md` §2, «Versione supportata»). Componenti Standalone e Signals in modo nativo.
 - **Linguaggio:** TypeScript in Strict Mode (tipizzazione forte obbligatoria).
 - **UI & Stile:** PrimeNG (libreria principale, free tier) + Angular Material (fallback solo per componenti non coperti da PrimeNG, previa segnalazione). Se Tailwind è usato, va dichiarato nel `CLAUDE.md` di progetto.
 
