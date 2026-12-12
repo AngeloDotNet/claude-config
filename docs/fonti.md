@@ -21,6 +21,8 @@ La regola è in `core.md` §3: si verificano versione e licenza sulla fonte uffi
 - **Nomi generati dalla CLI Angular** (`frontend-angular.md`, «Cartella per elemento»): `schema.json` e `index.ts` di `schematics/angular/service` nel ramo `main` di `angular/angular-cli`, letti il 2026-12-12: senza `--type` non si aggiunge il suffisso `.service`.
 - **Lighthouse, INP e TBT** (`frontend-angular.md`, «Misura dei Core Web Vitals»): `web.dev/articles/vitals` e `web.dev/articles/tbt`, letti il 2026-12-12.
 
+- **GDPR, Regolamento (UE) 2016/679** (`security-avanzata.md`, «GDPR operativo lato server»): artt. 7, 28, 30, 35 e 44 letti il 2026-12-12 su `eur-lex.europa.eu/eli/reg/2016/679/oj` (testo della Gazzetta ufficiale, in inglese; la versione consolidata non è stata letta).
+
 ## Date riprese da CHANGELOG, ADR e CI
 Riportate il 2026-12-11 (issue #223) dalle registrazioni indicate, senza ricontrollare le fonti. La scadenza dei 6 mesi si conta dalla data della lettura.
 

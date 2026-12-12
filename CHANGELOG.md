@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-12
 
+### GDPR: ciò che si fa dal codice
+**Perché:** le regole coprivano inventario, retention, cancellazione ed esportazione, ma non i destinatari esterni, le segnalazioni al titolare (DPIA, registro, accordi, trasferimenti) né i consensi lato server.
+**Cosa:** destinatari esterni nell'inventario; segnalazioni al titolare senza redigere documenti; storico dei consensi per chi ha un profilo, con diniego se il consenso manca.
+**Dove:** `security-avanzata.md`, `frontend.md`, `plugins/kit/skills/revisione/temi/gdpr-dati.md`, `docs/fonti.md`. Issue #214.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405; `git diff --check` pulito.
+**Note:** non è consulenza legale; la modifica al tema della revisione non è stata provata con uno scenario.
+
 ### Versione di Angular in `frontend.md`
 **Perché:** `frontend.md` §1 indicava ancora «minimo 20», non più supportato e in contrasto con la regola sulla versione supportata.
 **Cosa:** il testo rimanda a `frontend-angular.md` §2.

@@ -10,7 +10,7 @@ paths:
 
 # Regole Frontend (Angular, TypeScript & UI)
 
-> Versione 1.21 — ultima revisione: 2026-12-12.
+> Versione 1.22 — ultima revisione: 2026-12-12.
 > Richiede `core.md` (contratto con il backend, licenze, workflow). Per la sicurezza vedi anche `security.md` e `frontend-sicurezza-test.md` (§9).
 
 ## 1. Stack Frontend
@@ -87,7 +87,7 @@ La sezione 2 (componenti, template, Angular e TypeScript) è in `frontend-angula
 
 ## 6. Privacy, Cookie e Consenso (GDPR)
 - Banner di consenso con scelta granulare (necessari / statistici / marketing). Prima del consenso non caricare script, pixel o font di terze parti non necessari.
-- Il consenso è salvato (nel profilo se esiste; altrimenti dove concordato, vedi §4.1, ad esempio un cookie tecnico) e revocabile in ogni momento da una pagina dedicata.
+- Il consenso è salvato (nel profilo se esiste; altrimenti dove concordato, vedi §4.1, ad esempio un cookie tecnico) e revocabile in ogni momento da una pagina dedicata. Per chi ha un profilo, lo storico lato server è in `security-avanzata.md`, «GDPR operativo lato server»; per i visitatori anonimi non si tiene.
 - Analytics solo se rispettosi della privacy e self-hosted (es. Matomo), mai strumenti che trasferiscono dati personali a terzi senza base giuridica.
 - Pagine Privacy e Cookie Policy raggiungibili da ogni schermata.
 
