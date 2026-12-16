@@ -2,6 +2,15 @@
 
 Registro delle modifiche alle regole del template: un titolo per giorno, con una sottosezione per intervento (cosa, dove e perché). Più recente in alto. Le voci fino al 15 novembre 2026 sono archiviate in `docs/changelog/` (un file per mese).
 
+## 2026-12-14
+
+### Continuous delivery fino all'artefatto pubblicato
+**Perché:** la pipeline di release era solo accennata e mancavano promozione tra ambienti, obiettivi di servizio, retention dei log applicativi, runbook operativo e fine supporto di .NET.
+**Cosa:** pipeline dal tag fino a immagine, SBOM, attestazione e bundle di migrazione; promozione per digest; feature flag nel rilascio; CD sui server, infrastruttura come codice e anteprime fuori ambito; runbook operativo; SLI/SLO, alert applicativi e retention dei log concordati per progetto; progetti nuovi su .NET LTS e segnalazione delle versioni fuori supporto.
+**Dove:** `operativita.md`, `osservabilita.md`, `backend.md`, `CLAUDE.md`, `_template/avvio-progetto.md`, `_template/ci/release.yml`, `plugins/kit/scripts/lib/layout.mjs`, `docs/fonti.md`. Issue #215.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs _template/ci/*.test.mjs`: 409/409.
+**Note:** nei repository privati niente attestazione (richiede Enterprise Cloud); il workflow di esempio non è stato eseguito su GitHub; la fine supporto di PrimeNG resta da decidere (issue #250).
+
 ## 2026-12-12
 
 ### GDPR: ciò che si fa dal codice
