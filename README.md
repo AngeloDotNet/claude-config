@@ -35,7 +35,7 @@ Nel repository: [installazione, aggiornamento e problemi](docs/installazione.md)
 
 - **Claude Code**, sui sistemi che supporta (macOS 13+, Windows 10 1809+ o Server 2019+, Ubuntu 20.04+, Debian 10+, Alpine 3.19+, secondo la documentazione ufficiale). Il kit è sviluppato e provato su Windows 11; macOS e Linux non sono stati provati.
 - **Node.js nel `PATH`** (`node --version`). Gli hook del plugin e lo script `regole.mjs` sono script Node lanciati con il comando `node`, anche se Claude Code è installato con il programma nativo, che non richiede Node. Usano solo moduli integrati; sono provati con Node 24, e si consiglia una versione LTS ancora supportata. Senza `node` gli hook non partono e i divieti non vengono applicati.
-- **git**, per i comandi git, per leggere i tag del template e per i branch di lavoro.
+- **git**, per i comandi git, per leggere i tag del template e per i branch di lavoro. I tag del kit sono `X.Y.Z`, senza prefisso `v` ([ADR 0014](docs/adr/0014-politica-semver-del-kit.md)); `v1.9.0`–`v1.11.0` sono storici e non si cambiano.
 - **GitHub CLI (`gh`)**, solo per issue, PR e rilasci: `gh auth status` deve risultare autenticata. Per il GitHub Project del repository serve anche lo scope `project` (`gh auth refresh -h github.com -s read:project,project`, da eseguire tu). Senza `gh` il piano di lavoro va in un file locale (`.claude/piano-locale.md`).
 - **Repository remoto su GitHub già creato**, per `/kit:avvia-progetto` nei profili `standard` e `strutturato` e per i progetti solo Git: il piano di avvio è una issue padre con le sub-issue. Se manca, la skill si ferma e ti chiede di crearlo (non lo crea lei). Con il profilo `mini` non serve.
 
