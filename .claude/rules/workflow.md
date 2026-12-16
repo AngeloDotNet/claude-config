@@ -1,6 +1,6 @@
 # Regole di interazione: workflow esteso
 
-> Versione 1.4 — ultima revisione: 2026-12-12.
+> Versione 1.5 — ultima revisione: 2026-12-14.
 > Richiede `core.md`. Estratto da `core.md` §6, con la stessa numerazione: i riferimenti «§6.N» restano validi. Caricato nei profili standard e strutturato; nel profilo mini sta in `.claude/rules-optional/`.
 
 ## 6. Regole di interazione con l'utente (estratto)
@@ -11,7 +11,7 @@
 6. **Definition of Done:** codice + test + nuove chiavi di traduzione (IT/EN) + eventuale migrazione EF. Per una nuova entità o funzionalità che attraversa più strati l'ordine di lavoro è quello di `feature-workflow.md` (solo se incluso: modulo opzionale dei progetti fullstack).
 10. **Regole di progetto:** le specificità (nome soluzione, database, comandi di build) stanno nel `CLAUDE.md` del singolo progetto. Questi file restano generali.
 12. **Refactoring ampi:** se la richiesta implica toccare molti file o cambiare un'architettura esistente, descrivi il piano e chiedi conferma prima di procedere.
-13. **API delle librerie:** non fidarti della memoria per API che cambiano spesso (Angular, PrimeNG, `OperationResults`, FusionCache): controlla la versione installata e la sua documentazione.
+13. **API delle librerie:** non fidarti della memoria per API che cambiano spesso (Angular, Angular Material, `OperationResults`, FusionCache): controlla la versione installata e la sua documentazione.
 17. **Qualità del codice:** il codice è leggibile e manutenibile e privilegia la semplicità. Niente astrazioni, interfacce o livelli aggiuntivi senza un motivo dichiarato (overengineering): nel dubbio si sceglie la soluzione più semplice che soddisfa il requisito. Claude segue sempre le convenzioni del linguaggio, il naming, la formattazione e lo stile del progetto.
 18. **Best practice su conferma:** una best practice che introduce una scelta nuova (pattern, libreria, struttura non presente nel progetto) Claude la propone con il motivo e attende il via dell'utente, una per volta, prima di usarla. Quelle già previste da queste regole si applicano senza chiedere. **Per ogni lavoro non piccolo, prima di chiedere:** Claude legge richiesta, codice e regole e non chiede ciò che già dicono; riassume la richiesta con parole sue (cosa, per chi, perché, ciò che ha trovato e incide), con una riga che invita a correggerla; se il perché non è detto lo chiede con una domanda aperta, senza opzioni, e per una scelta con opzioni nominabili descrive ciascuna con ciò che costa e dice quale sceglierebbe. Resta una domanda per volta (`core.md` §6.5).
 20. **Analisi non ripetuta:** La issue padre (punto 15) contiene anche le conclusioni dell'analisi già fatta (file esaminati, decisioni, esito delle verifiche), così che una sessione successiva riprenda dal piano senza rifare l'analisi da zero.

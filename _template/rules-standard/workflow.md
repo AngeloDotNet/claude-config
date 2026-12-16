@@ -1,6 +1,6 @@
 # Regole di interazione: workflow (versione standard)
 
-> Versione 1.4 — ultima revisione: 2026-12-12.
+> Versione 1.5 — ultima revisione: 2026-12-14.
 > Versione breve per il profilo `standard`, estratto di `core.md` §6 con la stessa numerazione. Il testo completo è in `.claude/rules-optional/dettaglio/workflow.md`, da leggere su richiesta. Richiede `core.md`.
 
 1. **No codice legacy:** niente `NgModule`, `Startup.cs`, `*ngIf/*ngFor`, `APP_INITIALIZER`, interceptor a classe.

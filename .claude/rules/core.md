@@ -1,6 +1,6 @@
 # Regole Core (sempre caricate)
 
-> Versione 4.9 — ultima revisione: 2026-12-12.
+> Versione 4.10 — ultima revisione: 2026-12-14.
 > Questo file contiene il minimo che vale in ogni progetto. Il profilo (`mini`, `standard`, `strutturato`) è dichiarato nel `CLAUDE.md`. Il resto sta nei moduli indicati qui sotto, con la stessa numerazione, e si carica nei profili `standard` e `strutturato`.
 > **Mappa:** §1 e §2 in `contratto.md`; §5 e §5a in `operativita.md`; §5b in `documentazione.md`; §5c qui e in `git-flusso.md`; §6 punti 5, 7, 8, 9, 11 e 14 qui, tutti gli altri (1-4, 6, 10, 12, 13, 15-23) in `workflow.md` (profili `standard` e `strutturato`).
 > **Moduli non caricati:** nel profilo `mini` (e nello `standard` per `security-strutturato.md`) i moduli spostati restano in `.claude/rules-optional/`, e le versioni complete dello `standard` in `.claude/rules-optional/dettaglio/`. Un rimando a una loro sezione (per esempio `core.md` §6.15, che sta in `workflow.md`) si legge da lì con `Read`, quando serve.
@@ -22,7 +22,7 @@ Checklist di consegna (§0b) e test e qualità (§4): in `qualita.md` (profili `
 - **Solo software gratuito e open source con licenza permissiva** (MIT, Apache-2.0, BSD). Mai pacchetti a pagamento, con licenza commerciale o con funzioni essenziali nel tier a pagamento. Licenze copyleft (GPL, LGPL, AGPL) solo previa approvazione esplicita.
 - **Eccezione per i servizi di infrastruttura esterni e non modificati** (PostgreSQL, Redis, RabbitMQ, ecc.): non sono librerie collegate al codice, quindi la loro licenza non si estende all'applicazione. SQL Server è ammesso solo nelle edizioni Express/Developer o con licenza già in possesso del cliente. Quando proponi il motore, segnala questo vincolo di licenza di SQL Server.
 - **Eccezione axe-core (strumenti di test di accessibilità):** `axe-core` e `@axe-core/playwright` sono ammessi anche se la loro licenza è copyleft debole (MPL-2.0, per quanto noto), perché si usano solo in sviluppo e in CI, non entrano nella build distribuita e non vengono modificati. La licenza attuale si verifica al primo uso sul repository ufficiale, senza darla per scontata; l'eccezione non si estende ad altre librerie copyleft.
-- **PrimeNG solo versione gratuita (open source):** mai componenti, template o servizi PrimeNG a pagamento (PrimeBlocks, Premium Templates, licenze Pro).
+- **PrimeNG non è più la libreria UI del kit:** dalla versione 22 non è open source. Non si aggiunge a un progetto nuovo e in uno esistente non si aggiorna alla 22; la libreria UI è in `frontend.md` §1.
 - **Niente servizi cloud a pagamento** (Azure, AWS, Google Cloud o simili) per identità, segreti, storage, code, database o monitoraggio: tutto è self-hosted in container.
 - **Versione e licenza:** prima di usare un pacchetto o uno strumento, Claude ne verifica versione e licenza sulla fonte ufficiale; le date di verifica stanno in `docs/fonti.md`.
 - Se una soluzione richiede una funzione a pagamento, Claude la segnala e propone un'alternativa gratuita.

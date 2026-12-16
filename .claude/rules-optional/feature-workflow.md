@@ -16,7 +16,7 @@ paths:
 
 # Regole di flusso per entità (backend → frontend)
 
-> Versione 1.1 — ultima revisione: 2026-12-12.
+> Versione 1.2 — ultima revisione: 2026-12-14.
 > Richiede `core.md` e `backend.md` e `frontend.md` (progetti fullstack); per i commit `git-flusso.md`. **Modulo opzionale**: solo per progetti fullstack, e solo se l'utente conferma di volerlo usare. Vale per Vertical Slice e per Clean Architecture. Descrive **in che ordine** si sviluppa una nuova entità (o funzionalità CRUD) e cosa va verificato a ogni fase; il *come* sta nei moduli richiamati.
 
 ## 0. Quando si usa
@@ -56,7 +56,7 @@ Ordine interno, ciascun passo che builda e passa i test:
 
 ## 4. Fase 3 — Frontend
 1. **Servizio dati** sopra il client generato (nessun `HttpClient` scritto a mano per endpoint già coperti), con `Signals` per lo stato (`frontend.md`).
-2. **Componenti e pagine** Standalone con PrimeNG: elenco (tabella con ricerca, ordinamento, paginazione con la conversione di `frontend.md` §8), dettaglio/modifica con form tipizzato e validazione allineata al backend, conferme per le azioni distruttive, stati di caricamento, vuoto ed errore.
+2. **Componenti e pagine** Standalone con Angular Material (libreria UI: `frontend.md` §1): elenco (tabella con ricerca, ordinamento, paginazione con la conversione di `frontend.md` §8), dettaglio/modifica con form tipizzato e validazione allineata al backend, conferme per le azioni distruttive, stati di caricamento, vuoto ed errore.
 3. **Errori del backend:** le chiavi ricevute si traducono con i parametri; mai testo hardcoded né chiave grezza mostrata all'utente. Ogni codice HTTP ha il trattamento della tabella di `frontend-angular.md` §2 (400, 404, 409/412, 422, 401/403, 500).
 4. **Qualità UI:** responsive (360/768/1280 px), temi, accessibilità (focus, etichette, contrasto), permessi riflessi nell'interfaccia (la sicurezza vera resta nel backend).
 5. **Test:** unit test dei servizi (`HttpTestingController`) e dei componenti con logica; Playwright per il flusso principale (crea, leggi, modifica, elimina); axe sulle pagine nuove.
