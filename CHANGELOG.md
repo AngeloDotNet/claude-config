@@ -2,6 +2,15 @@
 
 Registro delle modifiche alle regole del template: un titolo per giorno, con una sottosezione per intervento (cosa, dove e perché). Più recente in alto. Le voci fino al 15 novembre 2026 sono archiviate in `docs/changelog/` (un file per mese).
 
+## 2026-12-16
+
+### Frontend: regressione visiva, Storybook, aggiornamento della libreria UI, accessibilità dei documenti, traduzione e RTL
+**Perché:** cinque voci tolte dalla #213 restavano senza regola.
+**Cosa:** regressione visiva opzionale con Playwright, baseline aggiornate solo su richiesta; Storybook e design system solo su proposta con più app o team; aggiornamento della libreria UI neutro rispetto a PrimeNG e Angular Material; dichiarazione di accessibilità solo per servizi pubblici e requisiti minimi per PDF ed Excel esportati; RTL solo con una lingua RTL supportata, pseudolocalizzazione in sviluppo e processo di traduzione chiesto all'utente.
+**Dove:** `frontend.md` (1.23), `frontend-sicurezza-test.md` (1.3), `docs/fonti.md` (fonti «non verificato»). Issue #245.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405; `git diff --check` pulito.
+**Note:** le regole non sono state provate su un progetto reale; `frontend.md` e `frontend-sicurezza-test.md` saranno toccati anche dalla migrazione a Material (#250): attesi conflitti da risolvere.
+
 ## 2026-12-12
 
 ### GDPR: ciò che si fa dal codice

@@ -10,12 +10,13 @@ paths:
 
 # Regole Frontend (Angular, TypeScript & UI)
 
-> Versione 1.22 — ultima revisione: 2026-12-12.
+> Versione 1.23 — ultima revisione: 2026-12-16.
 > Richiede `core.md` (contratto con il backend, licenze, workflow). Per la sicurezza vedi anche `security.md` e `frontend-sicurezza-test.md` (§9).
 
 ## 1. Stack Frontend
 - **Framework:** Angular (versione supportata, compatibile con PrimeNG: `frontend-angular.md` §2, «Versione supportata»). Componenti Standalone e Signals in modo nativo.
 - **Linguaggio:** TypeScript in Strict Mode (tipizzazione forte obbligatoria).
+- **Aggiornamento della libreria UI (PREFER):** vale per la libreria scelta dal progetto (PrimeNG, Angular Material o altra). Si aggiorna con le note di rilascio lette prima (cambi incompatibili, componenti rimossi), in un passo del piano a sé, non insieme ad altre modifiche; dopo l'aggiornamento verifiche di build, test, accessibilità (axe) e, se presente, regressione visiva (`frontend-sicurezza-test.md` §10). Nessun componente, template o servizio a pagamento (`core.md` §3). Una versione maggiore che richiede migrazione di molti componenti è un refactoring ampio (`workflow.md` §6.12): si descrive il piano e si chiede conferma.
 - **UI & Stile:** PrimeNG (libreria principale, free tier) + Angular Material (fallback solo per componenti non coperti da PrimeNG, previa segnalazione). Se Tailwind è usato, va dichiarato nel `CLAUDE.md` di progetto.
 
 ---
@@ -45,6 +46,8 @@ La sezione 2 (componenti, template, Angular e TypeScript) è in `frontend-angula
   - Navigazione da tastiera completa (`Tab`, `Enter`, `Escape`), gestione corretta del focus nei dialog, skip link.
   - `aria-live` per toast ed errori; area di tocco minima 44px (scelta del kit, più rigida dei 24px del criterio 2.5.8 di WCAG 2.2).
   - Criteri nuovi di WCAG 2.2 da rispettare: il focus non è mai nascosto da elementi fissi come header o banner (2.4.11); ogni azione di trascinamento ha un'alternativa con un clic o la tastiera (2.5.7); i dati già inseriti nello stesso flusso non si richiedono di nuovo (3.3.7); l'autenticazione non richiede un test cognitivo e permette incolla e gestori di password (3.3.8).
+  - **Dichiarazione di accessibilità:** si propone solo se il progetto è un servizio pubblico soggetto all'obbligo; il testo e il responsabile li fornisce l'utente, Claude non li inventa né dichiara una conformità non verificata.
+  - **Documenti esportati (PDF, Excel):** requisiti minimi, verificati per ogni formato di export: titolo e lingua del documento, struttura (titoli, ordine di lettura), tabelle con riga di intestazione, nessuna informazione affidata solo al colore. Dove la libreria di generazione (`backend.md`) non li supporta, lo si dichiara all'utente.
   - Verifica con axe / Lighthouse; axe non trova tutto, quindi per i flussi principali (login, form principali, navigazione) si aggiunge una verifica manuale con tastiera e con un lettore di schermo, annotata nella PR.
   - **PREFER:** per focus trap, `LiveAnnouncer` e navigazione con frecce nei componenti propri, `@angular/cdk/a11y` (MIT; si dichiara come dipendenza, `core.md` §6.8); i componenti PrimeNG li gestiscono già.
 
@@ -65,6 +68,9 @@ La sezione 2 (componenti, template, Angular e TypeScript) è in `frontend-angula
 - **Fallback:** se la chiave manca nella lingua richiesta, ripiega sulla lingua di default e registra un warning. Non mostrare mai la chiave grezza all'utente.
 - **Errori backend:** il backend restituisce chiavi (vedi `core.md`); il frontend le traduce con i parametri ricevuti.
 - **Formati locali:** numeri, valute e date seguono la lingua dell'utente (`Intl`). Se serve RTL, usa proprietà CSS logiche (`margin-inline-start`).
+- **RTL (solo su richiesta):** si attiva solo se una lingua da destra a sinistra è tra quelle supportate (`CLAUDE.md`, «Lingue supportate»): `dir` sul tag `<html>` secondo la lingua, icone direzionali specchiate, e una prova visiva con la lingua RTL. Senza una lingua RTL non si lavora per anticiparla, salvo le proprietà CSS logiche.
+- **Pseudolocalizzazione (PREFER, in sviluppo):** una lingua fittizia che allunga i testi (circa +30%) e aggiunge caratteri accentati, per scoprire stringhe fisse e layout che si rompono. Non entra nelle lingue supportate né in produzione; non serve una libreria dedicata se basta un file di traduzione di prova.
+- **Processo di traduzione:** chi traduce, in quale formato e con quale revisione non lo decide Claude: si chiede all'utente (`core.md` §6.5) e la risposta va nel `CLAUDE.md`. Claude fornisce le chiavi IT/EN delle nuove funzionalità (voce «Nuove chiavi»).
 - **Nuove chiavi:** ogni feature che introduce testi fornisce le nuove chiavi (con valori IT/EN) in un blocco separato o in uno script di seed.
 
 ### 4.3 Date e Fusi Orari
