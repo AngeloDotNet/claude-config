@@ -10,7 +10,7 @@ paths:
 
 # Regole frontend: sicurezza e test
 
-> Versione 1.2 — ultima revisione: 2026-12-12.
+> Versione 1.3 — ultima revisione: 2026-12-16.
 > Richiede `core.md` e `frontend.md`. Sezioni 9 e 10 di `frontend.md`, estratte per dimensione: stessa numerazione (§9, §10). Si caricano con `frontend.md` sugli stessi file.
 
 ## 9. Sicurezza Frontend
@@ -43,6 +43,8 @@ paths:
 - **Dati E2E:** ogni test crea i propri dati tramite API o seed dedicato dell'ambiente di test e non dipende da dati lasciati da altri test; utenti di test sintetici con credenziali da variabili d'ambiente (mai password reali nel repository). L'ambiente E2E gira sul compose del progetto con un database di test separato e azzerabile; istanza e modalità di quel database si **chiedono ogni volta**, senza presumerle (per l'istanza di prova del backend vedi `backend-app.md` §4.5).
 - **Stabilità:** nessuno `waitForTimeout`; si attende uno stato osservabile (elemento, risposta di rete). Trace e screenshot di Playwright salvati solo in caso di fallimento.
 - **Accessibilità automatica:** i flussi E2E con axe (`qualita.md` §4) si ripetono con tema light e dark.
+- **Regressione visiva (opzionale):** con `toHaveScreenshot` di Playwright (nessuna dipendenza in più), solo sulle pagine principali e su pochi stati, con tema e lingua fissi. Le immagini di riferimento si committano e si aggiornano solo su richiesta dell'utente dopo aver guardato la differenza; mai aggiornate in automatico per far passare il test. Si fanno girare su un solo sistema (quello della CI), perché il rendering dei font cambia tra sistemi. Non si introduce di iniziativa: si propone se l'interfaccia cambia spesso (per esempio dopo un aggiornamento della libreria UI).
+- **Storybook o design system (non di iniziativa):** niente Storybook né pacchetto di componenti condiviso finché c'è una sola app. Si propone (`workflow.md` §6.18) quando più app o più team riusano gli stessi componenti; prima si verificano licenza, versione e compatibilità con la versione di Angular (`core.md` §3), e la scelta va in un ADR.
 - **Temi e lingue:** i flussi principali sono verificati almeno con la lingua di default e un secondo tema; le chiavi di traduzione mancanti fanno fallire il test, non mostrano la chiave grezza.
 - **Chiusura di un lavoro frontend:** prima di dichiararlo concluso, `npm test` e la build di produzione (`npm run build`) sono verdi, insieme a lint e formattazione.
 - **Verifica di un refactoring senza cambi di comportamento** (spostamento o separazione di file, rinomine): si confronta la build di produzione senza hash nei nomi prima e dopo, con `ng build --configuration production --output-hashing none --output-path <cartella fuori dal repository>` e `diff -r` tra le due uscite. Una build identica byte per byte dimostra che il codice compilato non è cambiato. Se cambiano solo i nomi dei chunk o delle variabili minificate (per esempio dopo uno spostamento di cartelle), lo si dichiara e si prende la build nuova come riferimento.
