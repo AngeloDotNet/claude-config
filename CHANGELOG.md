@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-16
 
+### Gitleaks tolto dalle regole e fonti rilette
+**Perché:** la lettura alla fonte ha mostrato che la Gitleaks-Action richiede, per i repository di un'organizzazione, una chiave di licenza da gestire, e che il CLI è «feature complete»; l'utente ha scelto di non avere strumenti con una licenza da gestire.
+**Cosa:** `gitleaks` non è più citato come strumento: tolto dal secret scanning della CI e dal controllo opzionale sulle modifiche in stage. Il controllo dei segreti resta l'hook `guard-secrets` e la regola «se compare qualcosa che sembra un segreto, fermati». Riletti il 2026-12-16 zoneless in Angular, `toHaveScreenshot` di Playwright, CodeQL e gitleaks, annotati in `docs/fonti.md`.
+**Dove:** `operativita.md` 1.7, `git-flusso.md` 1.7 (anche la versione breve in `_template/rules-standard/`), `_template/ci/ci.yml` e `release.yml` (commento), `plugins/kit/skills/commit-passo/SKILL.md`, `docs/fonti.md`. Issue #263.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 413/413; `git diff --check` pulito. Le sezioni «strutturato» sempre caricate scendono da 91.650 a 91.558 caratteri.
+**Note:** CodeQL resta nelle regole con una nota di limite (solo repository pubblici o con licenza GitHub già in possesso; sui privati richiede GitHub Advanced Security). Riletti anche OpenTelemetry .NET, costi di iscrizione degli store, direttiva europea sull'accessibilità e la pagina di configurazione di PrimeNG, con i limiti annotati in `docs/fonti.md`. Restano non verificati la chiave del nonce in PrimeNG, i nomi delle variabili OTLP, i requisiti di accessibilità di PDF ed Excel, RTL e il costo delle notifiche push. I file di approfondimento di superpowers (versione 7.1.0) sono stati letti, tranne parte di `anthropic-best-practices.md` e dei tre file sulla prova delle skill.
+
 ### Promemoria sulle fonti con la lettura oltre i sei mesi
 **Perché:** `manutenzione-kit.md` chiede di rileggere prima di un rilascio le fonti di `docs/fonti.md` con più di sei mesi, ma nessuno strumento le elencava: la scadenza dipendeva dalla memoria.
 **Cosa:** `node plugins/kit/scripts/fonti.mjs` elenca le righe la cui data di lettura più recente ha più di sei mesi; a inizio di una sessione nuova, solo nel repository del kit, `session-start.mjs` mostra una riga di avviso. Le righe senza data (le «non verificato») non contano. Oggi nessuna fonte è scaduta: la prima scadenza è il 2027-04-25.
