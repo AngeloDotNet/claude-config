@@ -6,6 +6,9 @@
 
 import { avvioSessione } from "./lib/avvio.mjs";
 import { hooksSospesiDa } from "./lib/interruttore.mjs";
+import { avvisoFonti, fontiScaduteIn } from "./lib/fonti.mjs";
+import fs from "node:fs";
+import path from "node:path";
 
 let raw = "";
 process.stdin.setEncoding("utf8");
@@ -20,7 +23,13 @@ process.stdin.on("end", () => {
     } catch {
       // stdin non JSON: si usa la cartella corrente e nessuna sorgente, quindi nessuna azione
     }
-    testo = avvioSessione({ cwd: input?.cwd || process.cwd(), source: input?.source });
+    const cwd = input?.cwd || process.cwd();
+    testo = avvioSessione({ cwd, source: input?.source });
+    // Promemoria sulle fonti scadute: solo nel repository del kit (c'è il manifest del plugin), solo a sessione nuova.
+    if (input?.source === "startup" && fs.existsSync(path.join(cwd, "plugins", "kit", ".claude-plugin", "plugin.json"))) {
+      const avviso = avvisoFonti(fontiScaduteIn(cwd, new Date().toISOString().slice(0, 10)));
+      if (avviso) testo = [testo, avviso].filter(Boolean).join("\n");
+    }
   } catch {
     testo = null; // fail-open: nessuna modifica, nessun messaggio
   }

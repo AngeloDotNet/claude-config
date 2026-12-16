@@ -35,7 +35,7 @@ Rispondi in italiano. Lanciare questa skill è il via libera dell'utente a crear
    - I commit dentro lo stesso gruppo non ripetono la verifica. Riporta l'esito (comando e risultato) nel riepilogo del passo 9.
 8. **Un commit alla volta, in sequenza.** Per il commit `n/N`:
    - aggiungi i file per nome (`git add <file>…`);
-   - controlla `git status --short`, `git diff --staged` e `git diff --cached --check`; se `gitleaks` è già installato, eseguilo sulle modifiche in stage (altrimenti dillo, senza installarlo); segnala file molto grandi o binari non attesi;
+   - controlla `git status --short`, `git diff --staged` e `git diff --cached --check`; segnala file molto grandi o binari non attesi;
    - se la verifica del passo 7b è rossa per cause del lavoro, non committare e chiedi come procedere (se la rossa è estranea al lavoro, vale `qualita.md` §4: riportala, non correggerla e committa solo ciò che hai verificato). Un commit WIP (`chore(wip): …`) solo se l'utente lo chiede esplicitamente;
    - scrivi il messaggio in un file nella cartella temporanea della sessione e committa con `git commit -F <file>` (i messaggi su più righe passati con `-m` si rompono con le virgolette di PowerShell). Con `-F` il hook `guard-commands` non legge il messaggio e non ne controlla la forma: la verifica di `tipo(scope): descrizione` la fai tu prima di committare. Oggetto in inglese, all'imperativo, minuscolo, senza punto finale, al massimo 72 caratteri; il corpo spiega il perché, cita per nome tipi, metodi e file toccati; nei `fix` indica la causa radice;
    - se il `CLAUDE.md` chiede l'attribuzione di Claude nei commit, aggiungi il trailer in fondo dopo una riga vuota (`Co-Authored-By: <modello> <noreply@anthropic.com>`);

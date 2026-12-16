@@ -1,6 +1,6 @@
 # Regole Git: flusso, commit, pull request, rilascio e skill (versione standard)
 
-> Versione 1.6 — ultima revisione: 2026-12-12.
+> Versione 1.7 — ultima revisione: 2026-12-16.
 > Versione breve per il profilo `standard`. Il testo completo è in `.claude/rules-optional/dettaglio/git-flusso.md`, e per pull request, rilascio e skill in `.claude/rules-optional/git-pr-rilascio.md`, da leggere su richiesta. Richiede `core.md`.
 
 ## Integrazione GitHub
