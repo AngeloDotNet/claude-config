@@ -4,6 +4,12 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-16
 
+### Rilascio 3.9.0
+**Aggiunto:** regole per lo sviluppo mobile (`mobile.md` 1.1: scelta della tecnologia, store, aggiornamenti, offline, push e test); continuous delivery fino all'artefatto pubblicato (pipeline dal tag a immagine, SBOM, attestazione e bundle di migrazione, promozione per digest, feature flag), SLI/SLO, retention dei log applicativi e registro immagini come campi del `CLAUDE.md`, workflow di esempio `_template/ci/release.yml`; guida `docs/migrazione-primeng-material.md`; regole su GDPR operativo (destinatari esterni, consensi), politica di versionamento delle API e performance del frontend; regressione visiva opzionale, Storybook su proposta, accessibilità di PDF ed Excel, RTL e processo di traduzione.
+**Modificato:** la libreria UI dei progetti nuovi è Angular Material con il CDK al posto di PrimeNG; i progetti esistenti restano su PrimeNG 21 finché non si concorda la migrazione; i progetti nuovi partono da .NET LTS; `.editorconfig` torna alle regole di stile precedenti; `pr-develop` con descrizione nello stile delle skill invocabili; versioni di `core.md` 4.10, `frontend.md` 1.24, `frontend-sicurezza-test.md` 1.4, `backend.md` 1.21, `operativita.md` 1.6 e `osservabilita.md` 1.5.
+**Corretto:** nessuna correzione.
+**Sicurezza:** nessuna modifica. Le regole mobile, frontend e Material non sono state provate su un progetto reale e le fonti esterne sono «non verificato» in `docs/fonti.md`.
+
 ### Frontend: regressione visiva, Storybook, aggiornamento della libreria UI, accessibilità dei documenti, traduzione e RTL
 **Perché:** cinque voci tolte dalla #213 restavano senza regola.
 **Cosa:** regressione visiva opzionale con Playwright, baseline aggiornate solo su richiesta; Storybook e design system solo su proposta con più app o team; aggiornamento della libreria UI neutro rispetto a PrimeNG e Angular Material; dichiarazione di accessibilità solo per servizi pubblici e requisiti minimi per PDF ed Excel esportati; RTL solo con una lingua RTL supportata, pseudolocalizzazione in sviluppo e processo di traduzione chiesto all'utente.
