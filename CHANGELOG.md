@@ -2,6 +2,15 @@
 
 Registro delle modifiche alle regole del template: un titolo per giorno, con una sottosezione per intervento (cosa, dove e perché). Più recente in alto. Le voci fino al 15 novembre 2026 sono archiviate in `docs/changelog/` (un file per mese).
 
+## 2026-12-14
+
+### Angular Material al posto di PrimeNG
+**Perché:** PrimeNG dalla 22 non è open source e il kit ammette solo licenze permissive; la 21 richiede Angular 21, in LTS fino a giugno 2027.
+**Cosa:** la libreria UI è Angular Material con il CDK. Temi, icone, testi e date di Material, tabelle lato server e conversione della paginazione; messaggi globali su `MatSnackBar` (l'errore con `traceId` resta aperto, gli altri in coda); deroga `style-src` motivata dagli stili di Angular; Google Fonts di `ng add` da rimuovere; i progetti esistenti restano su PrimeNG 21 (mai le versioni `-lts`, `primeicons` fermo alla 7 e `@primeuix/themes` alla 2) finché non si concorda la migrazione, descritta in una guida nuova.
+**Dove:** `core.md`, `contratto.md`, `frontend.md`, `frontend-angular.md`, `frontend-sicurezza-test.md`, `security-backend.md`, `workflow.md`, `documentazione.md` (anche le versioni di `_template/rules-standard/`), `feature-workflow.md`, `CLAUDE.md`, `_template/avvio-progetto.md`, `README.md`, `docs/migrazione-primeng-material.md`, `docs/fonti.md`. Issue #250.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs _template/ci/*.test.mjs`: 409/409; `git diff --check` pulito.
+**Note:** regole e guida non sono state provate su un'applicazione Angular. È un cambio che i progetti esistenti devono affrontare: la versione del rilascio (ADR 0014) è da decidere.
+
 ## 2026-12-12
 
 ### GDPR: ciò che si fa dal codice
