@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-16
 
+### Promemoria sulle fonti con la lettura oltre i sei mesi
+**Perché:** `manutenzione-kit.md` chiede di rileggere prima di un rilascio le fonti di `docs/fonti.md` con più di sei mesi, ma nessuno strumento le elencava: la scadenza dipendeva dalla memoria.
+**Cosa:** `node plugins/kit/scripts/fonti.mjs` elenca le righe la cui data di lettura più recente ha più di sei mesi; a inizio di una sessione nuova, solo nel repository del kit, `session-start.mjs` mostra una riga di avviso. Le righe senza data (le «non verificato») non contano. Oggi nessuna fonte è scaduta: la prima scadenza è il 2027-04-25.
+**Dove:** `plugins/kit/scripts/lib/fonti.mjs`, `plugins/kit/scripts/fonti.mjs`, `plugins/kit/scripts/session-start.mjs`, `plugins/kit/tests/fonti.test.mjs`, `docs/plugin.md`, `manutenzione-kit.md` 1.2. Issue #263.
+**Verifica:** `node --test plugins/kit/tests/fonti.test.mjs`: 8/8 con date fisse; suite completa come da commento sulla issue.
+**Note:** la data della riga è la più recente tra quelle che contiene, quindi una data di commit nella stessa riga non anticipa la scadenza. Restano da leggere alla fonte le righe «non verificato», in una sessione dedicata.
+
 ### Igiene del CHANGELOG: archivio a sette giorni, cifre dell'ADR 0001, tag storici
 **Perché:** il `CHANGELOG.md` era arrivato a 175 KB e Claude lo rilegge a ogni step; la regola archiviava solo le voci più vecchie di un mese, quindi in due settimane di lavoro non toglieva nulla. Le cifre dell'ADR 0001 («105 KB») erano superate e il README non spiegava i tag `v1.x`.
 **Cosa:** le voci più vecchie di sette giorni passano in `docs/changelog/AAAA-MM.md` (un file per mese), senza riscriverle; il `CHANGELOG.md` scende a circa 58 KB. Regola di archiviazione portata da un mese a sette giorni. Cifre dell'ADR 0001 aggiornate con la misura di `misura.mjs`. Nel README, nota sul formato `X.Y.Z` dei tag e sui tag storici.
