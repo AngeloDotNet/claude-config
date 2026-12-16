@@ -10,12 +10,13 @@ paths:
 
 # Regole Backend (.NET 10, Architettura & Dati)
 
-> Versione 1.20 — ultima revisione: 2026-12-12.
+> Versione 1.21 — ultima revisione: 2026-12-14.
 
 > Richiede `core.md` (contratto con il frontend, licenze, workflow). Per la sicurezza vedi anche `security.md` e `security-backend.md`. Il modulo è diviso in quattro file con la stessa intestazione `paths:`: questo (stack, comunicazione, dati, operatività, servizi di contorno) e `backend-regole.md` (§2, regole di struttura, validazione, codice, errori, configurazione e job). In più, `backend-architecture.md` (§2a Vertical Slice, §2b Clean Architecture, §2c accesso ai dati e pattern) e `backend-app.md` (§4 logica applicativa e infrastruttura). La numerazione dei paragrafi è rimasta quella storica.
 
 ## 1. Stack Backend
 - **Runtime:** .NET 10 Web API, C# 14.
+- **Fine supporto (MUST):** un progetto nuovo parte da una versione **LTS** di .NET, e nessun progetto deve restare su una versione fuori supporto. Lo stato si controlla sulla pagina ufficiale della politica di supporto, non a memoria. In un progetto esistente su una versione fuori supporto Claude lo segnala e propone l'aggiornamento, senza avviarlo di iniziativa. Il passaggio a una STS si chiede.
 - **Serializzazione JSON:** `System.Text.Json` (NO Newtonsoft.Json).
 - **Architettura:** Vertical Slice Architecture (§2a) o Clean Architecture (§2b), alla pari. Si decide una volta per progetto (vedi `core.md` §6.4) e la scelta sta nel `CLAUDE.md`; in un progetto esistente si rileva dal codice e si conferma con l'utente.
 - **ORM:** Entity Framework Core 10 è il default. **Dapper è l'alternativa da valutare ogni volta**, mai una scelta scontata né da copiare dal progetto precedente: all'avvio si chiede quale usare; se in corso d'opera emerge un caso che sembra adatto (query di lettura molto complesse o critiche per prestazioni, report, operazioni bulk) Claude lo propone con motivazione e **aspetta conferma**, senza introdurlo di sua iniziativa. Se si adotta Dapper (da solo o accanto a EF Core), l'utente decide come gestire schema e migrazioni (le regole di §4.4 valgono per EF Core) e la scelta va nel `CLAUDE.md`; Claude verifica la licenza (vedi `core.md` §3). Le query restano sempre parametrizzate (mai concatenazione di stringhe SQL).

@@ -2,6 +2,38 @@
 
 Registro delle modifiche alle regole del template: un titolo per giorno, con una sottosezione per intervento (cosa, dove e perché). Più recente in alto. Le voci fino al 15 novembre 2026 sono archiviate in `docs/changelog/` (un file per mese).
 
+## 2026-12-16
+
+### Frontend: regressione visiva, Storybook, aggiornamento della libreria UI, accessibilità dei documenti, traduzione e RTL
+**Perché:** cinque voci tolte dalla #213 restavano senza regola.
+**Cosa:** regressione visiva opzionale con Playwright, baseline aggiornate solo su richiesta; Storybook e design system solo su proposta con più app o team; aggiornamento della libreria UI neutro rispetto a PrimeNG e Angular Material; dichiarazione di accessibilità solo per servizi pubblici e requisiti minimi per PDF ed Excel esportati; RTL solo con una lingua RTL supportata, pseudolocalizzazione in sviluppo e processo di traduzione chiesto all'utente.
+**Dove:** `frontend.md` (1.23), `frontend-sicurezza-test.md` (1.3), `docs/fonti.md` (fonti «non verificato»). Issue #245.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405; `git diff --check` pulito.
+**Note:** le regole non sono state provate su un progetto reale; `frontend.md` e `frontend-sicurezza-test.md` saranno toccati anche dalla migrazione a Material (#250): attesi conflitti da risolvere.
+
+### Sviluppo mobile: tecnologia, store, aggiornamenti, offline, push e test
+**Perché:** `mobile.md` copriva solo la sicurezza (MASVS): mancavano scelta della tecnologia, pubblicazione e firma, aggiornamenti, offline, notifiche push e prove su dispositivo.
+**Cosa:** sei sezioni nuove (versione 1.1): criteri di scelta senza decidere al posto dell'utente; account store a carico dell'utente e chiavi di firma fuori dal repository; versione minima supportata e backend rilasciato prima; offline con scritture idempotenti e conflitti decisi per dato; push senza dati personali nel payload; matrice di dispositivi e prove da fare sempre.
+**Dove:** `.claude/rules-optional/mobile.md`, `docs/fonti.md` (fonti dichiarate «non verificato»). Issue #216.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405; `git diff --check` pulito.
+**Note:** costi e condizioni di store e servizi push, limiti delle PWA su iOS e licenze dei framework non sono stati letti alla fonte; le regole non sono state provate su un progetto mobile reale.
+
+## 2026-12-14
+
+### Angular Material al posto di PrimeNG
+**Perché:** PrimeNG dalla 22 non è open source e il kit ammette solo licenze permissive; la 21 richiede Angular 21, in LTS fino a giugno 2027.
+**Cosa:** la libreria UI è Angular Material con il CDK. Temi, icone, testi e date di Material, tabelle lato server e conversione della paginazione; messaggi globali su `MatSnackBar` (l'errore con `traceId` resta aperto, gli altri in coda); deroga `style-src` motivata dagli stili di Angular; Google Fonts di `ng add` da rimuovere; i progetti esistenti restano su PrimeNG 21 (mai le versioni `-lts`, `primeicons` fermo alla 7 e `@primeuix/themes` alla 2) finché non si concorda la migrazione, descritta in una guida nuova.
+**Dove:** `core.md`, `contratto.md`, `frontend.md`, `frontend-angular.md`, `frontend-sicurezza-test.md`, `security-backend.md`, `workflow.md`, `documentazione.md` (anche le versioni di `_template/rules-standard/`), `feature-workflow.md`, `CLAUDE.md`, `_template/avvio-progetto.md`, `README.md`, `docs/migrazione-primeng-material.md`, `docs/fonti.md`. Issue #250.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs _template/ci/*.test.mjs`: 409/409; `git diff --check` pulito.
+**Note:** regole e guida non sono state provate su un'applicazione Angular. È un cambio che i progetti esistenti devono affrontare: la versione del rilascio (ADR 0014) è da decidere.
+
+### Continuous delivery fino all'artefatto pubblicato
+**Perché:** la pipeline di release era solo accennata e mancavano promozione tra ambienti, obiettivi di servizio, retention dei log applicativi, runbook operativo e fine supporto di .NET.
+**Cosa:** pipeline dal tag fino a immagine, SBOM, attestazione e bundle di migrazione; promozione per digest; feature flag nel rilascio; CD sui server, infrastruttura come codice e anteprime fuori ambito; runbook operativo; SLI/SLO, alert applicativi e retention dei log concordati per progetto; progetti nuovi su .NET LTS e segnalazione delle versioni fuori supporto.
+**Dove:** `operativita.md`, `osservabilita.md`, `backend.md`, `CLAUDE.md`, `_template/avvio-progetto.md`, `_template/ci/release.yml`, `plugins/kit/scripts/lib/layout.mjs`, `docs/fonti.md`. Issue #215.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs _template/ci/*.test.mjs`: 409/409.
+**Note:** nei repository privati niente attestazione (richiede Enterprise Cloud); il workflow di esempio non è stato eseguito su GitHub; la fine supporto di PrimeNG resta da decidere (issue #250).
+
 ## 2026-12-12
 
 ### GDPR: ciò che si fa dal codice

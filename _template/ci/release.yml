@@ -1,0 +1,85 @@
+# Workflow di release di esempio (operativita.md, «Rilascio e continuous delivery»): al tag X.Y.Z costruisce una sola
+# volta l'immagine, ne genera SBOM e attestazione e produce il bundle di migrazione. Non fa deploy.
+# Solo per progetti che producono un'immagine. Copiare in .github/workflows/ e adattare registro, percorsi e progetti.
+# Le action sono fissate al commit SHA (versioni, SHA e nomi degli input verificati il 2026-12-14); rifarlo al primo uso.
+# Il push del tag avvia la pipeline: la conferma per il tag deve nominarla (git-flusso.md, «Integrazione GitHub»).
+# Non incluso: CodeQL, gitleaks e Trivy (operativita.md): si aggiungono con lo stesso criterio di pinning.
+# Esempio non provato su un progetto reale.
+name: release
+
+on:
+  push:
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+jobs:
+  immagine:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # push su ghcr.io; con un altro registro non serve
+      id-token: write # attestazione
+      attestations: write # attestazione
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Registro scelto per progetto (campo «Registro immagini» del CLAUDE.md). Il nome deve essere minuscolo.
+      - name: Nome dell'immagine
+        id: nome
+        run: echo "immagine=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build e push
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: . # adattare a contesto e Dockerfile
+          push: true
+          tags: ${{ steps.nome.outputs.immagine }}:${{ github.ref_name }}
+      - name: SBOM
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          image: ${{ steps.nome.outputs.immagine }}@${{ steps.build.outputs.digest }}
+          format: spdx-json
+          output-file: sbom.spdx.json
+          upload-release-assets: false
+      # Solo nei repository pubblici: nei privati l'attestazione di GitHub richiede Enterprise Cloud (a pagamento).
+      - name: Attestazione di provenienza
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ steps.nome.outputs.immagine }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+          create-storage-record: false
+      # Il digest è ciò che si promuove tra gli ambienti.
+      - name: Digest nel riepilogo
+        env:
+          IMMAGINE: ${{ steps.nome.outputs.immagine }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: echo "\`$IMMAGINE@$DIGEST\`" >> "$GITHUB_STEP_SUMMARY"
+
+  migrazioni: # cancellare se il progetto non ha migrazioni EF
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      # Richiede dotnet-ef nel manifest degli strumenti (.config/dotnet-tools.json), con la versione fissata.
+      - run: dotnet tool restore
+      - name: Bundle di migrazione (passo unico, ADR 0003)
+        run: >
+          dotnet ef migrations bundle
+          --project src/Api --startup-project src/Api
+          --configuration Release --self-contained -r linux-x64 -o efbundle
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: efbundle-${{ github.ref_name }}
+          path: efbundle
+          if-no-files-found: error
