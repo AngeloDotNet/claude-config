@@ -18,6 +18,7 @@ export const REFERENCE = [
   "_template/global.example.json",
   "_template/eslint.config.example.js",
   "_template/ci/ci.yml",
+  "_template/ci/release.yml",
   "_template/ci/pr-title.yml",
   "_template/ci/kit-allow.yml",
   "_template/ci/kit-allow-report.mjs",

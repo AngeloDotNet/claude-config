@@ -22,6 +22,9 @@ La regola è in `core.md` §3: si verificano versione e licenza sulla fonte uffi
 - **Lighthouse, INP e TBT** (`frontend-angular.md`, «Misura dei Core Web Vitals»): `web.dev/articles/vitals` e `web.dev/articles/tbt`, letti il 2026-12-12.
 
 - **GDPR, Regolamento (UE) 2016/679** (`security-avanzata.md`, «GDPR operativo lato server»): artt. 7, 28, 30, 35 e 44 letti il 2026-12-12 su `eur-lex.europa.eu/eli/reg/2016/679/oj` (testo della Gazzetta ufficiale, in inglese; la versione consolidata non è stata letta).
+- **Politica di supporto di .NET** (`backend.md`, «Fine supporto»): `dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`, letta il 2026-12-14: LTS tre anni, STS due; supportati .NET 10 (LTS) e .NET 11 (STS), entrambi fino al 2028-11-14; .NET 8 e 9 fuori supporto dal 2026-11-10.
+- **Attestazione di provenienza** (`operativita.md`, «Rilascio e continuous delivery»): README di `github.com/actions/attest-build-provenance` e `github.com/actions/attest`, letti il 2026-12-14: con i piani Free, Pro e Team solo nei repository pubblici, nei privati serve Enterprise Cloud; per i progetti nuovi si usa `actions/attest`.
+- **GitHub Actions di `_template/ci/release.yml`**: il 2026-12-14 verificati SHA (`git ls-remote`) e nomi degli input (`action.yml` al tag) di checkout, setup-dotnet, attest, upload-artifact, build-push-action, login-action, setup-buildx-action e sbom-action. Licenze lette sui repository: Apache-2.0 per le tre action `docker/*` e `anchore/sbom-action`, MIT per `upload-artifact`; le altre non sono state controllate. Il workflow non è stato eseguito.
 
 ## Date riprese da CHANGELOG, ADR e CI
 Riportate il 2026-12-11 (issue #223) dalle registrazioni indicate, senza ricontrollare le fonti. La scadenza dei 6 mesi si conta dalla data della lettura.
@@ -46,7 +49,6 @@ Citate nelle regole, senza una lettura registrata. Da controllare prima di un ri
 | Fonte da leggere | Regola che la usa | Stato |
 |---|---|---|
 | Guide angular.dev su zoneless e `autoCsp` | `frontend.md`, `frontend-angular.md`, `security-backend.md` | non verificato |
-| Date di fine supporto di .NET | `backend.md` | non verificato |
 | CodeQL e gitleaks (licenza e uso) | `operativita.md`, `git-flusso.md` | non verificato |
 | OpenTelemetry (comportamento delle API .NET) | `osservabilita.md` | non verificato |
 | File di approfondimento delle skill di `superpowers` (`root-cause-tracing.md`, `defense-in-depth.md`, `references/*` di `writing-skills`, `code-reviewer.md`, `session-discovery.md`) e la parte non letta dei `SKILL.md` | `lavoro.md`, `workflow.md`, `manutenzione-kit.md`, skill `sessione` | non letto |
