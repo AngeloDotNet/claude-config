@@ -2,6 +2,15 @@
 
 Registro delle modifiche alle regole del template: un titolo per giorno, con una sottosezione per intervento (cosa, dove e perché). Più recente in alto. Le voci fino al 15 novembre 2026 sono archiviate in `docs/changelog/` (un file per mese).
 
+## 2026-12-16
+
+### Sviluppo mobile: tecnologia, store, aggiornamenti, offline, push e test
+**Perché:** `mobile.md` copriva solo la sicurezza (MASVS): mancavano scelta della tecnologia, pubblicazione e firma, aggiornamenti, offline, notifiche push e prove su dispositivo.
+**Cosa:** sei sezioni nuove (versione 1.1): criteri di scelta senza decidere al posto dell'utente; account store a carico dell'utente e chiavi di firma fuori dal repository; versione minima supportata e backend rilasciato prima; offline con scritture idempotenti e conflitti decisi per dato; push senza dati personali nel payload; matrice di dispositivi e prove da fare sempre.
+**Dove:** `.claude/rules-optional/mobile.md`, `docs/fonti.md` (fonti dichiarate «non verificato»). Issue #216.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405; `git diff --check` pulito.
+**Note:** costi e condizioni di store e servizi push, limiti delle PWA su iOS e licenze dei framework non sono stati letti alla fonte; le regole non sono state provate su un progetto mobile reale.
+
 ## 2026-12-12
 
 ### GDPR: ciò che si fa dal codice

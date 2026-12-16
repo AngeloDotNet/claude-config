@@ -50,3 +50,4 @@ Citate nelle regole, senza una lettura registrata. Da controllare prima di un ri
 | CodeQL e gitleaks (licenza e uso) | `operativita.md`, `git-flusso.md` | non verificato |
 | OpenTelemetry (comportamento delle API .NET) | `osservabilita.md` | non verificato |
 | File di approfondimento delle skill di `superpowers` (`root-cause-tracing.md`, `defense-in-depth.md`, `references/*` di `writing-skills`, `code-reviewer.md`, `session-discovery.md`) e la parte non letta dei `SKILL.md` | `lavoro.md`, `workflow.md`, `manutenzione-kit.md`, skill `sessione` | non letto |
+| Condizioni e costi degli store (Apple, Google), servizi di notifiche push dei sistemi operativi, limiti delle PWA su iOS, firma e aggiornamenti over-the-air | `mobile.md` (store e firma, aggiornamenti, notifiche push, scelta della tecnologia) | non verificato |
