@@ -3,7 +3,7 @@
 # Solo per progetti che producono un'immagine. Copiare in .github/workflows/ e adattare registro, percorsi e progetti.
 # Le action sono fissate al commit SHA (versioni, SHA e nomi degli input verificati il 2026-12-14); rifarlo al primo uso.
 # Il push del tag avvia la pipeline: la conferma per il tag deve nominarla (git-flusso.md, «Integrazione GitHub»).
-# Non incluso: CodeQL, gitleaks e Trivy (operativita.md): si aggiungono con lo stesso criterio di pinning.
+# Non incluso: CodeQL e Trivy (operativita.md): si aggiungono con lo stesso criterio di pinning.
 # Esempio non provato su un progetto reale.
 name: release
 
