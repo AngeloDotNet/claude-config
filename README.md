@@ -29,7 +29,7 @@ La documentazione è nel sito [wiki.aepserver.it](http://wiki.aepserver.it/claud
 
 La documentazione completa è disponibile [qui](http://wiki.aepserver.it/claude-config/intro)
 
-Nel repository: [installazione, aggiornamento e problemi](docs/installazione.md), [funzionamento del plugin](docs/plugin.md), la [mappa di skill, hook e regole](docs/mappa-kit.md) (cosa blocca o avvisa ogni hook, quando si carica ogni modulo per profilo), il [riepilogo dei comandi](docs/skill.md) e la [guida di migrazione tra versioni](docs/migrazione.md).
+Nel repository: [installazione, aggiornamento e problemi](docs/installazione.md), [funzionamento del plugin](docs/plugin.md), la [mappa di skill, hook e regole](docs/mappa-kit.md) (cosa blocca o avvisa ogni hook, quando si carica ogni modulo per profilo), il [riepilogo dei comandi](docs/skill.md), la [guida di migrazione tra versioni](docs/migrazione.md) e la [guida per passare da PrimeNG ad Angular Material](docs/migrazione-primeng-material.md).
 
 ## Prerequisiti
 

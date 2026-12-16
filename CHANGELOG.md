@@ -20,6 +20,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-14
 
+### Angular Material al posto di PrimeNG
+**Perché:** PrimeNG dalla 22 non è open source e il kit ammette solo licenze permissive; la 21 richiede Angular 21, in LTS fino a giugno 2027.
+**Cosa:** la libreria UI è Angular Material con il CDK. Temi, icone, testi e date di Material, tabelle lato server e conversione della paginazione; messaggi globali su `MatSnackBar` (l'errore con `traceId` resta aperto, gli altri in coda); deroga `style-src` motivata dagli stili di Angular; Google Fonts di `ng add` da rimuovere; i progetti esistenti restano su PrimeNG 21 (mai le versioni `-lts`, `primeicons` fermo alla 7 e `@primeuix/themes` alla 2) finché non si concorda la migrazione, descritta in una guida nuova.
+**Dove:** `core.md`, `contratto.md`, `frontend.md`, `frontend-angular.md`, `frontend-sicurezza-test.md`, `security-backend.md`, `workflow.md`, `documentazione.md` (anche le versioni di `_template/rules-standard/`), `feature-workflow.md`, `CLAUDE.md`, `_template/avvio-progetto.md`, `README.md`, `docs/migrazione-primeng-material.md`, `docs/fonti.md`. Issue #250.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs _template/ci/*.test.mjs`: 409/409; `git diff --check` pulito.
+**Note:** regole e guida non sono state provate su un'applicazione Angular. È un cambio che i progetti esistenti devono affrontare: la versione del rilascio (ADR 0014) è da decidere.
+
 ### Continuous delivery fino all'artefatto pubblicato
 **Perché:** la pipeline di release era solo accennata e mancavano promozione tra ambienti, obiettivi di servizio, retention dei log applicativi, runbook operativo e fine supporto di .NET.
 **Cosa:** pipeline dal tag fino a immagine, SBOM, attestazione e bundle di migrazione; promozione per digest; feature flag nel rilascio; CD sui server, infrastruttura come codice e anteprime fuori ambito; runbook operativo; SLI/SLO, alert applicativi e retention dei log concordati per progetto; progetti nuovi su .NET LTS e segnalazione delle versioni fuori supporto.
