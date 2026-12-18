@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-18
 
+### Pagine «uso» e «funzionamento» della wiki portate in `docs/`
+**Perché:** chi installa il kit dipendeva da una wiki servita solo in HTTP e fuori dal repository per capire quale caso è il suo e come lavora Claude (issue #258, passo #286; padre #257). Decisione dell'utente: solo `docs/`, niente GitHub Pages; pagine «essenziali» `uso` e `funzionamento`.
+**Cosa:** `docs/uso.md` e `docs/funzionamento.md` (testo della wiki, senza intestazione Docusaurus, in italiano); i link interni puntano a `README.it.md` e `docs/installazione.it.md` al posto delle pagine della wiki che non sono state portate. I README rimandano alle due pagine locali; `homepage` di `plugin.json` ora è il repository su GitHub (HTTPS); il commento HTML nei README dice quali pagine sono nel repository e quali restano nella wiki.
+**Dove:** `docs/uso.md`, `docs/funzionamento.md`, `README.md`, `README.it.md`, `plugins/kit/.claude-plugin/plugin.json`.
+**Verifica:** i link relativi di README e `docs/` toccati sono tutti risolti (script locale); `plugin.json` è JSON valido; nessun percorso assoluto né dato personale nelle due pagine (`grep`); `node --test "plugins/kit/tests/*.test.mjs"`: 413/413 passati, 0 falliti.
+**Note:** restano sulla wiki `intro`, `contenuto`, `plugin` e `manutenzione` (collegate dal README in HTTP) e la wiki non è stata modificata; il link a «Integrazione GitHub» di `docs/uso.md` ora punta a `git-flusso.md` e le ancore della wiki sul plugin sono state sostituite con `docs/installazione.it.md`.
+
 ### Sezione «cosa ottieni in 5 minuti» e ingresso «solo Git» nel README
 **Perché:** il README spiegava come installare ma non cosa si ottiene, né che il kit si può usare anche fuori da .NET e Angular (issue #258, passo #285; padre #257).
 **Cosa:** nuova sezione, in inglese e in italiano, con tre esempi reali (`git push --force` bloccato da `guard-commands`, `/kit:buongiorno`, `/kit:avvia-progetto`) e un sottoparagrafo sulla modalità «solo Git» come ingresso per altri stack, con i moduli che copia e il requisito del repository remoto.
