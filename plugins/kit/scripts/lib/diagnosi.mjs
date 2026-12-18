@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { riconosciutoDalKit, sincronizzazioneAttiva } from "./avvio.mjs";
 import { fileRegistro, riassuntoBlocchi } from "./blocchi.mjs";
-import { sospesoDaAmbiente, sospesoDaConfigurazione } from "./interruttore.mjs";
+import { soloAvvisi, sospesoDaAmbiente, sospesoDaConfigurazione } from "./interruttore.mjs";
 import { EXTRA, MANIFEST, RULES } from "./layout.mjs";
 import { pluginRoot, pluginVersion } from "./plugin-version.mjs";
 import { projectKey } from "./rules.mjs";
@@ -50,6 +50,9 @@ function controlloInterruttore(cwd) {
     if (sospesoDaConfigurazione(cwd)) motivi.push(`\"hooks\": \"off\" nella voce del progetto di ${configFile()}`);
   } catch {
     // configurazione illeggibile: vale come non sospesi
+  }
+  if (!motivi.length && soloAvvisi(cwd)) {
+    return riga(AVVISO, "Hook del kit", "in modalità SOLO AVVISI (KIT_HOOKS=avvisi o \"hooks\": \"avvisi\" nella voce del progetto): i divieti non bloccano, Claude li riceve come avvisi. Per riattivare i blocchi: togli la variabile o la voce");
   }
   return motivi.length
     ? riga(AVVISO, "Hook del kit", `SOSPESI (${motivi.join("; ")}): nessun blocco, avviso o promemoria è attivo, e i divieti restano solo regole scritte. Per riattivarli: togli la variabile o la voce`)

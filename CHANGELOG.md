@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-18
 
+### Hook: modalità solo avvisi, misura dei tempi, messaggi di blocco
+**Perché:** chi adotta il kit su un progetto esistente non aveva una via di mezzo tra blocchi attivi e hook spenti; i tempi degli hook non erano misurati; alcuni blocchi dicevano cosa è vietato ma non cosa fare al suo posto (issue #262; padre #257).
+**Cosa:** `KIT_HOOKS=avvisi` (o `warn`) e `"hooks": "avvisi"` nella voce del progetto trasformano i blocchi di `guard-commands`, `guard-write` e `limit-one-question` in avvisi (exit 0, messaggio come contesto, esito `avviso` nel registro); `off` prevale. Nuovo `scripts/tempi.mjs` (micro-benchmark degli hook). Il messaggio di blocco di `guard-commands` ora indica l'alternativa per push forzato, reset, clean, scarto delle modifiche, stash, salto degli hook, `rm -rf`, merge su `main`/`develop`, cancellazione di branch e `git add -A`. `/kit:diagnosi` segnala la modalità.
+**Dove:** `plugins/kit/scripts/lib/{interruttore,esito,diagnosi}.mjs`, `guard-commands.mjs`, `guard-write.mjs`, `limit-one-question.mjs`, `tempi.mjs`, test `interruttore`, `diagnosi` e `messaggi-blocco`; `docs/plugin.md`, `docs/mappa-kit.md`.
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs" _template/ci/*.test.mjs`: 436/436 passati, 0 falliti; `node plugins/kit/scripts/tempi.mjs 15` eseguito e riportato qui sotto.
+**Note:** tempi misurati (Windows 11, Node 24.22.1, 15 esecuzioni): avvio di Node a vuoto 585 ms, hook +15-62 ms: il costo è l'avvio del processo, nessuna ottimizzazione necessaria negli script. La causa dei 585 ms non è verificata.
+
 ### Descrizione del marketplace e del plugin in inglese
 **Perché:** la descrizione era in italiano e non diceva a chi non conosce il kit cosa fa (issue #258, passo #288; padre #257).
 **Cosa:** testo inglese per il marketplace e per il plugin `kit`: regole applicate da hook, tredici comandi `/kit:...`, uso con qualsiasi stack, regole e messaggi in italiano.

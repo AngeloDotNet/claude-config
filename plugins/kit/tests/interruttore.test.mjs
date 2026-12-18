@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { hooksSospesi, hooksSospesiDa, sospesoDaAmbiente, sospesoDaConfigurazione } from "../scripts/lib/interruttore.mjs";
+import { hooksSospesi, hooksSospesiDa, soloAvvisi, sospesoDaAmbiente, sospesoDaConfigurazione } from "../scripts/lib/interruttore.mjs";
 import { projectKey } from "../scripts/lib/rules.mjs";
 
 const scripts = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "scripts");
@@ -142,5 +142,53 @@ describe("interruttore: per progetto, dalla configurazione", () => {
     const ctx = sandbox();
     writeFileSync(path.join(ctx.home, ".claude", "kit-progetti.json"), "{ non json");
     assert.equal(hook("guard-commands.mjs", { cwd: ctx.project, tool_input: { command: "git push --force origin feature/x" } }, ctx).status, 2);
+  });
+});
+
+describe("modalità solo avvisi", () => {
+  const forza = { tool_input: { command: "git push --force origin feature/x" } };
+
+  test("valori riconosciuti: avvisi e warn (variabile o voce); off ha la precedenza", () => {
+    const ctx = sandbox();
+    for (const v of ["avvisi", "AVVISI", " warn "]) assert.equal(soloAvvisi(ctx.project, { env: { KIT_HOOKS: v }, config: {} }), true, v);
+    for (const v of [undefined, "", "on", "off"]) assert.equal(soloAvvisi(ctx.project, { env: { KIT_HOOKS: v }, config: {} }), false, String(v));
+    const key = projectKey(ctx.project);
+    assert.equal(soloAvvisi(ctx.project, { env: {}, config: { [key]: { hooks: "avvisi" } } }), true);
+    assert.equal(soloAvvisi(ctx.project, { env: { KIT_HOOKS: "off" }, config: { [key]: { hooks: "avvisi" } } }), false);
+  });
+
+  test("guard-commands: con KIT_HOOKS=avvisi il comando vietato passa con exit 0 e il messaggio come contesto", () => {
+    const ctx = sandbox();
+    const r = hook("guard-commands.mjs", { cwd: ctx.project, ...forza }, ctx, { kitHooks: "avvisi" });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stderr, "");
+    const out = JSON.parse(r.stdout);
+    assert.equal(out.hookSpecificOutput.hookEventName, "PreToolUse");
+    assert.match(out.hookSpecificOutput.additionalContext, /modalità solo avvisi.*push forzato/s);
+  });
+
+  test("guard-commands: \"hooks\": \"avvisi\" nella voce del progetto, anche da una sottocartella", () => {
+    const ctx = sandbox();
+    configurazione(ctx, { hooks: "avvisi" });
+    const r = hook("guard-commands.mjs", { cwd: path.join(ctx.project, "src", "Api"), ...forza }, ctx);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /additionalContext/);
+  });
+
+  test("guard-write e limit-one-question: avviso invece di blocco", () => {
+    const ctx = sandbox();
+    const domande = { cwd: ctx.project, tool_input: { questions: [{ question: "a" }, { question: "b" }] } };
+    assert.equal(hook("limit-one-question.mjs", domande, ctx).status, 2);
+    const r = hook("limit-one-question.mjs", domande, ctx, { kitHooks: "avvisi" });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /2 domande/);
+  });
+
+  test("senza modalità avvisi il blocco resta (exit 2, messaggio su stderr)", () => {
+    const ctx = sandbox();
+    const r = hook("guard-commands.mjs", { cwd: ctx.project, ...forza }, ctx);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /Bloccato/);
+    assert.equal(r.stdout, "");
   });
 });

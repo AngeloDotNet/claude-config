@@ -109,6 +109,12 @@ describe("diagnosi: interruttore degli hook", () => {
     assert.equal(r.stato, AVVISO);
     assert.match(r.testo, /voce del progetto/);
   });
+
+  test("KIT_HOOKS=avvisi: avviso che i blocchi diventano avvisi", () => {
+    const r = trova(eseguiInProcesso(setup(), { kitHooks: "avvisi" }), "Hook del kit");
+    assert.equal(r.stato, AVVISO);
+    assert.match(r.testo, /SOLO AVVISI/);
+  });
 });
 
 describe("diagnosi: template e plugin", () => {

@@ -36,7 +36,7 @@ Gli script sono in `plugins/kit/scripts/` e sono registrati in `plugins/kit/hook
 | `PostToolUse` | `Write`, `Edit`, `MultiEdit` | `check-write.mjs` | Avvisa | Qualità e pratica sul testo appena scritto (vedi sotto) |
 | `Stop` | Ogni risposta di Claude | `session-close.mjs` | Avvisa | Promemoria su CHANGELOG, migrazione EF, traduzioni, sito di documentazione, cambio di modello |
 
-**Interruttore:** con `KIT_HOOKS=off` (variabile d'ambiente) o `"hooks": "off"` nella voce del progetto di `~/.claude/kit-progetti.json`, tutti i sette hook escono subito senza fare nulla, blocchi compresi. Lo imposta solo l'utente; `/kit:diagnosi` lo segnala. Dettagli in [plugin.md](plugin.md#sospendere-gli-hook), codice in `scripts/lib/interruttore.mjs`.
+**Interruttore:** con `KIT_HOOKS=off` (variabile d'ambiente) o `"hooks": "off"` nella voce del progetto di `~/.claude/kit-progetti.json`, tutti i sette hook escono subito senza fare nulla, blocchi compresi. Lo imposta solo l'utente; `/kit:diagnosi` lo segnala. Con `KIT_HOOKS=avvisi` (o `"hooks": "avvisi"`) i blocchi diventano avvisi: l'operazione passa e Claude riceve il messaggio come contesto. Dettagli in [plugin.md](plugin.md#sospendere-gli-hook), codice in `scripts/lib/interruttore.mjs`. `node plugins/kit/scripts/tempi.mjs` misura i tempi degli hook.
 
 **Registro dei blocchi:** `guard-commands`, `guard-write` e `limit-one-question` scrivono una riga in `~/.claude/kit-log.jsonl` a ogni blocco (data, hook, regola, esito, cartella del progetto; mai il contenuto). Lo riassume `/kit:diagnosi`; `KIT_LOG=off` lo spegne. Codice in `scripts/lib/blocchi.mjs`; gli id delle regole di `guard-commands` (`push-force`, `git-add-ampio`, `reset-hard`, `rm-ricorsivo`, `gh-vietato`, …) sono ricavati dal motivo del blocco.
 
