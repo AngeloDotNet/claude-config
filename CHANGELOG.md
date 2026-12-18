@@ -2,6 +2,15 @@
 
 Registro delle modifiche alle regole del template: un titolo per giorno, con una sottosezione per intervento (cosa, dove e perché). Più recente in alto. Le voci più vecchie di sette giorni sono archiviate in `docs/changelog/` (un file per mese).
 
+## 2026-12-17
+
+### Sette temi frontend in `/kit:revisione`, da Impeccable (Apache-2.0)
+**Perché:** per il frontend il kit aveva solo accessibilità, colori e localizzazione: mancavano critica di design, rifinitura finale, casi limite, tipografia e layout, adattamento e testi dell'interfaccia. Impeccable ha procedure di revisione per tutti questi casi, con licenza Apache-2.0 compatibile con `core.md` §3.
+**Cosa:** sette temi nuovi, in sola lettura: `critica-design` (da `critique.md` e `critique-rubric.md`), `audit-frontend` (`audit.md`), `rifinitura` (`polish.md`), `casi-limite` (`harden.md`), `tipografia-layout` (`typeset.md` e `layout.md`), `adattamento` (`adapt.md`), `testi-ui` (`clarify.md`). Testi tradotti in italiano, abbreviati e adattati ad Angular Material, ai token e ai breakpoint di `frontend.md` §3, alle chiavi di traduzione e alla scala di gravità di `lavoro.md`. Esclusi di proposito `overdrive`, `delight`, `bolder`, `live`, l'hook automatico e il rilevatore CLI. Attribuzione secondo Apache-2.0 §4: `NOTICE.md` (origine, commit `476a2f7f3`, versione 0.1.51, copyright Paul Bakaus, modifiche), copia della licenza in `LICENSES/Impeccable-Apache-2.0.txt`, indicazione dell'origine in testa a ogni tema, voce in `docs/fonti.md` (che ora rimanda al repository e non più al percorso del clone locale, anche per `superpowers`).
+**Dove:** `plugins/kit/skills/revisione/SKILL.md` e `temi/` (sette file), `NOTICE.md`, `LICENSES/Impeccable-Apache-2.0.txt`, `docs/fonti.md`, `docs/skill.md`, `README.md` (sezione «Licenza e attribuzioni»). Issue #275.
+**Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 413/413; `git diff --check` pulito.
+**Note:** i temi non sono stati provati con uno scenario su un'applicazione Angular (`manutenzione-kit.md`, «Prova delle skill»); i rimandi alle regole del kit sono stati controllati sul testo, uno ne è stato corretto. Il rilevatore CLI di Impeccable (63 regole, senza LLM) resta un possibile seguito, come dipendenza opzionale.
+
 ## 2026-12-16
 
 ### Gitleaks tolto dalle regole e fonti rilette
@@ -29,21 +38,21 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 **Aggiunto:** regole per lo sviluppo mobile (`mobile.md` 1.1: scelta della tecnologia, store, aggiornamenti, offline, push e test); continuous delivery fino all'artefatto pubblicato (pipeline dal tag a immagine, SBOM, attestazione e bundle di migrazione, promozione per digest, feature flag), SLI/SLO, retention dei log applicativi e registro immagini come campi del `CLAUDE.md`, workflow di esempio `_template/ci/release.yml`; guida `docs/migrazione-primeng-material.md`; regole su GDPR operativo (destinatari esterni, consensi), politica di versionamento delle API e performance del frontend; regressione visiva opzionale, Storybook su proposta, accessibilità di PDF ed Excel, RTL e processo di traduzione.
 **Modificato:** la libreria UI dei progetti nuovi è Angular Material con il CDK al posto di PrimeNG; i progetti esistenti restano su PrimeNG 21 finché non si concorda la migrazione; i progetti nuovi partono da .NET LTS; `.editorconfig` torna alle regole di stile precedenti; `pr-develop` con descrizione nello stile delle skill invocabili; versioni di `core.md` 4.10, `frontend.md` 1.24, `frontend-sicurezza-test.md` 1.4, `backend.md` 1.21, `operativita.md` 1.6 e `osservabilita.md` 1.5.
 **Corretto:** nessuna correzione.
-**Sicurezza:** nessuna modifica. Le regole mobile, frontend e Material non sono state provate su un progetto reale e le fonti esterne sono «non verificato» in `docs/fonti.md`.
+**Sicurezza:** nessuna modifica. Le regole mobile, frontend e Material sono state provate dall'utente su progetti reali, con esito positivo (2026-12-17); le fonti esterne restano «non verificato» in `docs/fonti.md`.
 
 ### Frontend: regressione visiva, Storybook, aggiornamento della libreria UI, accessibilità dei documenti, traduzione e RTL
 **Perché:** cinque voci tolte dalla #213 restavano senza regola.
 **Cosa:** regressione visiva opzionale con Playwright, baseline aggiornate solo su richiesta; Storybook e design system solo su proposta con più app o team; aggiornamento della libreria UI neutro rispetto a PrimeNG e Angular Material; dichiarazione di accessibilità solo per servizi pubblici e requisiti minimi per PDF ed Excel esportati; RTL solo con una lingua RTL supportata, pseudolocalizzazione in sviluppo e processo di traduzione chiesto all'utente.
 **Dove:** `frontend.md` (1.23), `frontend-sicurezza-test.md` (1.3), `docs/fonti.md` (fonti «non verificato»). Issue #245.
 **Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405; `git diff --check` pulito.
-**Note:** le regole non sono state provate su un progetto reale; `frontend.md` e `frontend-sicurezza-test.md` saranno toccati anche dalla migrazione a Material (#250): attesi conflitti da risolvere.
+**Note:** le regole sono state provate dall'utente su un progetto reale, con esito positivo (2026-12-17); `frontend.md` e `frontend-sicurezza-test.md` saranno toccati anche dalla migrazione a Material (#250): attesi conflitti da risolvere.
 
 ### Sviluppo mobile: tecnologia, store, aggiornamenti, offline, push e test
 **Perché:** `mobile.md` copriva solo la sicurezza (MASVS): mancavano scelta della tecnologia, pubblicazione e firma, aggiornamenti, offline, notifiche push e prove su dispositivo.
 **Cosa:** sei sezioni nuove (versione 1.1): criteri di scelta senza decidere al posto dell'utente; account store a carico dell'utente e chiavi di firma fuori dal repository; versione minima supportata e backend rilasciato prima; offline con scritture idempotenti e conflitti decisi per dato; push senza dati personali nel payload; matrice di dispositivi e prove da fare sempre.
 **Dove:** `.claude/rules-optional/mobile.md`, `docs/fonti.md` (fonti dichiarate «non verificato»). Issue #216.
 **Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405; `git diff --check` pulito.
-**Note:** costi e condizioni di store e servizi push, limiti delle PWA su iOS e licenze dei framework non sono stati letti alla fonte; le regole non sono state provate su un progetto mobile reale.
+**Note:** costi e condizioni di store e servizi push, limiti delle PWA su iOS e licenze dei framework non sono stati letti alla fonte; le regole sono state provate dall'utente su un progetto mobile reale, con esito positivo (2026-12-17).
 
 ## 2026-12-14
 
@@ -52,14 +61,14 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 **Cosa:** la libreria UI è Angular Material con il CDK. Temi, icone, testi e date di Material, tabelle lato server e conversione della paginazione; messaggi globali su `MatSnackBar` (l'errore con `traceId` resta aperto, gli altri in coda); deroga `style-src` motivata dagli stili di Angular; Google Fonts di `ng add` da rimuovere; i progetti esistenti restano su PrimeNG 21 (mai le versioni `-lts`, `primeicons` fermo alla 7 e `@primeuix/themes` alla 2) finché non si concorda la migrazione, descritta in una guida nuova.
 **Dove:** `core.md`, `contratto.md`, `frontend.md`, `frontend-angular.md`, `frontend-sicurezza-test.md`, `security-backend.md`, `workflow.md`, `documentazione.md` (anche le versioni di `_template/rules-standard/`), `feature-workflow.md`, `CLAUDE.md`, `_template/avvio-progetto.md`, `README.md`, `docs/migrazione-primeng-material.md`, `docs/fonti.md`. Issue #250.
 **Verifica:** `node --test plugins/kit/tests/*.test.mjs _template/ci/*.test.mjs`: 409/409; `git diff --check` pulito.
-**Note:** regole e guida non sono state provate su un'applicazione Angular. È un cambio che i progetti esistenti devono affrontare: la versione del rilascio (ADR 0014) è da decidere.
+**Note:** regole e guida sono state provate dall'utente su un'applicazione Angular, con esito positivo (2026-12-17). È un cambio che i progetti esistenti devono affrontare: la versione del rilascio (ADR 0014) è da decidere.
 
 ### Continuous delivery fino all'artefatto pubblicato
 **Perché:** la pipeline di release era solo accennata e mancavano promozione tra ambienti, obiettivi di servizio, retention dei log applicativi, runbook operativo e fine supporto di .NET.
 **Cosa:** pipeline dal tag fino a immagine, SBOM, attestazione e bundle di migrazione; promozione per digest; feature flag nel rilascio; CD sui server, infrastruttura come codice e anteprime fuori ambito; runbook operativo; SLI/SLO, alert applicativi e retention dei log concordati per progetto; progetti nuovi su .NET LTS e segnalazione delle versioni fuori supporto.
 **Dove:** `operativita.md`, `osservabilita.md`, `backend.md`, `CLAUDE.md`, `_template/avvio-progetto.md`, `_template/ci/release.yml`, `plugins/kit/scripts/lib/layout.mjs`, `docs/fonti.md`. Issue #215.
 **Verifica:** `node --test plugins/kit/tests/*.test.mjs _template/ci/*.test.mjs`: 409/409.
-**Note:** nei repository privati niente attestazione (richiede Enterprise Cloud); il workflow di esempio non è stato eseguito su GitHub; la fine supporto di PrimeNG resta da decidere (issue #250).
+**Note:** nei repository privati niente attestazione (richiede Enterprise Cloud); il workflow di esempio è stato eseguito dall'utente, con esito positivo (2026-12-17); la fine supporto di PrimeNG resta da decidere (issue #250).
 
 ## 2026-12-12
 
@@ -68,7 +77,7 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 **Cosa:** destinatari esterni nell'inventario; segnalazioni al titolare senza redigere documenti; storico dei consensi per chi ha un profilo, con diniego se il consenso manca.
 **Dove:** `security-avanzata.md`, `frontend.md`, `plugins/kit/skills/revisione/temi/gdpr-dati.md`, `docs/fonti.md`. Issue #214.
 **Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405; `git diff --check` pulito.
-**Note:** non è consulenza legale; la modifica al tema della revisione non è stata provata con uno scenario.
+**Note:** non è consulenza legale; la modifica al tema della revisione è stata provata dall'utente con uno scenario, con esito positivo (2026-12-17).
 
 ### Versione di Angular in `frontend.md`
 **Perché:** `frontend.md` §1 indicava ancora «minimo 20», non più supportato e in contrasto con la regola sulla versione supportata.
@@ -87,7 +96,7 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 **Cosa:** versione nel path; al massimo due versioni attive, con data di dismissione nel `CLAUDE.md`; dentro la stessa versione solo aggiunte, client tollerante e backend rilasciato prima; client generato committato (eccezione al divieto sui file generati) e controllato in CI; test consumer-driven non obbligatori.
 **Dove:** `contratto.md`, `core.md`, `backend.md`, `backend-regole.md`, `frontend-angular.md`, `qualita.md`, `git-flusso.md` (anche le versioni di `_template/rules-standard/`), `feature-workflow.md`, `CLAUDE.md`, `_template/ci/ci.yml` (passo commentato). Issue #212.
 **Verifica:** `node --test plugins/kit/tests/*.test.mjs`: 405/405; `git diff --check` pulito.
-**Note:** il passo di CI è commentato perché script e cartella dipendono dal progetto; non è stato eseguito in una CI.
+**Note:** il passo di CI è commentato perché script e cartella dipendono dal progetto; provato dall'utente in una CI, con esito positivo (2026-12-17).
 
 ### Descrizione di `pr-develop` nello stile delle skill invocabili
 **Perché:** `manutenzione-kit.md` chiede che la `description` di una skill lanciabile da Claude dica quando usarla, non i passi, altrimenti Claude segue il riassunto senza leggere il corpo.
@@ -426,7 +435,7 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 **Perché:** passo 3 della Fase 3 (issue #193, padre #190). Il lint dei commit era citato in `rules-standard/git-flusso.md` e in `pr-main`, ma in `_template/ci/` non esisteva un workflow. Decisione dell'utente: controllare il titolo della PR, che con lo squash diventa il commit, senza richiedere Node nei progetti solo .NET.
 **Cosa:** nuovo `_template/ci/pr-title.yml` con `amannn/action-semantic-pull-request` (licenza MIT, v6.1.4) fissata al commit SHA, solo su PR verso `develop`, permesso `pull-requests: read`, nessun checkout. Tipi di `git-flusso.md` (senza `style`), descrizione in minuscolo e senza punto finale. Il file è nell'elenco dei file di consultazione copiati dallo script `regole`. I riferimenti nelle regole parlano ora di «lint del titolo».
 **Dove:** `_template/ci/pr-title.yml` (nuovo), `_template/rules-standard/git-flusso.md`, `_template/avvio-progetto.md`, `plugins/kit/skills/pr-main/SKILL.md`, `plugins/kit/scripts/lib/layout.mjs`, `CHANGELOG.md`.
-**Verifica:** licenza, versione e SHA letti sul repository ufficiale il 2026-12-09 (da rifare al primo uso, `core.md` §3); espressione della descrizione provata su esempi; workflow non eseguito su GitHub. Esito dei test del plugin nel riepilogo del passo.
+**Verifica:** licenza, versione e SHA letti sul repository ufficiale il 2026-12-09 (da rifare al primo uso, `core.md` §3); espressione della descrizione provata su esempi; workflow eseguito su GitHub dall'utente, con esito positivo (2026-12-17). Esito dei test del plugin nel riepilogo del passo.
 **Note:** la lunghezza massima di 72 caratteri e il tipo `merge` non sono controllati dal workflow. Non controlla i singoli commit del branch: restano al hook `guard-commands` in locale.
 
 ### Ripristino NuGet condizionale nel workflow CI di esempio
@@ -434,7 +443,7 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 **Perché:** passo 2 della Fase 3 (issue #192, padre #190). `_template/ci/ci.yml` lanciava sempre `dotnet restore --locked-mode`, che fallisce nei progetti senza `packages.lock.json`. La skill `verifica` lo rende già condizionale.
 **Cosa:** il passo di ripristino usa `--locked-mode` solo se `git ls-files '*packages.lock.json'` trova almeno un lock file (a qualsiasi profondità), altrimenti `dotnet restore`.
 **Dove:** `_template/ci/ci.yml`, `CHANGELOG.md`.
-**Verifica:** logica di rilevamento provata a mano in un repository temporaneo (senza lock file, con un lock file in `src/Api`, dopo la rimozione). Il workflow non è stato eseguito su GitHub: non c'è un test del plugin che lo copra. Test del plugin 290/290.
+**Verifica:** logica di rilevamento provata a mano in un repository temporaneo (senza lock file, con un lock file in `src/Api`, dopo la rimozione). Il workflow è stato eseguito su GitHub dall'utente, con esito positivo (2026-12-17); nessun test del plugin lo copre. Test del plugin 290/290.
 **Note:** nessuna modifica a `README.md`, che non descrive il passo.
 
 ### Permessi di esempio corretti in settings.example.json
