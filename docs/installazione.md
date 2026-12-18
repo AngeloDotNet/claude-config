@@ -6,9 +6,13 @@
 
 Prerequisites and installation of the `kit` plugin are in the [README](../README.md#prerequisites). How the hooks work is in [plugin.md](plugin.md) (Italian), the actions required between one version and the next in [migrazione.md](migrazione.md) (Italian).
 
-## Template folder (`KIT_CONFIG_TEMPLATE_DIR`)
+## Template folder
 
-`/kit:regole`, `/kit:avvia-progetto`, rule synchronization and version notices read the template from a local copy of this repository, set by the `KIT_CONFIG_TEMPLATE_DIR` environment variable.
+`/kit:regole`, `/kit:avvia-progetto` and rule synchronization read the template. **The plugin already carries it** (`plugins/kit/template/`, a copy of the rule modules, of `_template/` and of the `CLAUDE.md` template): once the plugin is installed there is nothing to clone and no variable to set, and `/kit:diagnosi` confirms it with «Template: incluso nel plugin» (included in the plugin).
+
+### Using a copy of the repository instead (`KIT_CONFIG_TEMPLATE_DIR`)
+
+For those who work on the kit repository or want rules newer than the last release. When the `KIT_CONFIG_TEMPLATE_DIR` variable is set it takes precedence over the included copy. It is also needed for the plugin version notice (an included copy has no plugin manifest to compare with).
 
 1. Clone the repository: `git clone https://github.com/AngeloDotNet/claude-config`.
 2. Set the variable to the path of the cloned folder:
@@ -38,7 +42,7 @@ Without the plugin, the rules in `.claude/rules/` stay loaded by Claude Code, bu
 
 ## If something does not work
 
-- **"Template delle regole non configurato" (rules template not configured):** the `KIT_CONFIG_TEMPLATE_DIR` variable is missing or the session was opened before setting it (see above).
+- **"Template delle regole non configurato" (rules template not configured):** neither the `KIT_CONFIG_TEMPLATE_DIR` variable nor the copy included in the plugin is available: reinstall the plugin (the copy is in `plugins/kit/template/`) or set the variable; with the variable, the session must be opened after setting it (see above).
 - **The hooks do nothing (no block, no warning):** check that `node --version` answers in the same terminal Claude Code is started from, then open `/plugin` (the **Errors** tab) or start `claude --debug` to see the hook errors.
 - **The plugin is an old version:** it does not update itself, see [Updating the plugin](#updating-the-plugin).
 - **A `gh` operation is blocked:** the "GitHub CLI (gh) installata" line in the project's `CLAUDE.md` is missing or says "no" (`git-flusso.md`, "Integrazione GitHub").

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Operazioni sui file della skill /kit:regole. La skill fa le domande e gestisce conferme e conflitti;
 // copie, confronti e spostamenti li fa questo script, così il risultato è ripetibile.
-//   copia     --template <dir> --target <dir> (--solo-git | --profilo <p>) [--backend] [--frontend]
+//   copia     --template <dir, facoltativo> --target <dir> (--solo-git | --profilo <p>) [--backend] [--frontend]
 //             [--sicurezza-estesa] [--opzionali a,b] [--root file,file] [--dry-run]
-//   confronta --template <dir> --target <dir>                      (sola lettura)
-//   aggiorna  --template <dir> --target <dir> --file <percorso>    (salva .bak, poi copia dal template)
+//   confronta --template <dir, facoltativo> --target <dir>                      (sola lettura)
+//   aggiorna  --template <dir, facoltativo> --target <dir> --file <percorso>    (salva .bak, poi copia dal template)
 //   sposta    --target <dir> --file <percorso> --a <percorso>      (mai sopra un file esistente)
 //   rimuovi   --target <dir> --file <percorso>                     (salva .bak, poi cancella)
-//   sincronizza --template <dir> --target <dir> [--dry-run] [--rispondi id=scelta]  (piano dall'ultimo tag, poi applica le
+//   sincronizza --template <dir, facoltativo> --target <dir> [--dry-run] [--rispondi id=scelta]  (piano dall'ultimo tag, poi applica le
 //             sole operazioni automatiche; le domande restano nel JSON, vedi lib/sync.mjs)
 // I percorsi di --file e --a sono relativi al progetto. L'uscita è JSON su stdout; gli errori vanno
 // su stderr con exit 1. Nessun file esistente viene sovrascritto da `copia`.
@@ -17,13 +17,14 @@
 
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { compareVersions, ruleVersion } from "./lib/template.mjs";
+import { compareVersions, ruleVersion, templateDir } from "./lib/template.mjs";
 import { applica, pianifica } from "./lib/sync.mjs";
 import { readJson } from "./lib/io.mjs";
 import { APPLICABILITA, DETAIL, EXTRA, MANIFEST, PROFILES, REFERENCE, RULES, ROOT_FILES, PROFILE_VALUE, expectedFolder, isManagedModule, modulo } from "./lib/layout.mjs";
 
 
-const PLACEHOLDER = "[strutturato (default) | standard | mini]";
+// Il segnaposto del CLAUDE.md modello: quello attuale e quello delle versioni precedenti (progetti copiati prima dell'ADR 0015).
+const PLACEHOLDERS = ["[standard (consigliato per i progetti nuovi) | strutturato | mini]", "[strutturato (default) | standard | mini]"];
 
 class UserError extends Error {}
 const fail = (message) => {
@@ -50,11 +51,13 @@ const normalized = (file) => readFileSync(file, "utf8").replace(/\r\n/g, "\n");
 const mdNames = (dir) => (existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith(".md")).map((n) => n.slice(0, -3)).sort() : []);
 
 function folders(options, { needTemplate = true } = {}) {
-  const { target, template } = options;
+  const { target } = options;
+  // --template è facoltativo: senza, vale KIT_CONFIG_TEMPLATE_DIR e, in sua mancanza, la copia inclusa nel plugin.
+  const template = options.template || (needTemplate ? templateDir() : "");
   if (!target) fail("manca --target");
   if (!existsSync(target) || !statSync(target).isDirectory()) fail(`la cartella di destinazione non esiste: ${target}`);
   if (needTemplate) {
-    if (!template) fail("manca --template");
+    if (!template) fail("manca --template (e non c'è né KIT_CONFIG_TEMPLATE_DIR né un template incluso nel plugin)");
     if (!existsSync(path.join(template, RULES, "core.md"))) fail(`la cartella non è un template valido: ${template}`);
     if (same(target, template)) fail("la destinazione coincide con il template");
   }
@@ -169,7 +172,8 @@ function withProfile(text, profile) {
     if (declared !== profile) fail(`il CLAUDE.md dichiara già il Profilo «${declared}»: non lo cambio in «${profile}»`);
     return null;
   }
-  if (text.includes(PLACEHOLDER)) return text.replace(PLACEHOLDER, profile);
+  const segnaposto = PLACEHOLDERS.find((p) => text.includes(p));
+  if (segnaposto) return text.replace(segnaposto, profile);
   const eol = text.includes("\r\n") ? "\r\n" : "\n";
   const line = `- **Profilo:** ${profile}`;
   if (/^.*Profilo:.*$/m.test(text)) return text.replace(/^[^\r\n]*Profilo:[^\r\n]*/m, () => line);

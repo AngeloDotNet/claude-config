@@ -64,13 +64,14 @@ Sito di documentazione da aggiornare, codice modificato senza `CHANGELOG.md`, mo
 Claude Code carica da solo tutto ciò che sta in `.claude/rules/`: senza `paths:` nell'intestazione il modulo è sempre in contesto, con `paths:` si carica quando Claude tocca un file corrispondente. I moduli in `.claude/rules-optional/` non si caricano. L'elenco, i profili minimi e le descrizioni sono nel manifest `_template/moduli.json`; per verificare cosa è caricato: `/context`.
 
 ### Moduli sempre in contesto
-`core`, `lavoro`, `security` (in ogni profilo), e nei profili `standard` e `strutturato` anche `workflow`, `qualita`, `git-flusso` e `documentazione`. Con la «sicurezza estesa», scelta all'avvio del progetto, si aggiungono `security-avanzata` (da `standard`) e `security-strutturato` (solo `strutturato`). Nel profilo `standard`, `workflow`, `qualita`, `git-flusso` e `documentazione` sono le versioni brevi di `_template/rules-standard/` (il testo completo sta in `.claude/rules-optional/dettaglio/`).
+`core`, `lavoro`, `security` (in ogni profilo), e nei profili `standard` e `strutturato` anche `workflow`, `qualita`, `git-flusso` e `documentazione`. Con la «sicurezza estesa», scelta all'avvio del progetto, si aggiungono `security-avanzata` (da `standard`, ma con `paths:`: vedi sotto) e `security-strutturato` (solo `strutturato`). Nel profilo `standard`, `workflow`, `qualita`, `git-flusso` e `documentazione` sono le versioni brevi di `_template/rules-standard/` (il testo completo sta in `.claude/rules-optional/dettaglio/`).
 
 ### Moduli con `paths:` (caricati sui file corrispondenti)
 | Moduli | Si caricano su |
 |---|---|
 | `contratto` | `**/*.{cs,csproj,props,ts,html,css,scss}`, `appsettings*.json`, `NuGet.config`, `.editorconfig`, `global.json`, `*.sln`, `*.slnx`, `package.json`, `.npmrc`, `.nvmrc`, `eslint.config.*` |
 | `backend`, `backend-regole`, `backend-architecture`, `backend-app`, `security-backend` | `**/*.{cs,csproj,props}`, `appsettings*.json`, `NuGet.config`, `global.json`, `*.sln`, `*.slnx` |
+| `security-avanzata` | come i moduli backend, più `package.json`, i lock file, `.github/**`, Dockerfile, file compose e `docs/dati-personali.md` |
 | `osservabilita` | come i moduli backend, più `Dockerfile`, file compose e `observability/**` |
 | `frontend`, `frontend-angular`, `frontend-sicurezza-test` | `**/*.{ts,html,css,scss}`, `angular.json`, `tsconfig*.json`, `.npmrc`, `.nvmrc`, `eslint.config.*` |
 | `operativita` | `**/.github/**` |

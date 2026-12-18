@@ -50,7 +50,7 @@ function answerWikiQuestion(cwd, home) {
 function run(script, { cwd, home, template, session = "s1" }) {
   answerWikiQuestion(cwd, home);
   const env = { ...process.env, USERPROFILE: home, HOME: home };
-  if (template === undefined) delete env.KIT_CONFIG_TEMPLATE_DIR;
+  if (template === undefined) { delete env.KIT_CONFIG_TEMPLATE_DIR; env.CLAUDE_PLUGIN_ROOT = home; } // senza variabile e senza template incluso nel plugin
   else env.KIT_CONFIG_TEMPLATE_DIR = template;
   const result = spawnSync(process.execPath, [path.join(scripts, script)], {
     input: JSON.stringify({ cwd, session_id: session }),

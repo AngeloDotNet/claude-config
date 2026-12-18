@@ -5,13 +5,30 @@
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { projectKey, ruleFingerprints } from "./rules.mjs";
 
 const RULES_PREFIX = ".claude/rules/";
 
-/** Cartella del template: KIT_CONFIG_TEMPLATE_DIR, oppure "" se non è impostata (nessun percorso personale nel codice). */
+/** Copia del template dentro il plugin (`template/`, vedi lib/template-incluso.mjs), o "" se il plugin non la porta. */
+export function templateIncluso() {
+  const radice = process.env.CLAUDE_PLUGIN_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+  const dir = path.join(radice, "template");
+  return existsSync(path.join(dir, ".claude", "rules", "core.md")) ? dir : "";
+}
+
+/**
+ * Cartella del template: KIT_CONFIG_TEMPLATE_DIR se impostata (ha la precedenza, per chi lavora sul repository),
+ * altrimenti la copia inclusa nel plugin; "" se non c'è nessuna delle due (nessun percorso personale nel codice).
+ */
 export function templateDir() {
-  return process.env.KIT_CONFIG_TEMPLATE_DIR || "";
+  return process.env.KIT_CONFIG_TEMPLATE_DIR || templateIncluso();
+}
+
+/** Da dove viene il template in uso: "variabile" (KIT_CONFIG_TEMPLATE_DIR), "incluso" (copia nel plugin) o "". */
+export function templateOrigine() {
+  if (process.env.KIT_CONFIG_TEMPLATE_DIR) return "variabile";
+  return templateIncluso() ? "incluso" : "";
 }
 
 /** Versione dichiarata nell'intestazione di un file di regole («> Versione 3.20 — ...»), come stringa; null se assente. */

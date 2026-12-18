@@ -73,11 +73,11 @@ claude plugin marketplace add AngeloDotNet/claude-config
 claude plugin install kit@claude-config
 ```
 
-The plugin does not update itself after a release and reads the template from the folder set in `KIT_CONFIG_TEMPLATE_DIR`: the steps are in [Installation, update and troubleshooting](docs/installazione.md).
+The plugin does not update itself after a release and carries the template with it (no need to clone the repository or set variables; `KIT_CONFIG_TEMPLATE_DIR`, when set, takes precedence): the steps are in [Installation, update and troubleshooting](docs/installazione.md).
 
 ## Plugin commands
 
-The plugin adds thirteen `/kit:...` commands; to get started, `/kit:avvia-progetto` (new project), `/kit:regole` (existing project), `/kit:buongiorno` (resume work) and `/kit:diagnosi` (when something is wrong) are enough. The full list is in the [command summary](docs/skill.md), the details on the [`kit` plugin](http://wiki.aepserver.it/claude-config/plugin#comandi) page of the wiki.
+The plugin adds sixteen `/kit:...` commands; to get started, `/kit:avvia-progetto` (new project), `/kit:regole` (existing project), `/kit:buongiorno` (resume work) and `/kit:diagnosi` (when something is wrong) are enough. The full list is in the [command summary](docs/skill.md), the details on the [`kit` plugin](http://wiki.aepserver.it/claude-config/plugin#comandi) page of the wiki.
 
 `/kit:revisione <theme>` has sixteen read-only themes. For the frontend, besides accessibility, colors and localization, there are design critique, technical audit, pre-PR polish, edge cases, typography and layout, adaptation to screens and input, and interface copy.
 

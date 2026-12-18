@@ -8,12 +8,15 @@ paths:
 ---
 # Manutenzione del kit: fonti verificate e prova delle skill
 
-> Versione 1.2 — ultima revisione: 2026-12-16.
+> Versione 1.3 — ultima revisione: 2026-12-18.
 > Vale solo nel repository del template: non si copia nei progetti (`_template/moduli.json`, elenco `soloTemplate`).
 
 - **Fonte annotata (MUST):** chi aggiunge o cambia una regola che cita una licenza, una versione, uno standard o il comportamento di una API o di uno strumento, annota in `docs/fonti.md` la fonte ufficiale, la regola che la usa e la data di verifica (AAAA-MM-GG).
 - **Solo ciò che si è letto:** si scrive la data solo per una fonte letta davvero in quel momento. Ciò che viene dalla memoria o non è stato controllato si dichiara «non verificato», mai con una data.
 - **Scadenza: 6 mesi.** Prima di un rilascio si cercano in `docs/fonti.md` le voci con più di 6 mesi (le elenca `node plugins/kit/scripts/fonti.mjs`; a inizio sessione, in questo repository, un avviso le segnala) e quelle non verificate, si riportano all'utente e si ricontrollano con il suo via. Un esito diverso da quello annotato (per esempio una licenza cambiata) si segnala prima di toccare la regola.
+
+## Copia del template nel plugin
+- **MUST:** chi modifica `.claude/rules`, `.claude/rules-optional`, `_template/`, il `CLAUDE.md` modello o i file di root rigenera la copia in `plugins/kit/template/` (`node plugins/kit/scripts/template-incluso.mjs`) e la committa nello stesso passo; il test `template-incluso.test.mjs` fallisce altrimenti (`docs/plugin.md`, «Template incluso nel plugin»).
 
 ## Prova delle skill prima del rilascio
 Spunto da `writing-skills` di superpowers (MIT), in forma leggera: una skill è documentazione di processo e si prova come il codice, perché una regola mai vista violata non dimostra di servire.
