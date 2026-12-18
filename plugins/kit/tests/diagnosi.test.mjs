@@ -140,7 +140,7 @@ describe("diagnosi: peso delle regole", () => {
   });
 
   test("un profilo sconosciuto usa la soglia più alta", () => {
-    assert.equal(controlloPeso({ sempre: 90000, conPaths: 0 }, "boh").stato, OK);
+    assert.equal(controlloPeso({ sempre: 88000, conPaths: 0 }, "boh").stato, OK);
   });
 
   test("nel rapporto compare la riga con il peso dei moduli del progetto", () => {

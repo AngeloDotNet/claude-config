@@ -1,7 +1,25 @@
+---
+paths:
+  - "**/*.{cs,csproj,props}"
+  - "**/appsettings*.json"
+  - "**/NuGet.config"
+  - "**/global.json"
+  - "**/*.sln"
+  - "**/*.slnx"
+  - "**/package.json"
+  - "**/package-lock.json"
+  - "**/packages.lock.json"
+  - "**/.github/**"
+  - "**/Dockerfile*"
+  - "**/docker-compose*.{yml,yaml}"
+  - "**/compose*.{yml,yaml}"
+  - "**/docs/dati-personali.md"
+---
+
 # Sicurezza avanzata: progettazione, crittografia e test di input
 
-> Versione 2.8 — ultima revisione: 2026-12-12.
-> Richiede `security.md` e `core.md`. Estratto da `security.md` con gli stessi titoli di sezione. Caricato nei profili standard e strutturato. Contiene anche supply chain, rotazione dei segreti, connessione al database e dati personali (base, valgono da `standard`). Le sezioni ASVS, scansione dinamica, mobile, threat model e test di sicurezza automatici sono in `security-strutturato.md` (solo profilo strutturato).
+> Versione 2.9 — ultima revisione: 2026-12-18.
+> Richiede `security.md` e `core.md`. Estratto da `security.md` con gli stessi titoli di sezione. Presente nei profili standard e strutturato, ma si carica solo sui file corrispondenti (`paths:`: backend .NET, manifest delle dipendenze, `.github`, Dockerfile e compose, inventario dei dati personali); per pianificare una funzionalità che li riguarda si legge con `Read` (`core.md` §6, «Pianificare con le regole»). Contiene anche supply chain, rotazione dei segreti, connessione al database e dati personali (base, valgono da `standard`). Le sezioni ASVS, scansione dinamica, mobile, threat model e test di sicurezza automatici sono in `security-strutturato.md` (solo profilo strutturato).
 
 ## Progettazione sicura e fail closed
 (OWASP Top 10 2025: A06 «Insecure Design» e A10 «Mishandling of Exceptional Conditions».)

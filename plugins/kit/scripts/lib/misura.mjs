@@ -11,10 +11,10 @@ const REGOLE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "re
 
 export const PROFILI = ["mini", "standard", "strutturato"];
 
-/** Soglie in caratteri: il peso del 2026-12-11 più il 10% circa. Si alzano solo di proposito. */
+/** Soglie in caratteri: il peso del 2026-12-18 (dopo i `paths:` di security-avanzata) più il 10% circa; il mini resta a quello del 2026-12-11. Si alzano solo di proposito. */
 export const SOGLIE = {
-  sempre: { mini: 19000, standard: 49000, strutturato: 93000 },
-  conPaths: 149000,
+  sempre: { mini: 19000, standard: 41500, strutturato: 88500 },
+  conPaths: 176000,
 };
 
 export const stimaToken = (caratteri) => Math.round(caratteri / 4);

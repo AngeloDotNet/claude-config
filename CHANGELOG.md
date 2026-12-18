@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-18
 
+### Dieta delle regole: security-avanzata si carica solo sui file pertinenti
+**Perché:** i moduli sempre caricati pesavano 48.958 caratteri in `standard` (soglia 49.000) e 91.558 in `strutturato` (soglia 93.000): al limite, e ogni aggiunta andava compensata (issue #261; padre #257). Scelta dell'utente: partire da `security-avanzata.md`, 11.183 caratteri.
+**Cosa:** `security-avanzata.md` (v2.9) ha ora `paths:` e si carica quando si toccano file backend .NET, `package.json` e lock file, `.github/**`, Dockerfile e compose, `docs/dati-personali.md`; per pianificare si legge con `Read` (`core.md` §6, «Pianificare con le regole»). Il peso sempre caricato scende da 48.958 a 37.775 caratteri in `standard` e da 91.558 a 80.375 in `strutturato` (circa 2.800 token in meno); il peso con `paths:` sale a 160.008. Soglie di `misura.mjs` riallineate al peso nuovo più il 10% (standard 41.500, strutturato 88.500, con `paths:` 176.000; il mini non cambia): il test `misura.test.mjs`, già nella CI del plugin, resta il controllo di budget. Aggiornati `CLAUDE.md`, `avvio-progetto.md` e `docs/mappa-kit.md`.
+**Dove:** `.claude/rules/security-avanzata.md`, `plugins/kit/scripts/lib/misura.mjs`, `plugins/kit/tests/diagnosi.test.mjs`, `CLAUDE.md`, `_template/avvio-progetto.md`, `docs/mappa-kit.md`.
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs" _template/ci/*.test.mjs`: 473/473 passati, 0 falliti; `node plugins/kit/scripts/misura.mjs` rieseguito: standard 37.775, strutturato 80.375 caratteri sempre caricati.
+**Note:** con i `paths:` il modulo non è in contesto quando si lavora solo su file non elencati (per esempio in un progetto solo frontend senza `package.json` toccato): per quei casi vale l'obbligo di leggerlo prima di pianificare. Non provato con una sessione reale: il caricamento per `paths:` è quello di Claude Code, già usato dagli altri moduli. Regola nuova di caricamento, non nuova severità: MINOR.
+
 ### Scheda di avvio in testa al CLAUDE.md modello
 **Perché:** il `CLAUDE.md` modello ha 92 campi e circa 20 KB, e chi lo copia non sa da dove cominciare (issue #261; padre #257). Opzione scelta dall'utente: una scheda di otto campi, senza spostare nulla.
 **Cosa:** nuova sezione «Scheda di avvio» prima della «Regola inviolabile»: elenca gli otto campi da compilare subito (Profilo, Scopo, Tipo, Stato, Architettura backend, Database, comandi di build e di test, Branch principale) e dice che ogni altro campo «chiesto, non presunto» resta a segnaposto finché non serve, quando Claude lo chiede una domanda alla volta. La scheda rimanda ai campi esistenti e non ne crea di nuovi, quindi il campo «Profilo» resta uno solo.
