@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-18
 
+### Profilo `standard` consigliato per i progetti nuovi
+**Perché:** chi scarica il kit per un progetto nuovo si trovava `strutturato` come default, il profilo più pesante (circa 91.500 caratteri di regole sempre caricate contro 49.000 dello `standard`) (issue #261; padre #257). Decisione dell'utente, registrata nell'ADR 0015.
+**Cosa:** la domanda sul profilo (`avvio-progetto.md`, `/kit:regole`) propone `standard` come consigliato, con `strutturato` indicato per i progetti già avviati o con ASVS, threat model e alert; la scelta resta dell'utente. Il segnaposto del `CLAUDE.md` modello diventa `[standard (consigliato per i progetti nuovi) | strutturato | mini]`; `regole.mjs` riconosce anche il segnaposto precedente. Un progetto senza riga «Profilo» vale ancora `strutturato` e nessun progetto esistente cambia.
+**Dove:** `docs/adr/0015-profilo-consigliato-per-i-progetti-nuovi.md`, `CLAUDE.md`, `_template/avvio-progetto.md`, `plugins/kit/skills/regole/SKILL.md`, `plugins/kit/scripts/regole.mjs`, `plugins/kit/tests/regole.test.mjs`.
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs" _template/ci/*.test.mjs`: 470/470 passati, 0 falliti.
+**Note:** è una delle tre parti della #261; restano da fare la scheda breve in testa al `CLAUDE.md` modello e la dieta delle regole (spostare in `paths:` o `rules-optional` ciò che serve di rado, con controllo di budget in CI). Per una regola nuova o più severa serve la voce MINOR; qui cambia solo il consiglio, quindi non richiede interventi di chi usa il kit.
+
 ### Peso delle regole in /kit:diagnosi
 **Perché:** chi adotta il kit non vedeva quanto contesto le regole occupano in ogni sessione, né se aveva superato il limite oltre cui conviene alleggerirle (issue #299; padre #264, nonno #257).
 **Cosa:** nuova riga «Peso delle regole» nella diagnosi: caratteri e token stimati (caratteri / 4) delle regole sempre caricate e di quelle con `paths:` del progetto, con la soglia del suo profilo (le stesse di `misura.mjs`); sopra soglia è un avviso con il rimedio (spostare moduli in `.claude/rules-optional`). Il conteggio normalizza i fine riga come `misura.mjs`.
