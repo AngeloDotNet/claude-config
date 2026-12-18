@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-18
 
+### Nuovo comando /kit:eject
+**Perché:** non c'era un modo guidato per togliere il kit da un progetto: i moduli copiati e la voce in `kit-progetti.json` andavano cercati a mano (issue #298; padre #264, nonno #257). Perimetro scelto dall'utente: solo i moduli del kit.
+**Cosa:** skill che elenca (script in sola lettura) i moduli di `.claude/rules`, `.claude/rules-optional` e `dettaglio` identici al template (versione completa o breve, senza distinguere i fine riga) e la voce del progetto, poi, dopo una sola domanda, li cancella per nome con `--applica`. Restano `CLAUDE.md`, la CI, le regole proprie e i moduli modificati dal progetto, che si elencano con il motivo. Cancella solo dentro `.claude/` e toglie le cartelle rimaste vuote; non committa.
+**Dove:** `plugins/kit/skills/eject/SKILL.md`, `plugins/kit/scripts/eject.mjs`, `plugins/kit/scripts/lib/eject.mjs`, `plugins/kit/tests/eject.test.mjs`, conteggio in `skills-layout.test.mjs`; `docs/skill.md`, `README.md`, `README.it.md`, descrizioni di `plugin.json` e `marketplace.json` (da quindici a sedici comandi).
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs"`: 461/461 passati, 0 falliti.
+**Note:** lo script è stato provato solo in sola lettura sul repository del template (elenco di 26 file, `--applica` non lanciato lì) e con `--applica` in cartelle temporanee dei test. La skill non è stata provata in una sessione reale. Il hook `guard-commands` non interviene, perché la cancellazione la fa lo script e non un comando di Claude.
+
 ### Nuovo comando /kit:segnala
 **Perché:** chi trova un problema nel kit non sapeva cosa allegare alla issue, e allegare l'output della diagnosi espone percorsi e nome utente (issue #297; padre #264, nonno #257).
 **Cosa:** skill di sola lettura che stampa un testo da incollare in una issue: versione del plugin, Node, sistema, profilo, errori e avvisi della diagnosi, blocchi più frequenti degli hook. Percorsi del progetto, del template e della home, nome utente ed email sono sostituiti da segnaposto; i percorsi assoluti residui diventano `<percorso>`. Non invia nulla e non apre issue.
