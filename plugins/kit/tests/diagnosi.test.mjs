@@ -10,7 +10,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { AVVISO, ERRORE, GH_LINE, INFO, OK, diagnosi, formatta } from "../scripts/lib/diagnosi.mjs";
+import { AVVISO, ERRORE, GH_LINE, INFO, OK, controlloPeso, diagnosi, formatta } from "../scripts/lib/diagnosi.mjs";
 import { projectKey } from "../scripts/lib/rules.mjs";
 
 const scripts = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "scripts");
@@ -114,6 +114,39 @@ describe("diagnosi: interruttore degli hook", () => {
     const r = trova(eseguiInProcesso(setup(), { kitHooks: "avvisi" }), "Hook del kit");
     assert.equal(r.stato, AVVISO);
     assert.match(r.testo, /SOLO AVVISI/);
+  });
+});
+
+describe("diagnosi: peso delle regole", () => {
+  test("sotto le soglie: OK con caratteri e token stimati", () => {
+    const r = controlloPeso({ sempre: 4000, conPaths: 8000 }, "mini");
+    assert.equal(r.stato, OK);
+    assert.match(r.testo, /sempre in contesto 4000 caratteri \(~1000 token, soglia del profilo mini: 19000\)/);
+    assert.match(r.testo, /sui file corrispondenti 8000 \(~2000 token/);
+  });
+
+  test("la soglia dipende dal profilo: gli stessi caratteri passano in strutturato e non in mini", () => {
+    assert.equal(controlloPeso({ sempre: 30000, conPaths: 0 }, "strutturato").stato, OK);
+    const r = controlloPeso({ sempre: 30000, conPaths: 0 }, "mini");
+    assert.equal(r.stato, AVVISO);
+    assert.match(r.testo, /superata la soglia per le regole sempre caricate/);
+    assert.match(r.testo, /rules-optional/);
+  });
+
+  test("regole con paths oltre la soglia: avviso che le nomina", () => {
+    const r = controlloPeso({ sempre: 1000, conPaths: 200000 }, "standard");
+    assert.equal(r.stato, AVVISO);
+    assert.match(r.testo, /superata la soglia per quelle con paths/);
+  });
+
+  test("un profilo sconosciuto usa la soglia più alta", () => {
+    assert.equal(controlloPeso({ sempre: 90000, conPaths: 0 }, "boh").stato, OK);
+  });
+
+  test("nel rapporto compare la riga con il peso dei moduli del progetto", () => {
+    const r = trova(eseguiInProcesso(setup()), "Peso delle regole");
+    assert.equal(r.stato, OK);
+    assert.match(r.testo, /sempre in contesto \d+ caratteri/);
   });
 });
 
