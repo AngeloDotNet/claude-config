@@ -15,6 +15,24 @@ Le regole sono in italiano; i commenti di codice sono in italiano per default, m
 > [!WARNING]
 > Questo `README.md` descrive il template. In un progetto nuovo va **sostituito** con il README del progetto.
 
+## Cosa ottieni in 5 minuti
+
+Installa il plugin (due comandi, vedi [Come si usa, in breve](#come-si-usa-in-breve)) e apri Claude Code in una cartella di progetto. Tre cose che vedi subito:
+
+1. **I comandi git pericolosi sono bloccati, non solo sconsigliati.** Se Claude prova `git push --force`, l'hook `guard-commands` lo ferma prima che parta e gli dice perché:
+
+   ```
+   Bloccato dall'hook guard-commands: git push forzato (riscrive la storia remota). Le regole (core.md §6.11, git-flusso.md) vietano a Claude questa operazione: la esegue l'utente.
+   ```
+
+   Lo stesso vale per `reset --hard`, `--no-verify`, `git add -A` e pochi altri.
+2. **`/kit:buongiorno` riprende da dove avevi lasciato.** Legge le issue aperte del repository (la issue padre e le sue sub-issue, con `gh`), il branch corrente e le modifiche non committate, riassume a che punto è il lavoro in 3-4 righe e propone il primo passo da cui ripartire. Non modifica nulla.
+3. **`/kit:avvia-progetto` avvia un progetto.** Pone le domande una per messaggio (prima se il progetto è solo Git, poi profilo, tipo e stack), mostra un riepilogo e, dopo il tuo ok, copia le regole nel progetto e compila il `CLAUDE.md`. Prima della tua conferma non scrive nulla.
+
+### Non usi .NET e Angular? Usa la modalità solo Git
+
+La modalità solo Git è l'ingresso per **qualsiasi altro stack**. Copia solo le regole che non dipendono da un linguaggio: `core`, `lavoro`, `git-flusso` e `workflow` (git flow con `develop`, Conventional Commits, una domanda alla volta, piano come issue), più le regole di PR e rilascio su richiesta. Non aggiunge moduli di backend, frontend o sicurezza. Serve per i progetti esistenti: lancia `/kit:avvia-progetto` o `/kit:regole` e rispondi **sì** alla prima domanda («il progetto è solo Git?»), oppure scrivi *«Integra solo le regole Git in questo progetto esistente»*. Solo Git richiede un repository remoto su GitHub per il piano di avvio, che Claude non crea al posto tuo.
+
 ## Documentazione
 
 <!--
