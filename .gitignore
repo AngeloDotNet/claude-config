@@ -440,3 +440,4 @@ CLAUDE.local.md
 
 # Backup creati da /kit:aggiorna-regole quando sovrascrive una regola
 *.bak
+docs/devto/*

@@ -1,0 +1,27 @@
+# Rifinitura prima del rilascio
+
+Rispondi in italiano. Una sola domanda per messaggio. Sola lettura: non modificare nessun file.
+
+> Derivato da `polish.md` di Impeccable (https://github.com/pbakaus/impeccable, Apache-2.0, copyright 2025 Paul Bakaus): tradotto, abbreviato e adattato al kit. Modifiche e licenza: `NOTICE.md`.
+
+Ultimo controllo di una funzionalità frontend prima della PR, per trovare ciò che separa «funziona» da «finito»: incoerenze con il resto dell'applicazione, stati mancanti, rifiniture trascurate. La rifinitura non è un rifacimento nascosto: si conservano l'impostazione visiva, i contenuti, il comportamento e tutto ciò che è fuori ambito. Se il concetto stesso è sbagliato, lo si dice e si propone una critica di design (`critica-design`) o un rifacimento da concordare, senza sostituirlo di nascosto. Questo tema non applica le correzioni: le propone.
+
+1. **Ambito.** Individua la funzionalità, la pagina o il componente. Se l'ambito non è chiaro, chiedi una sola domanda. Se esiste una `critica-design` recente sullo stesso obiettivo (nel messaggio dell'utente o nella issue del piano), usala come un ingresso tra altri e riporta i suoi rilievi bloccanti e importanti ancora aperti; il codice si controlla sempre da capo.
+2. **Il sistema di riferimento.** Leggi i token, i componenti condivisi in `shared/`, i pattern e i flussi vicini; se non c'è un sistema formale, segui le convenzioni coerenti del progetto. Classifica ogni scostamento prima di proporre la correzione, che sta al livello più stretto corretto:
+   - **token mancante:** serve un valore riutilizzabile;
+   - **implementazione isolata:** un componente condiviso dovrebbe sostituirla;
+   - **disallineamento concettuale:** differisce da aree comparabili del prodotto;
+   - **difetto locale:** incompleto o incoerente.
+   Se un principio vincolante del sistema non si ricava dal codice, chiedi (una sola domanda).
+3. **Prove.** Controlla la funzionalità alle dimensioni rappresentative (telefono 360 px, 768 px, 1280 px) con contenuti, ruoli e metodi di input reali: lunghezze diverse, dati mancanti, utente senza permesso, tastiera e tocco. Se non puoi avviare l'applicazione, dichiaralo e limita il giudizio a ciò che leggi nel codice. Un risultato automatico (per esempio `check-quality` o axe) è una prova di un difetto, non una prova di qualità.
+4. **Ordine di importanza.** Prima i difetti funzionali, poi quelli estetici, in questo ordine: (1) attività bloccate o interrotte, perdita di dati, stato fuorviante, percorsi inaccessibili; (2) stati mancanti (caricamento, vuoto, errore, successo, disabilitato, permessi); (3) flusso, gerarchia, adattamento e scostamento dal sistema; (4) incoerenze visive e di movimento; (5) pulizia di codice e risorse. Non curare un angolo e lasciare il resto sotto lo stesso livello.
+5. **Controlla tutto il percorso.**
+   - **Flusso e gerarchia:** stessi modelli mentali, termini, rivelazione progressiva, routing e modalità di salvataggio delle schermate vicine; l'azione primaria si stacca dalle altre senza appiattire tutto allo stesso peso; arrivo, transizione, stato vuoto e recupero sono collegati.
+   - **Layout e tipografia:** allineamento alla griglia e alla scala di spaziatura (multipli di 4 e 8 px, `frontend.md` §3), anche otticamente; ruoli tipografici coerenti (stessi token per lo stesso ruolo); gruppi stretti e separazioni generose; lunghezza di riga, a capo e zoom. Per i dettagli si usa `tipografia-layout`, per i testi più lunghi `localizzazione`.
+   - **Colore, immagini, icone:** token semantici in ogni tema e contrasto in ogni stato (`colori-tema`); una sola famiglia di icone (`mat-icon`); immagini con proporzioni e `NgOptimizedImage` senza salti di layout e con testo alternativo.
+   - **Interazione e stati:** per ogni componente definiti `hover`, `focus`, `active`, `disabled`, caricamento, errore e successo; focus visibile, ordine di tabulazione logico, etichette, aree di tocco di almeno 44 px; transizioni brevi sulle sole proprietà che cambiano (mai `transition: all`), con `prefers-reduced-motion` rispettato; niente animazioni aggiunte solo per far vedere il lavoro. Prova contenuti lunghi, mancanti, tradotti, offline, lenti e con permessi limitati (`casi-limite`).
+   - **Contenuti e codice:** terminologia, maiuscole e punteggiatura coerenti; testi che dichiarano fatti (prezzi, limiti, date) non si cambiano senza chiedere; codice di debug, stili morti, duplicazioni create dal lavoro, componenti isolati che dovrebbero essere quelli condivisi; solo i valori davvero riutilizzabili diventano token.
+6. **Gravità.** Ogni rilievo ha la gravità di `lavoro.md` («Gravità dei rilievi»): bloccante (viola un MUST o impedisce di usare la funzionalità), importante (degrada in modo significativo coerenza, stati o qualità), suggerimento (rifinitura facoltativa). I suggerimenti siano pochi.
+7. **Esito.** Elenco dei rilievi per gravità, ciascuno con file e riga, classificazione dello scostamento (punto 2) e correzione proposta al livello più stretto. Poi cosa resta da verificare a mano (tastiera, tocco, lettore di schermo, tutte le dimensioni), da fare prima della PR; per build, test e lint si usa `/kit:verifica`. Le modifiche si applicano solo con una richiesta separata, con un diff pulito da modifiche accidentali e artefatti temporanei.
+
+Riferimenti: `frontend.md` §3; `frontend-sicurezza-test.md` §10; temi `critica-design`, `audit-frontend`, `casi-limite`, `tipografia-layout`, `accessibilita-ui`, `colori-tema`, `localizzazione`.
