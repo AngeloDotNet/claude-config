@@ -4,6 +4,12 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-18
 
+### Rilascio 3.11.0
+**Aggiunto:** skill `/kit:pr` (`develop | main [sorgente] | pulizia`), che unisce `pr-develop` e `pr-main`; skill `/kit:consegna` (lancio manuale): dal lavoro finito al rilascio con una sola conferma, build, commit, PR verso `develop`, PR verso `main`, tag, release, pulizia, allineamento e chiusura delle issue, con i merge sempre all'utente; hook `approve-cleanup`, che approva la cancellazione di un branch di lavoro solo se `gh` mostra una PR mergiata e nessun commit successivo, altrimenti chiede (otto hook in tutto); `docs/permessi.md` con le 46 regole di permesso da mettere nelle impostazioni utente; sezione «Comandi a lancio manuale» in `git-pr-rilascio.md`.
+**Modificato:** `pr-develop` e `pr-main` non esistono più, sostituite da `/kit:pr`; `/kit:commit-passo` e `/kit:rilascio` rimandano alle skill nuove; messaggi di `guard-commands`, regole, template, `docs/skill.md`, mappa, README e documentazione del plugin allineati.
+**Corretto:** `/kit:rilascio` leggeva come ultimo tag `v1.11.0` invece di `3.10.0`, perché i vecchi tag con `v` si ordinavano per primi: ora il filtro prende solo i tag `X.Y.Z` (issue #320).
+**Sicurezza:** nessuna modifica alle regole di sicurezza. L'hook `approve-cleanup` è fail-closed: nel dubbio chiede e non nega mai. Non provati in una sessione reale: le skill `pr` e `consegna`, l'hook e le regole di permesso (decisione dell'utente: eventuali problemi diventano issue dedicate).
+
 ### Permessi: tag, push del tag e release senza seconda conferma
 **Perché:** la conferma unica di `/kit:consegna` doveva bastare fino alla release, ma tag, push del tag e `gh release create` chiedevano ancora conferma a Claude Code (richiesta dell'utente).
 **Cosa:** aggiunte 18 regole `permissions.allow` in `~/.claude/settings.json` (9 comandi, per `Bash` e `PowerShell`): `git tag -a *`, `git push origin 3.*` … `9.*` e `gh release create *`, per un totale di 46 regole. Restano esclusi `git tag -d` e il push con `--delete`.
