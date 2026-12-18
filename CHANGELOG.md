@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-18
 
+### SECURITY.md, CONTRIBUTING.md e modelli di issue e PR
+**Perché:** un utente esterno non sapeva come segnalare una falla né come contribuire (issue #258, passo #287; padre #257).
+**Cosa:** `SECURITY.md` (reporting privato di GitHub, nessuna email; nessun tempo di risposta garantito, scelta dell'utente), `CONTRIBUTING.md` (git flow, Conventional Commits, test, PR verso `develop`), modelli di issue (bug, idea, collegamento alla segnalazione privata) e modello di PR; tutti bilingui IT+EN.
+**Dove:** `SECURITY.md`, `CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/{bug,feature}.yml`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/pull_request_template.md`.
+**Verifica:** i file YAML non contengono tabulazioni; la validazione dello schema dei modelli di GitHub non è stata eseguita (nessuno strumento disponibile in locale). Nessun file di codice toccato, quindi i test del plugin non sono stati rilanciati.
+**Note:** il link di segnalazione privata funziona solo dopo che l'utente attiva «Private vulnerability reporting» nelle impostazioni del repository.
+
 ### Pagine «uso» e «funzionamento» della wiki portate in `docs/`
 **Perché:** chi installa il kit dipendeva da una wiki servita solo in HTTP e fuori dal repository per capire quale caso è il suo e come lavora Claude (issue #258, passo #286; padre #257). Decisione dell'utente: solo `docs/`, niente GitHub Pages; pagine «essenziali» `uso` e `funzionamento`.
 **Cosa:** `docs/uso.md` e `docs/funzionamento.md` (testo della wiki, senza intestazione Docusaurus, in italiano); i link interni puntano a `README.it.md` e `docs/installazione.it.md` al posto delle pagine della wiki che non sono state portate. I README rimandano alle due pagine locali; `homepage` di `plugin.json` ora è il repository su GitHub (HTTPS); il commento HTML nei README dice quali pagine sono nel repository e quali restano nella wiki.
