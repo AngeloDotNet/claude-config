@@ -4,7 +4,7 @@ Una pagina sola per vedere cosa fa il plugin `kit`, quando scatta ogni controllo
 
 ## 1. Skill (comandi `/kit:...`)
 
-Sempre su richiesta dell'utente; l'unica che Claude può lanciare da sé, dopo il sì dell'utente, è `pr-develop`. Dettagli, argomenti e modelli: [docs/skill.md](skill.md).
+Sempre su richiesta dell'utente; l'unica che Claude può lanciare da sé, dopo il sì dell'utente, è `pr` con l'argomento `develop`. Dettagli, argomenti e modelli: [docs/skill.md](skill.md).
 
 | Skill | Cosa fa | Modifica file o repository |
 |---|---|---|
@@ -13,8 +13,8 @@ Sempre su richiesta dell'utente; l'unica che Claude può lanciare da sé, dopo i
 | `avvia-progetto` | Avvia un progetto nuovo: domande, copia delle regole, `CLAUDE.md` | Sì |
 | `regole` | Copia o aggiorna le regole di un progetto dal template | Sì |
 | `commit-passo` | Crea i commit locali in sequenza | Sì (commit locali) |
-| `pr-develop` | Apre la PR dal branch di lavoro verso `develop` | Sì (push e PR con `gh`) |
-| `pr-main` | Apre la PR verso il branch principale; con `pulizia` cancella i branch mergiati | Sì (push, PR, branch) |
+| `pr` | Con `develop` apre la PR dal branch di lavoro verso `develop`; con `main` la PR verso il branch principale; con `pulizia`, dopo il merge, cancella i branch mergiati e allinea `main` e `develop` | Sì (push, PR, branch) |
+| `consegna` | Dal lavoro finito al rilascio in un solo percorso: build, commit, PR verso `develop`, sincronizzazione, PR verso `main`, tag e release, pulizia, issue chiuse; si ferma solo per i merge dell'utente e per una conferma unica del rilascio | Sì (commit, push, PR, tag, release, branch, issue) |
 | `rilascio` | Bump di versione, tag e GitHub release, un passo alla volta | Sì (commit, tag, release) |
 | `verifica` | Checklist di consegna e controlli di build, test, lint e audit | No (sola lettura) |
 | `revisione` | Revisione per tema | No (sola lettura) |
@@ -24,7 +24,7 @@ Sempre su richiesta dell'utente; l'unica che Claude può lanciare da sé, dopo i
 
 ## 2. Hook
 
-Gli script sono in `plugins/kit/scripts/` e sono registrati in `plugins/kit/hooks/hooks.json`. **Blocca** = il comando o la scrittura non avviene e Claude riceve il motivo (exit 2). **Avvisa** = un messaggio o un promemoria, senza fermare nulla. Tutti i controlli sono *fail-open* (un input illeggibile non blocca), tranne dove indicato.
+Gli script sono in `plugins/kit/scripts/` e sono registrati in `plugins/kit/hooks/hooks.json`. **Blocca** = il comando o la scrittura non avviene e Claude riceve il motivo (exit 2). **Avvisa** = un messaggio o un promemoria, senza fermare nulla. **Approva o chiede** = risponde al prompt dei permessi con `allow` o `ask`, senza mai bloccare (solo `approve-cleanup`). Tutti i controlli sono *fail-open* (un input illeggibile non blocca), tranne dove indicato.
 
 | Evento | Si applica a | Script | Esito | Cosa controlla |
 |---|---|---|---|---|
@@ -32,11 +32,12 @@ Gli script sono in `plugins/kit/scripts/` e sono registrati in `plugins/kit/hook
 | `UserPromptSubmit` | Ogni messaggio dell'utente | `prompt-start.mjs` | Avvisa | Richiama la regola della domanda unica (e piano e issue, fuori dal profilo `mini`); segnala regole cambiate durante la sessione, plugin più vecchio del template e la domanda sulla wiki |
 | `PreToolUse` | `AskUserQuestion` | `limit-one-question.mjs` | Blocca | Più di una domanda in una sola chiamata |
 | `PreToolUse` | `Bash`, `PowerShell` | `guard-commands.mjs` | Blocca | Comandi vietati dalle regole (vedi sotto) |
+| `PreToolUse` | `Bash`, `PowerShell` | `approve-cleanup.mjs` | Approva o chiede | Cancellazione di un branch di lavoro: approva solo se la PR è mergiata (vedi sotto) |
 | `PreToolUse` | `Write`, `Edit`, `MultiEdit`, `NotebookEdit` | `guard-write.mjs` | Blocca | Segreti reali e pattern vietati (vedi sotto) |
 | `PostToolUse` | `Write`, `Edit`, `MultiEdit` | `check-write.mjs` | Avvisa | Qualità e pratica sul testo appena scritto (vedi sotto) |
 | `Stop` | Ogni risposta di Claude | `session-close.mjs` | Avvisa | Promemoria su CHANGELOG, migrazione EF, traduzioni, sito di documentazione, cambio di modello |
 
-**Interruttore:** con `KIT_HOOKS=off` (variabile d'ambiente) o `"hooks": "off"` nella voce del progetto di `~/.claude/kit-progetti.json`, tutti i sette hook escono subito senza fare nulla, blocchi compresi. Lo imposta solo l'utente; `/kit:diagnosi` lo segnala. Con `KIT_HOOKS=avvisi` (o `"hooks": "avvisi"`) i blocchi diventano avvisi: l'operazione passa e Claude riceve il messaggio come contesto. Dettagli in [plugin.md](plugin.md#sospendere-gli-hook), codice in `scripts/lib/interruttore.mjs`. `node plugins/kit/scripts/tempi.mjs` misura i tempi degli hook.
+**Interruttore:** con `KIT_HOOKS=off` (variabile d'ambiente) o `"hooks": "off"` nella voce del progetto di `~/.claude/kit-progetti.json`, tutti gli otto hook escono subito senza fare nulla, blocchi compresi. Lo imposta solo l'utente; `/kit:diagnosi` lo segnala. Con `KIT_HOOKS=avvisi` (o `"hooks": "avvisi"`) i blocchi diventano avvisi: l'operazione passa e Claude riceve il messaggio come contesto. Dettagli in [plugin.md](plugin.md#sospendere-gli-hook), codice in `scripts/lib/interruttore.mjs`. `node plugins/kit/scripts/tempi.mjs` misura i tempi degli hook.
 
 **Registro dei blocchi:** `guard-commands`, `guard-write` e `limit-one-question` scrivono una riga in `~/.claude/kit-log.jsonl` a ogni blocco (data, hook, regola, esito, cartella del progetto; mai il contenuto). Lo riassume `/kit:diagnosi`; `KIT_LOG=off` lo spegne. Codice in `scripts/lib/blocchi.mjs`; gli id delle regole di `guard-commands` (`push-force`, `git-add-ampio`, `reset-hard`, `rm-ricorsivo`, `gh-vietato`, …) sono ricavati dal motivo del blocco.
 
@@ -47,6 +48,12 @@ Gli script sono in `plugins/kit/scripts/` e sono registrati in `plugins/kit/hook
 - **Segreti scritti da comando:** segreti riconoscibili scritti su file con `>`, `tee`, `sed -i`, `Set-Content`, `Out-File`.
 - **GitHub CLI:** le operazioni che scrivono (issue, PR, release, Project) passano solo se il `CLAUDE.md` ha la riga «GitHub CLI (gh) installata» a `sì`; senza riga sono bloccate. Sempre bloccati: gestione del repository, `gh pr merge`, `review` e `close`, `gh issue delete`, `gh project delete`.
 - Non controllati dall'hook (regole scritte): maiuscola e punto finale dell'oggetto, lunghezza, `git init`, il via dell'utente per tag e push.
+
+### `approve-cleanup` (approva o chiede)
+- **Cosa riconosce:** solo un comando semplice `git branch -d/-D` o `git push origin --delete` (anche `:branch`) su branch di lavoro (`feature/`, `bugfix/`, `release/`, `hotfix/`, al più cinque), senza concatenazioni, virgolette, sostituzioni o opzioni globali. Tutto il resto non riceve nessuna decisione e valgono i permessi normali.
+- **Quando approva (`allow`):** `gh` mostra una PR `MERGED` verso `develop` o `main`, nessuna PR aperta, e il branch punta al commit della PR o a un suo antenato.
+- **Quando chiede (`ask`):** PR aperta o assente, `gh` non raggiungibile, branch non trovato, commit successivi a quelli della PR (per esempio un nome riusato dopo il merge).
+- **Non blocca mai:** il divieto di cancellare `main`, `develop` o branch non di lavoro resta di `guard-commands`, e un blocco vale più di un `allow`. Come toglierne le conferme senza passare da qui: [permessi.md](permessi.md).
 
 ### `guard-write` (blocca)
 - **`guard-secrets`:** valori reali in `appsettings*.json`, password in chiaro in compose e Dockerfile, chiavi PEM, chiavi AWS, token GitHub, Slack, Stripe e npm, token JWT completi.

@@ -63,8 +63,43 @@ test("buongiorno e buonasera: lo stato di git arriva con l'iniezione, prima dei 
   }
 });
 
-test("pr-develop e pr-main: nessuna iniezione di comandi nel passo 0", () => {
-  for (const nome of ["pr-develop", "pr-main"]) {
-    assert.ok(!readFileSync(path.join(skills, nome, "SKILL.md"), "utf8").includes("```!"), `${nome}: il passo 0 ha rami condizionali`);
+test("pr: nessuna iniezione di comandi nel passo 0", () => {
+  assert.ok(!readFileSync(path.join(skills, "pr", "SKILL.md"), "utf8").includes("```!"), "pr: il passo 0 ha rami condizionali");
+});
+
+test("consegna: lancio manuale, legge commit-passo e rilascio senza lanciarle, una sola conferma", () => {
+  const testo = readFileSync(path.join(skills, "consegna", "SKILL.md"), "utf8").replace(/\r\n/g, "\n");
+  assert.match(testo, /^disable-model-invocation: true$/m, "consegna scrive, committa e pubblica: solo a lancio manuale");
+  for (const riferita of ["commit-passo", "rilascio", "pr"]) {
+    assert.ok(existsSync(path.join(skills, riferita, "SKILL.md")), `consegna usa ${riferita}`);
+  }
+  assert.ok(testo.includes("`../commit-passo/SKILL.md`") && testo.includes("`../rilascio/SKILL.md`"), "commit-passo e rilascio si leggono, non si lanciano (sono a lancio manuale)");
+  assert.match(testo, /\*\*Non fare il merge di nessuna PR\*\*/);
+  assert.match(testo, /Con un rilascio, chiedi una sola volta/);
+  assert.match(testo, /Rilascio X\.Y\.Z confermato dall'utente con \/kit:consegna/, "il segno della conferma nella descrizione della PR verso main");
+  assert.match(testo, /tag --list '\[0-9\]\*\.\[0-9\]\*\.\[0-9\]\*'/, "l'ultimo tag di rilascio esclude i tag con v");
+});
+
+test("consegna: le skill che chiama conoscono l'eccezione (pr per main e pulizia, rilascio per i sì)", () => {
+  const pr = readFileSync(path.join(skills, "pr", "SKILL.md"), "utf8");
+  const rilascio = readFileSync(path.join(skills, "rilascio", "SKILL.md"), "utf8");
+  assert.ok(pr.includes("o se la chiama `/kit:consegna`"), "pr può essere chiamata da consegna con main e pulizia");
+  assert.equal(pr.split("`/kit:consegna`").length - 1 >= 3, true, "pr cita consegna al lancio, al passo 4 e al passo 10e");
+  assert.ok(rilascio.includes("Fa eccezione `/kit:consegna`"), "rilascio dichiara la conferma unica di consegna");
+});
+
+test("rilascio e consegna: l'ultimo tag di rilascio esclude i tag con prefisso v", () => {
+  for (const nome of ["rilascio", "consegna"]) {
+    const testo = readFileSync(path.join(skills, nome, "SKILL.md"), "utf8");
+    assert.ok(testo.includes("git tag --list '[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname"), `${nome}: manca il filtro sui tag senza v`);
+    assert.ok(!/git tag --list --sort=-v:refname/.test(testo), `${nome}: ordina anche i tag con v (v1.11.0 passerebbe avanti a 3.10.0)`);
+  }
+});
+
+test("pr: resta lanciabile da Claude (per develop), le vecchie skill non esistono più", () => {
+  const testo = readFileSync(path.join(skills, "pr", "SKILL.md"), "utf8");
+  assert.ok(!/^disable-model-invocation:/m.test(testo), "pr deve poter essere lanciata da Claude con develop");
+  for (const vecchia of ["pr-develop", "pr-main"]) {
+    assert.ok(!existsSync(path.join(skills, vecchia)), `${vecchia} è stata unita in pr`);
   }
 });

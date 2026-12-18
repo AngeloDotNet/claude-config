@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Rilascio
 
-Rispondi in italiano. Una sola domanda per messaggio e attendi la risposta. Non fare mai `push --force`, non fare merge di PR, non cancellare branch, non creare tag o rilasci senza il sì dell'utente per quel passo specifico: il lancio della skill non è il via al tag o alla release.
+Rispondi in italiano. Una sola domanda per messaggio e attendi la risposta. Non fare mai `push --force`, non fare merge di PR, non cancellare branch, non creare tag o rilasci senza il sì dell'utente per quel passo specifico: il lancio della skill non è il via al tag o alla release. Fa eccezione `/kit:consegna`: quella skill legge i passi di questa e la sua conferma unica (passo 6) vale come sì per bump, tag, push del tag e GitHub release di quella consegna, quindi non si rifanno le domande; lanciata da sola, questa skill resta con un sì per passo.
 
 **Regole di riferimento:** `git-pr-rilascio.md`, «Rilascio», e `core.md` §5c. Prima di tutto leggi con `Read` il file `.claude/rules-optional/git-pr-rilascio.md` del progetto (se manca, quello del template), che contiene le regole di questa skill e non è caricato in automatico. Il tag è `X.Y.Z` senza `v`, annotato, e si crea solo su `main`: l'hook `guard-commands` lo impone già.
 
@@ -16,7 +16,7 @@ Rispondi in italiano. Una sola domanda per messaggio e attendi la risposta. Non 
 1. `git rev-parse --show-toplevel` e `git branch --show-current`. Se il repository non c'è, dillo e fermati.
 2. Leggi la versione dal file di versione indicato nel `CLAUDE.md` del progetto (sezione «File della versione e changelog»); se non è indicato, da `Directory.Build.props`. Se nemmeno quello esiste, chiedi con una domanda sola quale file contiene la versione.
 3. Cerca in `CHANGELOG.md` la voce `### Rilascio X.Y.Z` con la **versione esatta** da rilasciare (l'argomento di `bump`; per `tag` e `gh` la versione del file di versione), mai «l'ultima voce»: l'ordine del file non garantisce che la prima sia la più recente. Se la voce non c'è, dillo (con `bump` la scrivi al passo 3); se ce n'è più d'una con la stessa versione, fermati e chiedi.
-4. Riporta in tre righe: versione attuale, branch corrente, ultimo tag (`git tag --list --sort=-v:refname | head -1`).
+4. Riporta in tre righe: versione attuale, branch corrente, ultimo tag di rilascio (`git tag --list '[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1`: i tag di rilascio sono `X.Y.Z` senza `v`, e un filtro mancante metterebbe davanti i vecchi tag con `v`).
 
 ## Argomento `bump X.Y.Z` · commit di bump
 
