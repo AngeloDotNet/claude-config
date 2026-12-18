@@ -727,6 +727,23 @@ function checkOne(command, cwd, depth) {
 }
 
 import { regolaDaMotivo, registraBlocco } from "./lib/blocchi.mjs";
+
+// Cosa fare al posto del comando vietato, per le regole che non impostano un suggerimento proprio (blockHint).
+// Una regola nuova senza suggerimento ricade sul testo generico: il test «ogni blocco dice cosa fare» lo segnala.
+export const COSA_FARE = {
+  "git-add-ampio": "Aggiungi i file per nome con git add <file>, poi controlla git status e git diff --staged (git-flusso.md).",
+  "push-force": "Pubblica con un push normale; per annullare un commit già pubblicato usa git revert (git-flusso.md, «Sicurezza della cronologia»).",
+  "reset-hard": "Per annullare un commit usa git revert; per scartare un file indicato per nome usa git restore <file>.",
+  "clean-forzato": "Elenca prima i file con git clean -n e cancellali per nome, oppure chiedi all'utente di pulire.",
+  "scarto-modifiche": "Scarta un file indicato per nome con git restore <file>; lo scarto dell'intero albero lo decide l'utente.",
+  "stash-cancellazione": "Recupera con git stash apply e lascia lo stash dov'è: la cancellazione degli stash è dell'utente.",
+  "salto-hook-firma": "Correggi la causa del fallimento dell'hook o della firma e ricrea il commit, senza saltarli.",
+  "rm-ricorsivo": "Cancella i file per nome (rm <file>) oppure chiedi all'utente di rimuovere la cartella.",
+  "merge-main-develop": "main e develop si aggiornano solo con una PR (/kit:pr-develop o /kit:pr-main); per allinearli usa git pull --ff-only.",
+  "branch-protetto": "Cancella solo branch di lavoro (feature/, bugfix/, release/, hotfix/) con la PR già mergiata.",
+  "branch-remoto": "Cancella solo branch feature/, bugfix/, release/, hotfix/, dopo aver verificato con gh pr view che la PR sia MERGED.",
+};
+import { concludi, esitoPrevisto } from "./lib/esito.mjs";
 import { hooksSospesiDa } from "./lib/interruttore.mjs";
 
 let raw = "";
@@ -745,10 +762,9 @@ process.stdin.on("end", () => {
     process.exit(0);
   }
   if (reason) {
-    const tail = blockHint ?? "Le regole (core.md §6.11, git-flusso.md) vietano a Claude questa operazione: la esegue l'utente.";
-    process.stderr.write(`Bloccato dall'hook guard-commands: ${reason}. ${tail}\n`);
-    registraBlocco({ hook: "guard-commands", regola: regolaDaMotivo(reason), cwd });
-    process.exit(2);
+    const tail = blockHint ?? COSA_FARE[regolaDaMotivo(reason)] ?? "Le regole (core.md §6.11, git-flusso.md) vietano a Claude questa operazione: la esegue l'utente.";
+    registraBlocco({ hook: "guard-commands", regola: regolaDaMotivo(reason), esito: esitoPrevisto(raw), cwd });
+    concludi(`Bloccato dall'hook guard-commands: ${reason}. ${tail}`, raw);
   }
   process.exit(0);
 });

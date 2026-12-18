@@ -252,6 +252,7 @@ function blockingMessages(input, file) {
 }
 
 import { registraBlocco } from "./lib/blocchi.mjs";
+import { concludi, esitoPrevisto } from "./lib/esito.mjs";
 import { hooksSospesiDa } from "./lib/interruttore.mjs";
 
 let raw = "";
@@ -272,9 +273,8 @@ process.stdin.on("end", () => {
     process.exit(0);
   }
   if (messages.length) {
-    process.stderr.write(messages.join("\n") + "\n");
-    for (const regola of new Set(blockedRules)) registraBlocco({ hook: "guard-write", regola, cwd });
-    process.exit(2);
+    for (const regola of new Set(blockedRules)) registraBlocco({ hook: "guard-write", regola, esito: esitoPrevisto(raw), cwd });
+    concludi(messages.join("\n"), raw);
   }
   process.exit(0);
 });

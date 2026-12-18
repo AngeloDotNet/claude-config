@@ -11,6 +11,7 @@ import { projectKey } from "./rules.mjs";
 import { readConfig } from "./sito.mjs";
 
 const OFF_AMBIENTE = new Set(["off", "0", "false"]);
+const AVVISI_AMBIENTE = new Set(["avvisi", "warn"]);
 
 /** KIT_HOOKS vale off, 0 o false (senza distinguere le maiuscole). */
 export function sospesoDaAmbiente(env = process.env) {
@@ -34,6 +35,17 @@ export function sospesoDaConfigurazione(cwd, config = readConfig()) {
   return Boolean(voce && typeof voce === "object" && typeof voce.hooks === "string" && voce.hooks.trim().toLowerCase() === "off");
 }
 
+/** KIT_HOOKS vale avvisi o warn: i blocchi diventano avvisi. */
+export function avvisiDaAmbiente(env = process.env) {
+  return AVVISI_AMBIENTE.has(String(env.KIT_HOOKS ?? "").trim().toLowerCase());
+}
+
+/** La voce del progetto in `config` ha `"hooks": "avvisi"`. */
+export function avvisiDaConfigurazione(cwd, config = readConfig()) {
+  const voce = config?.[projectKey(radiceRepository(cwd))];
+  return Boolean(voce && typeof voce === "object" && typeof voce.hooks === "string" && AVVISI_AMBIENTE.has(voce.hooks.trim().toLowerCase()));
+}
+
 /** Gli hook del kit sono sospesi per la cartella `cwd`. */
 export function hooksSospesi(cwd = process.cwd(), { env = process.env, config } = {}) {
   try {
@@ -53,4 +65,26 @@ export function hooksSospesiDa(raw, opzioni) {
     // stdin non JSON: si usa la cartella corrente
   }
   return hooksSospesi(cwd, opzioni);
+}
+
+/** Modalità «solo avvisi» per `cwd`: i blocchi passano e diventano avvisi. Vale solo se gli hook non sono sospesi del tutto. */
+export function soloAvvisi(cwd = process.cwd(), { env = process.env, config } = {}) {
+  try {
+    if (hooksSospesi(cwd, { env, config })) return false;
+    return avvisiDaAmbiente(env) || avvisiDaConfigurazione(cwd, config ?? readConfig());
+  } catch {
+    return false;
+  }
+}
+
+/** Come `soloAvvisi`, con la cartella ricavata dal JSON letto su stdin dall'hook. */
+export function soloAvvisiDa(raw, opzioni) {
+  let cwd = process.cwd();
+  try {
+    const input = JSON.parse(raw);
+    if (typeof input?.cwd === "string" && input.cwd) cwd = input.cwd;
+  } catch {
+    // stdin non JSON: si usa la cartella corrente
+  }
+  return soloAvvisi(cwd, opzioni);
 }
