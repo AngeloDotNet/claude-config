@@ -11,7 +11,7 @@
     {
       "name": "kit",
       "source": "./plugins/kit",
-      "description": "Development rules for Claude Code, enforced by hooks: one question at a time, dangerous git commands and secrets blocked, quality warnings. Adds thirteen /kit:... commands for project start, commits, pull requests, releases, review and diagnosis. Works with any stack; rules and messages are in Italian.",
+      "description": "Development rules for Claude Code, enforced by hooks: one question at a time, dangerous git commands and secrets blocked, quality warnings. Adds fourteen /kit:... commands for project start, commits, pull requests, releases, review and diagnosis. Works with any stack; rules and messages are in Italian.",
       "category": "development"
     }
   ]
