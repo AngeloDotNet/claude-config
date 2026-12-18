@@ -4,7 +4,7 @@
 // davvero, il comando lo esegue l'utente (prefisso "!") oppure si disattiva l'hook.
 // Sempre bloccati: git push --force (e varianti), cancellazione di branch remoti che non siano di lavoro
 // (consentita solo per feature/, bugfix/, release/, hotfix/: mai main, develop o altro; la conferma dell'utente
-// non è verificabile dall'hook ed è una regola scritta, vedi pr-main passo 10),
+// non è verificabile dall'hook ed è una regola scritta, vedi /kit:pr, passo 10),
 // git reset --hard, git clean -f, git checkout -f e lo scarto delle modifiche sull'intero albero
 // (git checkout -- . / git restore . senza --staged; un file indicato per nome resta consentito), git stash drop/clear,
 // git merge su main o develop (salvo --ff-only e la chiusura di un merge in corso),
@@ -389,7 +389,7 @@ function analyzePushTarget(rest, dir) {
   const blocked = (name) => {
     blockHint =
       "main e develop si aggiornano solo con una pull request (git-flusso.md): pubblica il branch di lavoro e apri la PR " +
-      "(/kit:pr-develop o /kit:pr-main). Il push di develop appena creato lo fa l'utente.";
+      "(/kit:pr develop o /kit:pr main). Il push di develop appena creato lo fa l'utente.";
     return `git push verso "${name}" (main e develop si aggiornano solo con una PR, git-flusso.md)`;
   };
   if (rest.some((t) => !t.quoted && t.text === "--all")) return blocked("tutti i branch (--all)");
@@ -469,7 +469,7 @@ function analyzeGit(allArgs, cwd) {
         if (refs.length > 0 && refs.every((r) => WORK_BRANCH.test(r))) return null;
         blockHint =
           "Si cancellano solo branch remoti di lavoro (feature/, bugfix/, release/, hotfix/), mai main o develop, e solo dopo la " +
-          "conferma dell'utente (pr-main, passo 10).";
+          "conferma dell'utente (/kit:pr pulizia, passo 10).";
         return "cancellazione di un branch remoto non ammesso (git push --delete o :branch)";
       }
       return analyzePushTarget(rest, dir);
@@ -739,7 +739,7 @@ export const COSA_FARE = {
   "stash-cancellazione": "Recupera con git stash apply e lascia lo stash dov'è: la cancellazione degli stash è dell'utente.",
   "salto-hook-firma": "Correggi la causa del fallimento dell'hook o della firma e ricrea il commit, senza saltarli.",
   "rm-ricorsivo": "Cancella i file per nome (rm <file>) oppure chiedi all'utente di rimuovere la cartella.",
-  "merge-main-develop": "main e develop si aggiornano solo con una PR (/kit:pr-develop o /kit:pr-main); per allinearli usa git pull --ff-only.",
+  "merge-main-develop": "main e develop si aggiornano solo con una PR (/kit:pr develop o /kit:pr main); per allinearli usa git pull --ff-only.",
   "branch-protetto": "Cancella solo branch di lavoro (feature/, bugfix/, release/, hotfix/) con la PR già mergiata.",
   "branch-remoto": "Cancella solo branch feature/, bugfix/, release/, hotfix/, dopo aver verificato con gh pr view che la PR sia MERGED.",
 };

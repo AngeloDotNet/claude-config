@@ -13,7 +13,7 @@ const skills = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "sk
 const dirs = readdirSync(skills).filter((n) => statSync(path.join(skills, n)).isDirectory());
 
 test("ogni cartella di skills/ ha un SKILL.md con frontmatter description", () => {
-  assert.equal(dirs.length, 16, `attese 16 skill, trovate ${dirs.length}: ${dirs.join(", ")}`);
+  assert.equal(dirs.length, 15, `attese 15 skill, trovate ${dirs.length}: ${dirs.join(", ")}`);
   for (const d of dirs) {
     const file = path.join(skills, d, "SKILL.md");
     assert.ok(existsSync(file), `manca SKILL.md in ${d}`);
@@ -63,8 +63,14 @@ test("buongiorno e buonasera: lo stato di git arriva con l'iniezione, prima dei 
   }
 });
 
-test("pr-develop e pr-main: nessuna iniezione di comandi nel passo 0", () => {
-  for (const nome of ["pr-develop", "pr-main"]) {
-    assert.ok(!readFileSync(path.join(skills, nome, "SKILL.md"), "utf8").includes("```!"), `${nome}: il passo 0 ha rami condizionali`);
+test("pr: nessuna iniezione di comandi nel passo 0", () => {
+  assert.ok(!readFileSync(path.join(skills, "pr", "SKILL.md"), "utf8").includes("```!"), "pr: il passo 0 ha rami condizionali");
+});
+
+test("pr: resta lanciabile da Claude (per develop), le vecchie skill non esistono più", () => {
+  const testo = readFileSync(path.join(skills, "pr", "SKILL.md"), "utf8");
+  assert.ok(!/^disable-model-invocation:/m.test(testo), "pr deve poter essere lanciata da Claude con develop");
+  for (const vecchia of ["pr-develop", "pr-main"]) {
+    assert.ok(!existsSync(path.join(skills, vecchia)), `${vecchia} è stata unita in pr`);
   }
 });
