@@ -4,6 +4,40 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-18
 
+### Descrizione del marketplace e del plugin in inglese
+**Perché:** la descrizione era in italiano e non diceva a chi non conosce il kit cosa fa (issue #258, passo #288; padre #257).
+**Cosa:** testo inglese per il marketplace e per il plugin `kit`: regole applicate da hook, tredici comandi `/kit:...`, uso con qualsiasi stack, regole e messaggi in italiano.
+**Dove:** `.claude-plugin/marketplace.json`, `plugins/kit/.claude-plugin/plugin.json`.
+**Verifica:** i due JSON si leggono con `JSON.parse`; `node --test "plugins/kit/tests/*.test.mjs"`: 413/413 passati, 0 falliti. Il numero tredici corrisponde alle cartelle in `plugins/kit/skills`.
+
+### SECURITY.md, CONTRIBUTING.md e modelli di issue e PR
+**Perché:** un utente esterno non sapeva come segnalare una falla né come contribuire (issue #258, passo #287; padre #257).
+**Cosa:** `SECURITY.md` (reporting privato di GitHub, nessuna email; nessun tempo di risposta garantito, scelta dell'utente), `CONTRIBUTING.md` (git flow, Conventional Commits, test, PR verso `develop`), modelli di issue (bug, idea, collegamento alla segnalazione privata) e modello di PR; tutti bilingui IT+EN.
+**Dove:** `SECURITY.md`, `CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/{bug,feature}.yml`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/pull_request_template.md`.
+**Verifica:** i file YAML non contengono tabulazioni; la validazione dello schema dei modelli di GitHub non è stata eseguita (nessuno strumento disponibile in locale). Nessun file di codice toccato, quindi i test del plugin non sono stati rilanciati.
+**Note:** il link di segnalazione privata funziona solo dopo che l'utente attiva «Private vulnerability reporting» nelle impostazioni del repository.
+
+### Pagine «uso» e «funzionamento» della wiki portate in `docs/`
+**Perché:** chi installa il kit dipendeva da una wiki servita solo in HTTP e fuori dal repository per capire quale caso è il suo e come lavora Claude (issue #258, passo #286; padre #257). Decisione dell'utente: solo `docs/`, niente GitHub Pages; pagine «essenziali» `uso` e `funzionamento`.
+**Cosa:** `docs/uso.md` e `docs/funzionamento.md` (testo della wiki, senza intestazione Docusaurus, in italiano); i link interni puntano a `README.it.md` e `docs/installazione.it.md` al posto delle pagine della wiki che non sono state portate. I README rimandano alle due pagine locali; `homepage` di `plugin.json` ora è il repository su GitHub (HTTPS); il commento HTML nei README dice quali pagine sono nel repository e quali restano nella wiki.
+**Dove:** `docs/uso.md`, `docs/funzionamento.md`, `README.md`, `README.it.md`, `plugins/kit/.claude-plugin/plugin.json`.
+**Verifica:** i link relativi di README e `docs/` toccati sono tutti risolti (script locale); `plugin.json` è JSON valido; nessun percorso assoluto né dato personale nelle due pagine (`grep`); `node --test "plugins/kit/tests/*.test.mjs"`: 413/413 passati, 0 falliti.
+**Note:** restano sulla wiki `intro`, `contenuto`, `plugin` e `manutenzione` (collegate dal README in HTTP) e la wiki non è stata modificata; il link a «Integrazione GitHub» di `docs/uso.md` ora punta a `git-flusso.md` e le ancore della wiki sul plugin sono state sostituite con `docs/installazione.it.md`.
+
+### Sezione «cosa ottieni in 5 minuti» e ingresso «solo Git» nel README
+**Perché:** il README spiegava come installare ma non cosa si ottiene, né che il kit si può usare anche fuori da .NET e Angular (issue #258, passo #285; padre #257).
+**Cosa:** nuova sezione, in inglese e in italiano, con tre esempi reali (`git push --force` bloccato da `guard-commands`, `/kit:buongiorno`, `/kit:avvia-progetto`) e un sottoparagrafo sulla modalità «solo Git» come ingresso per altri stack, con i moduli che copia e il requisito del repository remoto.
+**Dove:** `README.md`, `README.it.md`.
+**Verifica:** il messaggio di blocco è l'output reale dell'hook (`guard-commands.mjs` lanciato su un `git push --force` simulato: uscita 2); il comportamento di `buongiorno` e `avvia-progetto` è riletto dai rispettivi `SKILL.md` e da `avvio-progetto.md`; `refs.test.mjs` e `sito.test.mjs`: 28/28; `git diff --check` pulito. La suite intera non è stata rieseguita: sono cambiati solo due file Markdown.
+**Note:** gli esempi di `/kit:buongiorno` e `/kit:avvia-progetto` descrivono cosa fanno, non riportano un output registrato.
+
+### README e guida di installazione in inglese e in italiano
+**Perché:** chi non legge l'italiano non poteva usare il punto d'ingresso del kit (issue #258, passo #284; padre #257).
+**Cosa:** `README.md` e `docs/installazione.md` ora in inglese, con nota che regole, messaggi del plugin e il resto di `docs/` sono in italiano; il testo italiano è in `README.it.md` e `docs/installazione.it.md`, con rimando reciproco tra le due lingue. I link di `docs/migrazione.md` e `docs/plugin.md` puntano alla guida italiana.
+**Dove:** `README.md`, `README.it.md`, `docs/installazione.md`, `docs/installazione.it.md`, `docs/migrazione.md`, `docs/plugin.md`.
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs"`: 413/413; `git diff --check` pulito; ancore e link relativi controllati con `grep`. La traduzione inglese non è stata riletta da un madrelingua.
+**Note:** i link alla wiki (HTTP) restano: li sistema il passo #286. Il messaggio di `diagnosi.mjs` cita ancora «Cartella del template» (titolo italiano): il rimando è al percorso `docs/installazione.md`, ora in inglese.
+
 ### Test del plugin su Linux, Windows e macOS in CI
 **Perché:** il kit è provato solo su Windows 11 e il `README.md` dichiara macOS e Linux «non provati»; il workflow `plugin-tests.yml` girava solo su `ubuntu-latest`.
 **Cosa:** matrice `ubuntu-latest`, `windows-latest` e `macos-latest` con `fail-fast: false`, così l'esito di ogni sistema resta leggibile; il passo dei test usa `shell: bash` per espandere il glob allo stesso modo su tutti i sistemi.
