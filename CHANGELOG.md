@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-18
 
+### Sezione «cosa ottieni in 5 minuti» e ingresso «solo Git» nel README
+**Perché:** il README spiegava come installare ma non cosa si ottiene, né che il kit si può usare anche fuori da .NET e Angular (issue #258, passo #285; padre #257).
+**Cosa:** nuova sezione, in inglese e in italiano, con tre esempi reali (`git push --force` bloccato da `guard-commands`, `/kit:buongiorno`, `/kit:avvia-progetto`) e un sottoparagrafo sulla modalità «solo Git» come ingresso per altri stack, con i moduli che copia e il requisito del repository remoto.
+**Dove:** `README.md`, `README.it.md`.
+**Verifica:** il messaggio di blocco è l'output reale dell'hook (`guard-commands.mjs` lanciato su un `git push --force` simulato: uscita 2); il comportamento di `buongiorno` e `avvia-progetto` è riletto dai rispettivi `SKILL.md` e da `avvio-progetto.md`; `refs.test.mjs` e `sito.test.mjs`: 28/28; `git diff --check` pulito. La suite intera non è stata rieseguita: sono cambiati solo due file Markdown.
+**Note:** gli esempi di `/kit:buongiorno` e `/kit:avvia-progetto` descrivono cosa fanno, non riportano un output registrato.
+
 ### README e guida di installazione in inglese e in italiano
 **Perché:** chi non legge l'italiano non poteva usare il punto d'ingresso del kit (issue #258, passo #284; padre #257).
 **Cosa:** `README.md` e `docs/installazione.md` ora in inglese, con nota che regole, messaggi del plugin e il resto di `docs/` sono in italiano; il testo italiano è in `README.it.md` e `docs/installazione.it.md`, con rimando reciproco tra le due lingue. I link di `docs/migrazione.md` e `docs/plugin.md` puntano alla guida italiana.
