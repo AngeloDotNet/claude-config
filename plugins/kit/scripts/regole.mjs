@@ -23,7 +23,8 @@ import { readJson } from "./lib/io.mjs";
 import { APPLICABILITA, DETAIL, EXTRA, MANIFEST, PROFILES, REFERENCE, RULES, ROOT_FILES, PROFILE_VALUE, expectedFolder, isManagedModule, modulo } from "./lib/layout.mjs";
 
 
-const PLACEHOLDER = "[strutturato (default) | standard | mini]";
+// Il segnaposto del CLAUDE.md modello: quello attuale e quello delle versioni precedenti (progetti copiati prima dell'ADR 0015).
+const PLACEHOLDERS = ["[standard (consigliato per i progetti nuovi) | strutturato | mini]", "[strutturato (default) | standard | mini]"];
 
 class UserError extends Error {}
 const fail = (message) => {
@@ -169,7 +170,8 @@ function withProfile(text, profile) {
     if (declared !== profile) fail(`il CLAUDE.md dichiara già il Profilo «${declared}»: non lo cambio in «${profile}»`);
     return null;
   }
-  if (text.includes(PLACEHOLDER)) return text.replace(PLACEHOLDER, profile);
+  const segnaposto = PLACEHOLDERS.find((p) => text.includes(p));
+  if (segnaposto) return text.replace(segnaposto, profile);
   const eol = text.includes("\r\n") ? "\r\n" : "\n";
   const line = `- **Profilo:** ${profile}`;
   if (/^.*Profilo:.*$/m.test(text)) return text.replace(/^[^\r\n]*Profilo:[^\r\n]*/m, () => line);

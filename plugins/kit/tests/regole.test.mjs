@@ -56,7 +56,7 @@ test("solo Git: copia i moduli previsti, senza profilo né docker; git-pr-rilasc
     assert.equal(r.code, 0, r.err);
     assert.deepEqual(names(dir, ".claude", "rules"), sorted(["core", "lavoro", "git-flusso", "workflow"]));
     assert.deepEqual(names(dir, ".claude", "rules-optional"), ["git-pr-rilascio"]);
-    assert.match(read(dir, "CLAUDE.md"), /\*\*Profilo:\*\* \[strutturato/);
+    assert.match(read(dir, "CLAUDE.md"), /\*\*Profilo:\*\* \[standard/);
     assert.ok(existsSync(path.join(dir, "_template", "avvio-progetto.md")));
     assert.ok(existsSync(path.join(dir, "_template", "ci", "ci.yml")));
   });
