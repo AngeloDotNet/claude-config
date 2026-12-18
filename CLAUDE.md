@@ -8,6 +8,9 @@ In modalità "solo Git" (progetto esistente) restano solo le sezioni "Regole", "
 Questo file PREVALE sulle regole globali in caso di conflitto. Tienilo breve: solo ciò che è specifico del progetto.
 -->
 
+## Scheda di avvio (compila questi, il resto viene dopo)
+Per iniziare bastano otto campi, tutti più sotto: Profilo, Scopo, Tipo e Stato (sezione «Progetto»); Architettura backend e Database (sezione «Scelte architetturali»); i comandi di build e di test (sezione «Comandi»); Branch principale (sezione «Git»). Ogni altro campo con la dicitura «chiesto, non presunto» resta a segnaposto finché il lavoro non lo rende rilevante: allora Claude lo chiede, una domanda alla volta, e scrive la risposta qui. Un campo a segnaposto non è un errore.
+
 ## Regola inviolabile (prevale su tutto, sempre attiva)
 Nel dubbio Claude **non decide in autonomia**: pone **una sola domanda alla volta** e **attende la risposta**, anche in plan mode e con `AskUserQuestion` (una domanda per chiamata). Il testo completo, con le eccezioni, è in `core.md` (sezione in testa e §6, punto 5), che prevale su questo riepilogo solo per i dettagli.
 

@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-18
 
+### Scheda di avvio in testa al CLAUDE.md modello
+**Perché:** il `CLAUDE.md` modello ha 92 campi e circa 20 KB, e chi lo copia non sa da dove cominciare (issue #261; padre #257). Opzione scelta dall'utente: una scheda di otto campi, senza spostare nulla.
+**Cosa:** nuova sezione «Scheda di avvio» prima della «Regola inviolabile»: elenca gli otto campi da compilare subito (Profilo, Scopo, Tipo, Stato, Architettura backend, Database, comandi di build e di test, Branch principale) e dice che ogni altro campo «chiesto, non presunto» resta a segnaposto finché non serve, quando Claude lo chiede una domanda alla volta. La scheda rimanda ai campi esistenti e non ne crea di nuovi, quindi il campo «Profilo» resta uno solo.
+**Dove:** `CLAUDE.md`, `plugins/kit/tests/claude-md.test.mjs`.
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs" _template/ci/*.test.mjs`: 473/473 passati, 0 falliti.
+**Note:** restano da fare, nella #261, la dieta delle regole (spostare in `paths:` o `rules-optional` ciò che serve di rado, con controllo di budget in CI). Il `CLAUDE.md` non fa parte delle regole misurate da `misura.mjs`.
+
 ### Profilo `standard` consigliato per i progetti nuovi
 **Perché:** chi scarica il kit per un progetto nuovo si trovava `strutturato` come default, il profilo più pesante (circa 91.500 caratteri di regole sempre caricate contro 49.000 dello `standard`) (issue #261; padre #257). Decisione dell'utente, registrata nell'ADR 0015.
 **Cosa:** la domanda sul profilo (`avvio-progetto.md`, `/kit:regole`) propone `standard` come consigliato, con `strutturato` indicato per i progetti già avviati o con ASVS, threat model e alert; la scelta resta dell'utente. Il segnaposto del `CLAUDE.md` modello diventa `[standard (consigliato per i progetti nuovi) | strutturato | mini]`; `regole.mjs` riconosce anche il segnaposto precedente. Un progetto senza riga «Profilo» vale ancora `strutturato` e nessun progetto esistente cambia.
