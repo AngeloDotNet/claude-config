@@ -136,7 +136,7 @@ describe("script", () => {
 
   test("senza template stampa l'errore ed esce con 0", () => {
     const a = ambiente();
-    const r = spawnSync(process.execPath, [path.join(scripts, "eject.mjs"), a.progetto], { encoding: "utf8", env: { ...process.env, KIT_CONFIG_TEMPLATE_DIR: "", USERPROFILE: a.home, HOME: a.home } });
+    const r = spawnSync(process.execPath, [path.join(scripts, "eject.mjs"), a.progetto], { encoding: "utf8", env: { ...process.env, KIT_CONFIG_TEMPLATE_DIR: "", CLAUDE_PLUGIN_ROOT: a.home, USERPROFILE: a.home, HOME: a.home } });
     assert.equal(r.status, 0);
     assert.match(r.stdout, /Eject non riuscito: serve il template/);
   });
