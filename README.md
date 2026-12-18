@@ -37,7 +37,7 @@ The Git-only mode is the entry point for **any other stack**. It copies only the
 ## Documentation
 
 <!--
-The documentation lives on the site [wiki.aepserver.it](http://wiki.aepserver.it/claude-config/intro) (sources in the `docs/claude-config` folder of the `wiki` repository). The site is served over HTTP; HTTPS will be added later.
+The pages `uso` and `funzionamento` of the wiki are ported to `docs/`. The other pages (`intro`, `contenuto`, `plugin`, `manutenzione`) stay on the wiki [wiki.aepserver.it](http://wiki.aepserver.it/claude-config/intro), served over HTTP only (HTTPS will be added later; sources in the `docs/claude-config` folder of the `wiki` repository).
 -->
 
 All documentation pages below are in Italian.
@@ -46,8 +46,8 @@ All documentation pages below are in Italian.
 |---|---|
 | [What it contains](http://wiki.aepserver.it/claude-config/contenuto) | Repository structure, rule modules, the `_template/` folder and the plugin |
 | [`kit` plugin](http://wiki.aepserver.it/claude-config/plugin) | Custom hooks (single question, forbidden commands, updated rules) and `/kit:...` commands: installation, update, migration |
-| [How to use it, in detail](http://wiki.aepserver.it/claude-config/uso) | Which case is yours (new project, existing without rules, existing with rules), the template as a separate folder, `/kit:regole`, modules to keep by project type |
-| [How it works](http://wiki.aepserver.it/claude-config/funzionamento) | How rules are loaded, exceptions, what Claude asks and what it does on its own |
+| [How to use it, in detail](docs/uso.md) (Italian) | Which case is yours (new project, existing without rules, existing with rules), the template as a separate folder, `/kit:regole`, modules to keep by project type |
+| [How it works](docs/funzionamento.md) | How rules are loaded, exceptions, what Claude asks and what it does on its own |
 | [Maintenance](http://wiki.aepserver.it/claude-config/manutenzione) | Periodic checks, troubleshooting, open points, updating the template |
 
 The full documentation is available [here](http://wiki.aepserver.it/claude-config/intro).
@@ -64,7 +64,7 @@ In the repository: [installation, update and troubleshooting](docs/installazione
 
 ## How to use it, in brief
 
-The rules are not "installed": they are **copied into the project** and Claude Code reads them by itself. For a new project, with the `kit` plugin, open Claude Code in the project folder and run `/kit:avvia-progetto` (without the plugin, in the copy of the template write *"Avvia un nuovo progetto"*); for the other cases (existing project, Git-only rules, update) see [How to use it, in detail](http://wiki.aepserver.it/claude-config/uso).
+The rules are not "installed": they are **copied into the project** and Claude Code reads them by itself. For a new project, with the `kit` plugin, open Claude Code in the project folder and run `/kit:avvia-progetto` (without the plugin, in the copy of the template write *"Avvia un nuovo progetto"*); for the other cases (existing project, Git-only rules, update) see [How to use it, in detail](docs/uso.md) (Italian).
 
 The [`kit` plugin](http://wiki.aepserver.it/claude-config/plugin) makes the prohibitions technical (for example `push --force`, `reset --hard`, `--no-verify`) and enforces the single-question rule; it is installed once per machine:
 

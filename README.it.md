@@ -36,15 +36,15 @@ La modalità solo Git è l'ingresso per **qualsiasi altro stack**. Copia solo le
 ## Documentazione
 
 <!--
-La documentazione è nel sito [wiki.aepserver.it](http://wiki.aepserver.it/claude-config/intro) (sorgenti nella cartella `docs/claude-config` del repository `wiki`). Il sito è servito in HTTP; HTTPS verrà aggiunto in seguito.
+Le pagine `uso` e `funzionamento` della wiki sono portate in `docs/`. Le altre (`intro`, `contenuto`, `plugin`, `manutenzione`) restano nella wiki [wiki.aepserver.it](http://wiki.aepserver.it/claude-config/intro), servita solo in HTTP (HTTPS verrà aggiunto in seguito; sorgenti nella cartella `docs/claude-config` del repository `wiki`).
 -->
 
 | Documento | Contenuto |
 |---|---|
 | [Cosa contiene](http://wiki.aepserver.it/claude-config/contenuto) | Struttura del repository, moduli delle regole, cartella `_template/` e plugin |
 | [Plugin `kit`](http://wiki.aepserver.it/claude-config/plugin) | Hook personali (domanda unica, comandi vietati, regole aggiornate) e comandi `/kit:...`: installazione, aggiornamento, migrazione |
-| [Come si usa, nei dettagli](http://wiki.aepserver.it/claude-config/uso) | Quale caso è il tuo (progetto nuovo, esistente senza regole, esistente con regole), il template come cartella a parte, `/kit:regole`, moduli da tenere per tipo di progetto |
-| [Come funziona](http://wiki.aepserver.it/claude-config/funzionamento) | Caricamento delle regole, deroghe, cosa chiede Claude e cosa fa da solo |
+| [Come si usa, nei dettagli](docs/uso.md) | Quale caso è il tuo (progetto nuovo, esistente senza regole, esistente con regole), il template come cartella a parte, `/kit:regole`, moduli da tenere per tipo di progetto |
+| [Come funziona](docs/funzionamento.md) | Caricamento delle regole, deroghe, cosa chiede Claude e cosa fa da solo |
 | [Manutenzione](http://wiki.aepserver.it/claude-config/manutenzione) | Verifiche periodiche, risoluzione dei problemi, punti aperti, aggiornamento del template |
 
 La documentazione completa è disponibile [qui](http://wiki.aepserver.it/claude-config/intro)
@@ -61,7 +61,7 @@ Nel repository: [installazione, aggiornamento e problemi](docs/installazione.it.
 
 ## Come si usa, in breve
 
-Le regole non si "installano": si **copiano nel progetto** e Claude Code le legge da solo. Per un progetto nuovo, con il plugin `kit`, apri Claude Code nella cartella del progetto e lancia `/kit:avvia-progetto` (senza plugin, nella copia del template scrivi *"Avvia un nuovo progetto"*); negli altri casi (progetto esistente, solo regole Git, aggiornamento) vedi [Come si usa, nei dettagli](http://wiki.aepserver.it/claude-config/uso).
+Le regole non si "installano": si **copiano nel progetto** e Claude Code le legge da solo. Per un progetto nuovo, con il plugin `kit`, apri Claude Code nella cartella del progetto e lancia `/kit:avvia-progetto` (senza plugin, nella copia del template scrivi *"Avvia un nuovo progetto"*); negli altri casi (progetto esistente, solo regole Git, aggiornamento) vedi [Come si usa, nei dettagli](docs/uso.md).
 
 Il [plugin `kit`](http://wiki.aepserver.it/claude-config/plugin) rende tecnici i divieti (per esempio `push --force`, `reset --hard`, `--no-verify`) e la regola della domanda unica; si installa una volta per macchina:
 
