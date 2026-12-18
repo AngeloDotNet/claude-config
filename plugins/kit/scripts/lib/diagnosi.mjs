@@ -13,6 +13,7 @@ import { pluginRoot, pluginVersion } from "./plugin-version.mjs";
 import { projectKey } from "./rules.mjs";
 import { configFile, readConfig } from "./sito.mjs";
 import { compareVersions, ruleVersion, templateDir } from "./template.mjs";
+import { SOGLIE, stimaToken } from "./misura.mjs";
 import { kitRoot, projectProfile } from "./text.mjs";
 
 /** Riga della GitHub CLI nel CLAUDE.md: stessa espressione di guard-commands.mjs (un test le tiene allineate). */
@@ -113,11 +114,28 @@ function controlliTemplate(template, installata) {
   return righe;
 }
 
+/**
+ * Peso delle regole del progetto rispetto alle soglie del kit (`lib/misura.mjs`, calcolate sul caso più pesante del profilo:
+ * fullstack con sicurezza estesa). I token sono una stima (caratteri / 4). Sopra soglia è un avviso: per il resto il progetto
+ * ha regole proprie o moduli in più, e conviene spostarne qualcuno in .claude/rules-optional.
+ */
+export function controlloPeso(caratteri, profilo) {
+  const sogliaSempre = SOGLIE.sempre[profilo] ?? SOGLIE.sempre.strutturato;
+  const testo = `sempre in contesto ${caratteri.sempre} caratteri (~${stimaToken(caratteri.sempre)} token, soglia del profilo ${profilo}: ${sogliaSempre}); sui file corrispondenti ${caratteri.conPaths} (~${stimaToken(caratteri.conPaths)} token, soglia ${SOGLIE.conPaths})`;
+  const sopra = [];
+  if (caratteri.sempre > sogliaSempre) sopra.push("le regole sempre caricate");
+  if (caratteri.conPaths > SOGLIE.conPaths) sopra.push("quelle con paths");
+  return sopra.length
+    ? riga(AVVISO, "Peso delle regole", `${testo}: superata la soglia per ${sopra.join(" e ")}. più regole si caricano, meno contesto resta al lavoro: sposta i moduli che non servono in .claude/rules-optional o accorcia le regole proprie`)
+    : riga(OK, "Peso delle regole", testo);
+}
+
 /** Elenco dei moduli di .claude/rules: sempre in contesto (senza `paths:`) e caricati sui file (con `paths:`). */
 function moduli(root) {
   const dir = path.join(root, RULES);
   const sempre = [];
   const conPaths = [];
+  const caratteri = { sempre: 0, conPaths: 0 };
   for (const nome of existsSync(dir) ? readdirSync(dir).sort() : []) {
     if (!nome.endsWith(".md")) continue;
     let testo = "";
@@ -127,11 +145,13 @@ function moduli(root) {
       continue;
     }
     const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(testo);
-    (frontmatter && /^paths:/m.test(frontmatter[1]) ? conPaths : sempre).push(nome.replace(/\.md$/, ""));
+    const conPath = Boolean(frontmatter && /^paths:/m.test(frontmatter[1]));
+    (conPath ? conPaths : sempre).push(nome.replace(/\.md$/, ""));
+    caratteri[conPath ? "conPaths" : "sempre"] += testo.replace(/\r\n/g, "\n").length;
   }
   const extraDir = path.join(root, EXTRA);
   const opzionali = existsSync(extraDir) ? readdirSync(extraDir).filter((n) => n.endsWith(".md")).length : 0;
-  return { sempre, conPaths, opzionali };
+  return { sempre, conPaths, opzionali, caratteri };
 }
 
 function controlliProgetto(cwd, template) {
@@ -156,6 +176,7 @@ function controlliProgetto(cwd, template) {
       `${m.sempre.length + m.conPaths.length} in .claude/rules; sempre in contesto: ${m.sempre.join(", ") || "nessuno"}; sui file corrispondenti (paths): ${m.conPaths.join(", ") || "nessuno"}; ${m.opzionali} in .claude/rules-optional (non caricati)`,
     ),
   );
+  righe.push(controlloPeso(m.caratteri, projectProfile(root)));
   if (template && existsSync(path.join(template, RULES, "core.md"))) {
     const nostra = ruleVersion(path.join(root, RULES, "core.md"));
     const loro = ruleVersion(path.join(template, RULES, "core.md"));
