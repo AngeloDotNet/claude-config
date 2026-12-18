@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-18
 
+### Nuovo comando /kit:stato
+**Perché:** per sapere a che punto è il progetto servivano più comandi (`git status`, `gh issue list`, il `CLAUDE.md`); la funzione era opt-in nella #264, richiesta dall'utente (issue #296; padre #264, nonno #257).
+**Cosa:** skill di sola lettura che stampa profilo, branch (allineamento al remoto, file modificati), issue padre aperta con sub-issue chiuse e prossima sub-issue. Le issue si leggono solo se il `CLAUDE.md` dichiara la GitHub CLI; senza, indica il piano locale se esiste. Script deterministico, modello `haiku`.
+**Dove:** `plugins/kit/skills/stato/SKILL.md`, `plugins/kit/scripts/stato.mjs`, `plugins/kit/scripts/lib/stato.mjs`, `plugins/kit/tests/stato.test.mjs`, conteggio in `skills-layout.test.mjs`; `docs/skill.md`, `README.md`, `README.it.md`, descrizioni di `plugin.json` e `marketplace.json` (da tredici a quattordici comandi).
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs"`: 444/444 passati, 0 falliti; `node plugins/kit/scripts/stato.mjs` eseguito sul repository.
+**Note:** la skill non è stata provata con uno scenario in una sessione reale (la prova delle skill è fuori dal perimetro scelto per la #264); lo script sì, sul repository stesso.
+
 ### Fonti riverificate: PrimeNG, OpenTelemetry, accessibilità, push
 **Perché:** quattro gruppi di fonti erano «non verificato» in `docs/fonti.md` dopo la lettura del 2026-12-16 (issue #273; padre #257).
 **Cosa:** lette il 2026-12-18 e registrate con la data: chiave del nonce CSP di PrimeNG (`csp: { nonce }`, dal ramo `master`), variabili OTLP, `Meter` e log di OpenTelemetry .NET, tecniche PDF (nota WCAG 2.0) ed Excel, costo di FCM, articolo WebKit su Web Push, README di `capacitor-updater` (MPL-2.0). Le righe che restano incomplete sono state ridotte a ciò che manca davvero: chiave nel pacchetto 22.1.6, `IncludeFormattedMessage` e `AddOtlpExporter`, PDF secondo WCAG 2.2 e RTL (CDK Bidi), APNs nativo e limiti delle PWA su iOS dopo il 2023, documentazione Capacitor (404). Nessuna regola è cambiata.
