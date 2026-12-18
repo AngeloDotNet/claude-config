@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-18
 
+### README e guida di installazione in inglese e in italiano
+**Perché:** chi non legge l'italiano non poteva usare il punto d'ingresso del kit (issue #258, passo #284; padre #257).
+**Cosa:** `README.md` e `docs/installazione.md` ora in inglese, con nota che regole, messaggi del plugin e il resto di `docs/` sono in italiano; il testo italiano è in `README.it.md` e `docs/installazione.it.md`, con rimando reciproco tra le due lingue. I link di `docs/migrazione.md` e `docs/plugin.md` puntano alla guida italiana.
+**Dove:** `README.md`, `README.it.md`, `docs/installazione.md`, `docs/installazione.it.md`, `docs/migrazione.md`, `docs/plugin.md`.
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs"`: 413/413; `git diff --check` pulito; ancore e link relativi controllati con `grep`. La traduzione inglese non è stata riletta da un madrelingua.
+**Note:** i link alla wiki (HTTP) restano: li sistema il passo #286. Il messaggio di `diagnosi.mjs` cita ancora «Cartella del template» (titolo italiano): il rimando è al percorso `docs/installazione.md`, ora in inglese.
+
 ### Test del plugin su Linux, Windows e macOS in CI
 **Perché:** il kit è provato solo su Windows 11 e il `README.md` dichiara macOS e Linux «non provati»; il workflow `plugin-tests.yml` girava solo su `ubuntu-latest`.
 **Cosa:** matrice `ubuntu-latest`, `windows-latest` e `macos-latest` con `fail-fast: false`, così l'esito di ogni sistema resta leggibile; il passo dei test usa `shell: bash` per espandere il glob allo stesso modo su tutti i sistemi.
