@@ -2,6 +2,15 @@
 
 Registro delle modifiche alle regole del template: un titolo per giorno, con una sottosezione per intervento (cosa, dove e perché). Più recente in alto. Le voci più vecchie di sette giorni sono archiviate in `docs/changelog/` (un file per mese).
 
+## 2026-12-18
+
+### Test del plugin su Linux, Windows e macOS in CI
+**Perché:** il kit è provato solo su Windows 11 e il `README.md` dichiara macOS e Linux «non provati»; il workflow `plugin-tests.yml` girava solo su `ubuntu-latest`.
+**Cosa:** matrice `ubuntu-latest`, `windows-latest` e `macos-latest` con `fail-fast: false`, così l'esito di ogni sistema resta leggibile; il passo dei test usa `shell: bash` per espandere il glob allo stesso modo su tutti i sistemi.
+**Dove:** `.github/workflows/plugin-tests.yml`. Issue #260 (parte di #257).
+**Verifica:** non eseguito su GitHub e YAML non validato con un parser (Python non disponibile in locale); `git diff --check` pulito. L'esito della CI lo legge l'utente.
+**Note:** la dichiarazione «macOS e Linux non provati» nel `README.md` resta invariata finché non ci sono esiti letti; copiare `ci.yml` e `pr-title.yml` nei progetti spetta all'utente.
+
 ## 2026-12-17
 
 ### Sette temi frontend in `/kit:revisione`, da Impeccable (Apache-2.0)
