@@ -1,5 +1,5 @@
 ---
-description: Revisione in sola lettura di un tema del progetto (accessi API, EF Core, GDPR, accessibilità, colori, localizzazione, test, regole del progetto, sicurezza). Propone, non modifica file. Si lancia solo su richiesta, con il tema come argomento.
+description: Revisione in sola lettura di un tema del progetto (accessi API, EF Core, GDPR, accessibilità, colori, localizzazione, critica di design, audit del frontend, rifinitura, casi limite, tipografia e layout, adattamento, testi dell'interfaccia, test, regole del progetto, sicurezza). Propone, non modifica file. Si lancia solo su richiesta, con il tema come argomento.
 model: sonnet
 argument-hint: <tema> [cartella-o-percorso]
 disable-model-invocation: true
@@ -17,6 +17,13 @@ Temi disponibili (ognuno ha la sua procedura nella cartella `temi/` di questa sk
 - `accessibilita-ui`: accessibilità dell'interfaccia rispetto a WCAG 2.2;
 - `colori-tema`: palette per i temi chiaro e scuro, con il contrasto misurato;
 - `localizzazione`: layout per testi tradotti più lunghi, RTL, ordine di lettura e zoom;
+- `critica-design`: giudizio di design di una pagina o di un flusso (gerarchia, carico cognitivo, euristiche di usabilità, persone);
+- `audit-frontend`: audit tecnico del frontend con punteggio per dimensione (accessibilità, prestazioni, token, adattamento, integrità);
+- `rifinitura`: ultimo controllo di una funzionalità frontend prima della PR (coerenza con il sistema, stati, percorso completo);
+- `casi-limite`: robustezza dell'interfaccia con dati estremi, errori, rete lenta, concorrenza, permessi e gesti interrotti;
+- `tipografia-layout`: gerarchia e scala dei caratteri, misura di lettura, ordine di lettura, raggruppamento e ritmo degli spazi;
+- `adattamento`: schermi, dispositivi e metodi di input (tocco, mouse, tastiera), punti di rottura e controlli personalizzati;
+- `testi-ui`: testi dell'interfaccia poco chiari (etichette, errori, stati vuoti, aiuti) con riscritture per ogni lingua supportata;
 - `qualita-test`: test che danno falsa sicurezza, fragili o duplicati, e test xUnit o Vitest proposti;
 - `review-regole`: codice contro le regole presenti in `.claude/rules/` del progetto;
 - `sicurezza`: voci di sicurezza della consegna (threat model, input ostili, fail closed, log e alert), con `/security-review`.
