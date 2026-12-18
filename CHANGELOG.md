@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-18
 
+### rilascio: l'ultimo tag riportato ignora i tag con prefisso v
+**Perché:** il passo 0 di `/kit:rilascio` riportava come ultimo tag `v1.11.0` invece di `3.10.0` (issue #320, trovata lavorando al piano #312).
+**Cosa:** causa radice: `git tag --list --sort=-v:refname` ordina per versione anche i vecchi tag con `v`, e `v1.11.0` passa davanti a `3.10.0`. Il comando ora filtra i tag di rilascio, `X.Y.Z` senza `v` (`git tag --list '[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname`), come già fa `/kit:consegna`. Nuovo test che fissa il filtro in `rilascio` e in `consegna`.
+**Dove:** `plugins/kit/skills/rilascio/SKILL.md`, `plugins/kit/tests/skills-layout.test.mjs`.
+**Verifica:** sul repository, il comando precedente dava `v1.11.0` e quello filtrato dà `3.10.0`; il test, sul testo già committato (comando non filtrato, nessun filtro), avrebbe fallito e ora passa.
+**Note:** nessuna modifica al comportamento del tag: riguarda solo la riga informativa del passo 0.
+
 ### Hook approve-cleanup: la pulizia dei branch si approva solo con la PR mergiata
 **Perché:** la cancellazione dei branch di lavoro chiedeva conferma a ogni comando, ma la regola «solo se la PR è `MERGED`» era scritta e nessun controllo la applicava (issue #312, passo 4: #316). Un'allowlist dei permessi sui comandi di cancellazione avrebbe tolto le conferme anche dove la PR non è mergiata, quindi serve un controllo che guardi lo stato reale.
 **Cosa:** nuovo hook `PreToolUse` su Bash e PowerShell (`scripts/approve-cleanup.mjs`, logica in `scripts/lib/approva-pulizia.mjs`, registrato in `hooks/hooks.json` accanto a `guard-commands`). Riconosce solo un comando semplice, `git branch -d/-D` o `git push origin --delete` (anche `:branch`), su branch di lavoro (al più cinque), senza concatenazioni, virgolette, sostituzioni o opzioni globali; tutto il resto non riceve nessuna decisione. Per ogni branch chiede a `gh` le PR e risponde `allow` solo se esiste una PR `MERGED` verso `develop` o `main`, nessuna PR è aperta e il branch punta al commit della PR o a un suo antenato (un nome riusato dopo il merge, con commit nuovi, non si cancella da solo). Negli altri casi risponde `ask`, con il motivo: PR aperta o assente, `gh` non raggiungibile, branch non trovato, commit successivi. Non risponde mai `deny` e non sostituisce `guard-commands`: un blocco con uscita 2 vale come `deny`, che prevale su `allow`. Interruttore `KIT_HOOKS=off` rispettato. `pr` (passo 10c) dice di non aggirare una richiesta di conferma dell'hook. Fonte e parti non verificate in `docs/fonti.md`.

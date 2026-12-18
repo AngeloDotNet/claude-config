@@ -88,6 +88,14 @@ test("consegna: le skill che chiama conoscono l'eccezione (pr per main e pulizia
   assert.ok(rilascio.includes("Fa eccezione `/kit:consegna`"), "rilascio dichiara la conferma unica di consegna");
 });
 
+test("rilascio e consegna: l'ultimo tag di rilascio esclude i tag con prefisso v", () => {
+  for (const nome of ["rilascio", "consegna"]) {
+    const testo = readFileSync(path.join(skills, nome, "SKILL.md"), "utf8");
+    assert.ok(testo.includes("git tag --list '[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname"), `${nome}: manca il filtro sui tag senza v`);
+    assert.ok(!/git tag --list --sort=-v:refname/.test(testo), `${nome}: ordina anche i tag con v (v1.11.0 passerebbe avanti a 3.10.0)`);
+  }
+});
+
 test("pr: resta lanciabile da Claude (per develop), le vecchie skill non esistono più", () => {
   const testo = readFileSync(path.join(skills, "pr", "SKILL.md"), "utf8");
   assert.ok(!/^disable-model-invocation:/m.test(testo), "pr deve poter essere lanciata da Claude con develop");
