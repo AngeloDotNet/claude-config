@@ -30,3 +30,11 @@ Per sospendere tutti gli hook del kit senza disinstallare il plugin (per esempio
 - `"hooks": "off"` nella voce del progetto di `~/.claude/kit-progetti.json`, solo per quel progetto (anche da una sua sottocartella).
 
 Con l'interruttore su `off` non agisce nessun hook, **blocchi compresi** (comandi vietati, segreti, domanda unica): i divieti restano solo regole scritte. `/kit:diagnosi` segnala la sospensione come avviso. Per riattivare, togli la variabile o la voce.
+
+### Modalità «solo avvisi»
+
+Se vuoi vedere cosa bloccherebbe il kit senza che Claude venga fermato (per esempio nei primi giorni su un progetto esistente), imposta `KIT_HOOKS=avvisi` (vale anche `warn`) oppure `"hooks": "avvisi"` nella voce del progetto. I tre hook che bloccano (`guard-commands`, `guard-write`, `limit-one-question`) lasciano passare l'operazione ed escono con 0; Claude riceve lo stesso messaggio come contesto, preceduto da «Avviso del kit (modalità solo avvisi, nulla è stato bloccato)», e il registro dei blocchi annota l'esito `avviso` invece di `bloccato`. Gli altri hook (che già non bloccano) funzionano come sempre. Con `off` non agisce nessun hook e `off` prevale su `avvisi`. `/kit:diagnosi` segnala la modalità come avviso. I divieti restano regole scritte: la modalità serve a misurarli, non a eluderli.
+
+## Tempi degli hook
+
+`node plugins/kit/scripts/tempi.mjs [ripetizioni]` lancia ogni hook come Claude Code (processo Node, JSON su stdin) in una cartella e una home temporanee e stampa mediana e massimo in millisecondi, con l'avvio a vuoto di Node come riferimento: la differenza è il costo dell'hook. Non è un hook e non tocca il repository né `~/.claude`. Misura del 2026-12-18 su Windows 11, Node 24.22.1, 15 esecuzioni: l'avvio di Node da solo costa circa 585 ms; `guard-commands`, `guard-write`, `check-write` e `limit-one-question` aggiungono 15-19 ms, `session-close` 28 ms, `session-start` e `prompt-start` 58-62 ms. Quasi tutta l'attesa è quindi l'avvio del processo Node, non il codice del kit: non c'è nulla da ottimizzare negli script. La causa dei 585 ms su questa macchina non è verificata.

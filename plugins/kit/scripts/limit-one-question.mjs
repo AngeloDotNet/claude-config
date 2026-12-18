@@ -7,6 +7,7 @@
 // Registrato in hooks/hooks.json del plugin `kit`. Richiede Node.js.
 
 import { registraBlocco } from "./lib/blocchi.mjs";
+import { concludi, esitoPrevisto } from "./lib/esito.mjs";
 import { hooksSospesiDa } from "./lib/interruttore.mjs";
 
 let raw = "";
@@ -26,12 +27,12 @@ process.stdin.on("end", () => {
   }
 
   if (count > 1) {
-    process.stderr.write(
+    registraBlocco({ hook: "limit-one-question", regola: "domanda-multipla", esito: esitoPrevisto(raw), cwd });
+    concludi(
       `Bloccato: AskUserQuestion contiene ${count} domande. Regola inviolabile (core.md): una sola domanda per chiamata. ` +
-        "Poni la domanda più bloccante, attendi la risposta, poi passa alla successiva.\n"
+        "Poni la domanda più bloccante, attendi la risposta, poi passa alla successiva.",
+      raw
     );
-    registraBlocco({ hook: "limit-one-question", regola: "domanda-multipla", cwd });
-    process.exit(2);
   }
   process.exit(0);
 });
