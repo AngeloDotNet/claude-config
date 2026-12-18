@@ -12,7 +12,7 @@ import { EXTRA, MANIFEST, RULES } from "./layout.mjs";
 import { pluginRoot, pluginVersion } from "./plugin-version.mjs";
 import { projectKey } from "./rules.mjs";
 import { configFile, readConfig } from "./sito.mjs";
-import { compareVersions, ruleVersion, templateDir } from "./template.mjs";
+import { compareVersions, ruleVersion, templateDir, templateOrigine } from "./template.mjs";
 import { SOGLIE, stimaToken } from "./misura.mjs";
 import { kitRoot, projectProfile } from "./text.mjs";
 
@@ -82,8 +82,16 @@ function controlloBlocchi() {
 
 /** Righe sul template e sul confronto di versione del plugin; `template` è il percorso o "". */
 function controlliTemplate(template, installata) {
+  if (template && templateOrigine() === "incluso") {
+    const valido = existsSync(path.join(template, MANIFEST));
+    return [
+      valido
+        ? riga(OK, "Template", `incluso nel plugin (${template}): KIT_CONFIG_TEMPLATE_DIR non serve; per usare una copia del repository impostala`)
+        : riga(ERRORE, "Template", `la copia inclusa nel plugin (${template}) non contiene ${MANIFEST}: reinstalla il plugin`),
+    ];
+  }
   if (!template) {
-    return [riga(AVVISO, "KIT_CONFIG_TEMPLATE_DIR", "non impostata: /kit:regole, /kit:avvia-progetto, la sincronizzazione e gli avvisi di versione non possono leggere il template (docs/installazione.md del template, «Cartella del template»)")];
+    return [riga(AVVISO, "KIT_CONFIG_TEMPLATE_DIR", "non impostata e il plugin non porta un template incluso: /kit:regole, /kit:avvia-progetto, la sincronizzazione e gli avvisi di versione non possono leggere il template (docs/installazione.md del template, «Cartella del template»)")];
   }
   if (!existsSync(template)) {
     return [riga(ERRORE, "KIT_CONFIG_TEMPLATE_DIR", `impostata su «${template}», che non esiste`)];

@@ -14,7 +14,7 @@ Copie, confronti, aggiornamenti, spostamenti e cancellazioni li fa lo script `sc
 
 ## Caso A: copia delle regole
 
-Il template è la cartella indicata dalla variabile d'ambiente `KIT_CONFIG_TEMPLATE_DIR`.
+Il template è la cartella indicata dalla variabile d'ambiente `KIT_CONFIG_TEMPLATE_DIR`; se la variabile non è impostata, è la copia inclusa nel plugin: `${CLAUDE_PLUGIN_ROOT}/template`. Nei comandi sotto, `<template>` è una delle due; senza variabile si può anche omettere `--template`.
 
 1. Se la variabile non è impostata o la cartella non contiene `.claude/rules/core.md`, dillo e fermati.
 2. **Progetto di destinazione.** Se è stato passato un argomento, è quello (con precedenza su tutto). Altrimenti usa la cartella corrente se è valida: non coincide con il template (`KIT_CONFIG_TEMPLATE_DIR`), non ha ancora `.claude/rules/` ed è un repository git (`git rev-parse --show-toplevel`); in tal caso scrivi in una riga «Copio le regole in `<cartella>`» e prosegui senza chiedere. Se la cartella corrente non è valida (per esempio è il template), chiedi il percorso con una sola domanda. In ogni caso verifica che la cartella esista e non coincida con il template.
@@ -28,7 +28,7 @@ Il template è la cartella indicata dalla variabile d'ambiente `KIT_CONFIG_TEMPL
 
 ## Caso B: aggiornamento delle regole
 
-Il template è la cartella indicata dalla variabile d'ambiente `KIT_CONFIG_TEMPLATE_DIR`.
+Il template è la cartella indicata dalla variabile d'ambiente `KIT_CONFIG_TEMPLATE_DIR`; se la variabile non è impostata, è la copia inclusa nel plugin: `${CLAUDE_PLUGIN_ROOT}/template`. Nei comandi sotto, `<template>` è una delle due; senza variabile si può anche omettere `--template`.
 
 1. Se la variabile non è impostata o la cartella non contiene `.claude/rules/core.md`, dillo e fermati.
 2. Progetto: se è stato passato un argomento, è quello; altrimenti usa la cartella corrente se è un repository git, ha `.claude/rules/` e non coincide con il template (dillo in una riga e prosegui); altrimenti chiedi il percorso con una sola domanda. Verifica che esista e che non coincida con il template.

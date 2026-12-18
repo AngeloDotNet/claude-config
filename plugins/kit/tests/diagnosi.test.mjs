@@ -150,6 +150,27 @@ describe("diagnosi: peso delle regole", () => {
   });
 });
 
+describe("diagnosi: template incluso nel plugin", () => {
+  test("senza variabile ma con il template nel plugin: OK, niente avviso su KIT_CONFIG_TEMPLATE_DIR", () => {
+    const ctx = setup();
+    write(path.join(ctx.installedRoot, "template", ".claude", "rules", "core.md"), "# core\n\n> Versione 4.7 — ultima revisione: 2026-12-09.\n");
+    write(path.join(ctx.installedRoot, "template", "_template", "moduli.json"), "{}");
+    const righe = eseguiInProcesso(ctx, { withTemplate: false });
+    const r = trova(righe, "Template");
+    assert.equal(r.stato, OK);
+    assert.match(r.testo, /incluso nel plugin/);
+    assert.ok(!righe.some((x) => x.voce === "KIT_CONFIG_TEMPLATE_DIR"), "nessuna riga sulla variabile");
+  });
+
+  test("template incluso senza manifest: errore che dice di reinstallare", () => {
+    const ctx = setup();
+    write(path.join(ctx.installedRoot, "template", ".claude", "rules", "core.md"), "# core\n");
+    const r = trova(eseguiInProcesso(ctx, { withTemplate: false }), "Template");
+    assert.equal(r.stato, ERRORE);
+    assert.match(r.testo, /reinstalla il plugin/);
+  });
+});
+
 describe("diagnosi: template e plugin", () => {
   test("tutto in ordine: nessun errore né avviso", () => {
     const righe = eseguiInProcesso(setup());

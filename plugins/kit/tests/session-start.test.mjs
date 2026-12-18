@@ -68,7 +68,10 @@ function withEnv(fn, { progetto = PROGETTO_DEL_KIT, config = null, template = tr
 function hook(script, input, { home, tpl, template = true }) {
   const env = { ...process.env, HOME: home, USERPROFILE: home };
   if (template) env.KIT_CONFIG_TEMPLATE_DIR = tpl;
-  else delete env.KIT_CONFIG_TEMPLATE_DIR;
+  else {
+    delete env.KIT_CONFIG_TEMPLATE_DIR;
+    env.CLAUDE_PLUGIN_ROOT = home; // nessun template incluso nel plugin
+  }
   const r = spawnSync(process.execPath, [path.join(scripts, script)], { input: JSON.stringify(input), encoding: "utf8", env, timeout: 30000 });
   const out = r.stdout.trim();
   // session-start risponde in JSON (additionalContext); prompt-start scrive testo semplice.
