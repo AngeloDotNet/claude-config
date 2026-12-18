@@ -4,7 +4,7 @@ Che cosa fare quando si aggiorna il kit a una versione che richiede un intervent
 
 ## In ogni aggiornamento
 
-1. Aggiorna il clone del template (`git pull`) e il plugin: passi in [installazione.md](installazione.md#aggiornare-il-plugin).
+1. Aggiorna il clone del template (`git pull`) e il plugin: passi in [installazione.it.md](installazione.it.md#aggiornare-il-plugin).
 2. In ogni progetto con le regole lancia `/kit:regole`: mostra le differenze, chiede conferma e salva un `.bak`.
 3. Se salti più versioni, leggi tutte le sezioni intermedie, dalla più vecchia.
 

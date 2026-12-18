@@ -3,7 +3,7 @@
 **Stato:** accettata (2026-11-23), decisioni di #83. Tutte le decisioni aperte del piano sono chiuse. Superata in parte dall'ADR 0002 sulla lingua dei commenti di codice (righe «Lingua» e «Commenti XML» della mappa).
 
 ## Contesto
-Le regole sono pensate per un progetto grande e strutturato: ASVS, threat model, DAST, runbook, osservabilità, RPO/RTO, ADR. Applicate uguali a uno script interno, costano più di quanto proteggono e caricano circa 105 KB di regole in ogni sessione. Serve un modo per dichiarare quanto è grande il progetto e applicare solo gli obblighi che servono.
+Le regole sono pensate per un progetto grande e strutturato: ASVS, threat model, DAST, runbook, osservabilità, RPO/RTO, ADR. Applicate uguali a uno script interno, costano più di quanto proteggono e caricavano circa 105 KB di regole in ogni sessione (alla stesura; oggi, misurati con `plugins/kit/scripts/misura.mjs` al 2026-12-16, i caratteri sempre caricati sono circa 91.650 nel profilo `strutturato`, 48.958 nello `standard` e 18.978 nel `mini`). Serve un modo per dichiarare quanto è grande il progetto e applicare solo gli obblighi che servono.
 
 ## Decisione
 1. Il progetto dichiara un **profilo** nel `CLAUDE.md`, come riga `Profilo: mini | standard | strutturato`.

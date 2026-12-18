@@ -1,0 +1,16 @@
+name: Idea or improvement / Idea o miglioramento
+description: Suggest a change to the rules, skills or documentation / Proponi una modifica a regole, skill o documentazione
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: why
+    attributes:
+      label: Problem or need / Problema o necessità
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal / Proposta
+    validations:
+      required: true

@@ -1,40 +1,44 @@
-# Installazione, aggiornamento e problemi
+# Installation, update and troubleshooting
 
-Prerequisiti e installazione del plugin `kit` sono nel [README](../README.md#prerequisiti). Il funzionamento degli hook è in [plugin.md](plugin.md), le azioni richieste tra una versione e l'altra in [migrazione.md](migrazione.md).
+[🇮🇹 Italiano](installazione.it.md) · 🇬🇧 English
 
-## Cartella del template (`KIT_CONFIG_TEMPLATE_DIR`)
+> The rules, the plugin messages and the other documents in `docs/` are written in Italian. This guide is available in both languages.
 
-`/kit:regole`, `/kit:avvia-progetto`, la sincronizzazione delle regole e gli avvisi di versione leggono il template da una copia locale di questo repository, indicata dalla variabile d'ambiente `KIT_CONFIG_TEMPLATE_DIR`.
+Prerequisites and installation of the `kit` plugin are in the [README](../README.md#prerequisites). How the hooks work is in [plugin.md](plugin.md) (Italian), the actions required between one version and the next in [migrazione.md](migrazione.md) (Italian).
 
-1. Clona il repository: `git clone https://github.com/AngeloDotNet/claude-config`.
-2. Imposta la variabile con il percorso della cartella clonata:
-   - Windows (PowerShell): `setx KIT_CONFIG_TEMPLATE_DIR "C:\percorso\claude-config"`
-   - macOS e Linux: `export KIT_CONFIG_TEMPLATE_DIR="$HOME/percorso/claude-config"` nel file di avvio della shell.
-3. Riapri il terminale e riavvia Claude Code: una variabile nuova non arriva alle sessioni già aperte. Si imposta a livello di sistema o di shell; il blocco `env` di `settings.json` non è stato verificato per gli hook.
+## Template folder (`KIT_CONFIG_TEMPLATE_DIR`)
 
-Senza la variabile, `/kit:regole` e `/kit:avvia-progetto` si fermano e ti chiedono il percorso (non cercano altrove di loro iniziativa), mentre i controlli di versione restano in silenzio. Il kit non fa `fetch` né `pull`: per aggiornare il template aggiorna tu il clone.
+`/kit:regole`, `/kit:avvia-progetto`, rule synchronization and version notices read the template from a local copy of this repository, set by the `KIT_CONFIG_TEMPLATE_DIR` environment variable.
 
-## Aggiornare il plugin
+1. Clone the repository: `git clone https://github.com/AngeloDotNet/claude-config`.
+2. Set the variable to the path of the cloned folder:
+   - Windows (PowerShell): `setx KIT_CONFIG_TEMPLATE_DIR "C:\path\to\claude-config"`
+   - macOS and Linux: `export KIT_CONFIG_TEMPLATE_DIR="$HOME/path/to/claude-config"` in the shell startup file.
+3. Reopen the terminal and restart Claude Code: a new variable does not reach sessions that are already open. Set it at system or shell level; the `env` block of `settings.json` has not been verified for hooks.
 
-**Dopo ogni rilascio il plugin non si aggiorna da solo**: ogni macchina resta sulla versione installata finché non la aggiorni, e le skill nuove o modificate (per esempio il campo `model`) non hanno effetto. Da una sessione Claude Code qualsiasi (sono comandi slash, non di shell), con la cartella del marketplace su `develop` o `main` se è registrato come `directory`:
+Without the variable, `/kit:regole` and `/kit:avvia-progetto` stop and ask you for the path (they do not look elsewhere on their own), while version checks stay silent. The kit does not run `fetch` or `pull`: to update the template, update the clone yourself.
+
+## Updating the plugin
+
+**After each release the plugin does not update itself**: each machine stays on the installed version until you update it, and new or changed skills (for example the `model` field) take no effect. From any Claude Code session (these are slash commands, not shell commands), with the marketplace folder on `develop` or `main` if it is registered as a `directory`:
 
 1. `/plugin marketplace update claude-config`
 2. `/plugin update kit@claude-config`
-3. `/reload-plugins` (o riavvia la sessione)
-4. `/plugin` per verificare che la versione sia quella del rilascio.
+3. `/reload-plugins` (or restart the session)
+4. `/plugin` to check that the version is the one of the release.
 
-Con `KIT_CONFIG_TEMPLATE_DIR` impostata, il plugin lo ricorda da solo: una volta per sessione e per progetto, se la versione installata è più vecchia di quella nel template, Claude suggerisce questi comandi. Funziona solo dal primo aggiornamento che contiene il controllo, quindi il primo si fa a mano.
+With `KIT_CONFIG_TEMPLATE_DIR` set, the plugin reminds you by itself: once per session and per project, if the installed version is older than the one in the template, Claude suggests these commands. It works only from the first update that contains the check, so the first one is done by hand.
 
-## Disinstallazione
+## Uninstalling
 
-1. `claude plugin uninstall kit@claude-config` (da shell) oppure `/plugin uninstall kit` (da una sessione). Con l'ultimo scope si cancellano anche i dati del plugin.
-2. `claude plugin marketplace remove claude-config`. Rimuovere il marketplace può disinstallare anche i plugin installati da lì.
+1. `claude plugin uninstall kit@claude-config` (from a shell) or `/plugin uninstall kit` (from a session). With the last scope the plugin data is also deleted.
+2. `claude plugin marketplace remove claude-config`. Removing the marketplace may also uninstall the plugins installed from it.
 
-Senza plugin le regole in `.claude/rules/` restano caricate da Claude Code, ma non sono più verificate dagli hook. I file già copiati nei progetti (`.claude/rules/`, `CLAUDE.md`) e le preferenze in `~/.claude/kit-progetti.json` non vengono toccati: si cancellano a mano. Rimuovi anche la variabile `KIT_CONFIG_TEMPLATE_DIR`, se non ti serve più.
+Without the plugin, the rules in `.claude/rules/` stay loaded by Claude Code, but they are no longer enforced by the hooks. Files already copied into projects (`.claude/rules/`, `CLAUDE.md`) and the preferences in `~/.claude/kit-progetti.json` are not touched: delete them by hand. Also remove the `KIT_CONFIG_TEMPLATE_DIR` variable if you no longer need it.
 
-## Se qualcosa non funziona
+## If something does not work
 
-- **«Template delle regole non configurato»:** la variabile `KIT_CONFIG_TEMPLATE_DIR` manca o la sessione è stata aperta prima di impostarla (vedi sopra).
-- **Gli hook non agiscono (nessun blocco, nessun avviso):** controlla che `node --version` risponda nello stesso terminale da cui parte Claude Code, poi apri `/plugin` (scheda **Errors**) o avvia `claude --debug` per vedere gli errori degli hook.
-- **Il plugin è di una versione vecchia:** non si aggiorna da solo, vedi [Aggiornare il plugin](#aggiornare-il-plugin).
-- **Un'operazione `gh` viene bloccata:** la riga «GitHub CLI (gh) installata» nel `CLAUDE.md` del progetto manca o dice «no» (`git-flusso.md`, «Integrazione GitHub»).
+- **"Template delle regole non configurato" (rules template not configured):** the `KIT_CONFIG_TEMPLATE_DIR` variable is missing or the session was opened before setting it (see above).
+- **The hooks do nothing (no block, no warning):** check that `node --version` answers in the same terminal Claude Code is started from, then open `/plugin` (the **Errors** tab) or start `claude --debug` to see the hook errors.
+- **The plugin is an old version:** it does not update itself, see [Updating the plugin](#updating-the-plugin).
+- **A `gh` operation is blocked:** the "GitHub CLI (gh) installata" line in the project's `CLAUDE.md` is missing or says "no" (`git-flusso.md`, "Integrazione GitHub").
