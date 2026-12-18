@@ -16,7 +16,7 @@ Le operazioni sui file di `/kit:regole` (copia per profilo, confronto, aggiornam
 
 ## Peso delle regole
 
-`node plugins/kit/scripts/misura.mjs` stampa, per profilo, i caratteri e i token stimati (caratteri diviso 4) delle regole sempre caricate e di quelle con `paths:`, per un progetto fullstack con sicurezza estesa. Il test `misura.test.mjs` fallisce se una soglia è superata: si riduce il testo oppure si alza di proposito la soglia in `scripts/lib/misura.mjs`.
+`node plugins/kit/scripts/misura.mjs` stampa, per profilo, i caratteri e i token stimati (caratteri diviso 4) delle regole sempre caricate e di quelle con `paths:`, per un progetto fullstack con sicurezza estesa. `/kit:diagnosi` mostra lo stesso peso per il progetto corrente (riga «Peso delle regole»): sempre caricate e con `paths:`, con la soglia del profilo, e un avviso se è superata. Le soglie sono calcolate sul caso più pesante del profilo (fullstack con sicurezza estesa), quindi un avviso indica regole proprie o moduli in più. Il test `misura.test.mjs` fallisce se una soglia è superata: si riduce il testo oppure si alza di proposito la soglia in `scripts/lib/misura.mjs`.
 
 ## Registro dei blocchi
 

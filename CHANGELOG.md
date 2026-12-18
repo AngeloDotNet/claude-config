@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-18
 
+### Peso delle regole in /kit:diagnosi
+**Perché:** chi adotta il kit non vedeva quanto contesto le regole occupano in ogni sessione, né se aveva superato il limite oltre cui conviene alleggerirle (issue #299; padre #264, nonno #257).
+**Cosa:** nuova riga «Peso delle regole» nella diagnosi: caratteri e token stimati (caratteri / 4) delle regole sempre caricate e di quelle con `paths:` del progetto, con la soglia del suo profilo (le stesse di `misura.mjs`); sopra soglia è un avviso con il rimedio (spostare moduli in `.claude/rules-optional`). Il conteggio normalizza i fine riga come `misura.mjs`.
+**Dove:** `plugins/kit/scripts/lib/diagnosi.mjs` (`controlloPeso`, `moduli`), `plugins/kit/tests/diagnosi.test.mjs`; `docs/skill.md`, `docs/plugin.md`.
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs"`: 466/466 passati, 0 falliti; `node plugins/kit/scripts/diagnosi.mjs` eseguito sul repository.
+**Note:** le soglie sono quelle del caso più pesante del profilo, quindi un avviso non è un errore del progetto: nel repository del template la diagnosi segnala le regole con `paths:` a 151768 caratteri contro la soglia 149000.
+
 ### Nuovo comando /kit:eject
 **Perché:** non c'era un modo guidato per togliere il kit da un progetto: i moduli copiati e la voce in `kit-progetti.json` andavano cercati a mano (issue #298; padre #264, nonno #257). Perimetro scelto dall'utente: solo i moduli del kit.
 **Cosa:** skill che elenca (script in sola lettura) i moduli di `.claude/rules`, `.claude/rules-optional` e `dettaglio` identici al template (versione completa o breve, senza distinguere i fine riga) e la voce del progetto, poi, dopo una sola domanda, li cancella per nome con `--applica`. Restano `CLAUDE.md`, la CI, le regole proprie e i moduli modificati dal progetto, che si elencano con il motivo. Cancella solo dentro `.claude/` e toglie le cartelle rimaste vuote; non committa.
