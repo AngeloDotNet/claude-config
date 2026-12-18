@@ -77,7 +77,7 @@ The plugin does not update itself after a release and reads the template from th
 
 ## Plugin commands
 
-The plugin adds fourteen `/kit:...` commands; to get started, `/kit:avvia-progetto` (new project), `/kit:regole` (existing project), `/kit:buongiorno` (resume work) and `/kit:diagnosi` (when something is wrong) are enough. The full list is in the [command summary](docs/skill.md), the details on the [`kit` plugin](http://wiki.aepserver.it/claude-config/plugin#comandi) page of the wiki.
+The plugin adds fifteen `/kit:...` commands; to get started, `/kit:avvia-progetto` (new project), `/kit:regole` (existing project), `/kit:buongiorno` (resume work) and `/kit:diagnosi` (when something is wrong) are enough. The full list is in the [command summary](docs/skill.md), the details on the [`kit` plugin](http://wiki.aepserver.it/claude-config/plugin#comandi) page of the wiki.
 
 `/kit:revisione <theme>` has sixteen read-only themes. For the frontend, besides accessibility, colors and localization, there are design critique, technical audit, pre-PR polish, edge cases, typography and layout, adaptation to screens and input, and interface copy.
 

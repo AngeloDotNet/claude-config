@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-18
 
+### Nuovo comando /kit:segnala
+**Perché:** chi trova un problema nel kit non sapeva cosa allegare alla issue, e allegare l'output della diagnosi espone percorsi e nome utente (issue #297; padre #264, nonno #257).
+**Cosa:** skill di sola lettura che stampa un testo da incollare in una issue: versione del plugin, Node, sistema, profilo, errori e avvisi della diagnosi, blocchi più frequenti degli hook. Percorsi del progetto, del template e della home, nome utente ed email sono sostituiti da segnaposto; i percorsi assoluti residui diventano `<percorso>`. Non invia nulla e non apre issue.
+**Dove:** `plugins/kit/skills/segnala/SKILL.md`, `plugins/kit/scripts/segnala.mjs`, `plugins/kit/scripts/lib/segnala.mjs`, `plugins/kit/tests/segnala.test.mjs`, conteggio in `skills-layout.test.mjs`; `docs/skill.md`, `README.md`, `README.it.md`, descrizioni di `plugin.json` e `marketplace.json` (da quattordici a quindici comandi).
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs"`: 452/452 passati, 0 falliti; `node plugins/kit/scripts/segnala.mjs` eseguito sul repository: nessun percorso né nome utente nel testo.
+**Note:** il filtro dei dati personali copre percorsi, nome utente ed email; altri dati che l'utente scrive a mano nella descrizione restano suoi. Skill non provata con uno scenario in una sessione reale.
+
 ### Nuovo comando /kit:stato
 **Perché:** per sapere a che punto è il progetto servivano più comandi (`git status`, `gh issue list`, il `CLAUDE.md`); la funzione era opt-in nella #264, richiesta dall'utente (issue #296; padre #264, nonno #257).
 **Cosa:** skill di sola lettura che stampa profilo, branch (allineamento al remoto, file modificati), issue padre aperta con sub-issue chiuse e prossima sub-issue. Le issue si leggono solo se il `CLAUDE.md` dichiara la GitHub CLI; senza, indica il piano locale se esiste. Script deterministico, modello `haiku`.
