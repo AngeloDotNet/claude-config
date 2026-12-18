@@ -13,7 +13,7 @@ Thanks for your interest. The rules, skills and messages of the kit are written 
 2. Commit messages in English, [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): description` (`feat`, `fix`, `docs`, `test`, `ci`, `chore`, ...), imperative, lowercase, no final period, max 72 characters.
 3. Add files by name, no secrets or generated files.
 4. Update `README.md` and `CHANGELOG.md` when behaviour, configuration or structure changes (format: see the top of `CHANGELOG.md`).
-5. Run the plugin tests: `node --test "plugins/kit/tests/*.test.mjs"` (tried with Node.js 24, a supported LTS is recommended; takes a few minutes).
+5. If you change rules, `_template/`, the `CLAUDE.md` template or the root files, regenerate the copy bundled in the plugin: `node plugins/kit/scripts/template-incluso.mjs` (a test fails otherwise). Run the plugin tests: `node --test "plugins/kit/tests/*.test.mjs"` (tried with Node.js 24, a supported LTS is recommended; takes a few minutes).
 6. Open a pull request **towards `develop`**. It is merged with squash.
 
 Code comments are in Italian; identifiers in English.
@@ -33,7 +33,7 @@ Regole, skill e messaggi del kit sono **in italiano**; issue e pull request vann
 2. Messaggi di commit in inglese, Conventional Commits: `tipo(scope): descrizione` (`feat`, `fix`, `docs`, `test`, `ci`, `chore`, ...), all'imperativo, minuscolo, senza punto finale, al massimo 72 caratteri.
 3. Aggiungi i file per nome; niente segreti né file generati.
 4. Aggiorna `README.md` e `CHANGELOG.md` quando cambiano comportamento, configurazione o struttura (formato: in testa a `CHANGELOG.md`).
-5. Esegui i test del plugin: `node --test "plugins/kit/tests/*.test.mjs"` (provato con Node.js 24, si consiglia una LTS supportata; richiede qualche minuto).
+5. Se cambi regole, `_template/`, il `CLAUDE.md` modello o i file di root, rigenera la copia inclusa nel plugin: `node plugins/kit/scripts/template-incluso.mjs` (altrimenti un test fallisce). Esegui i test del plugin: `node --test "plugins/kit/tests/*.test.mjs"` (provato con Node.js 24, si consiglia una LTS supportata; richiede qualche minuto).
 6. Apri la pull request **verso `develop`**. Il merge è con squash.
 
 I commenti di codice sono in italiano; gli identificatori in inglese.

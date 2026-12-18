@@ -4,9 +4,13 @@
 
 Prerequisiti e installazione del plugin `kit` sono nel [README](../README.it.md#prerequisiti). Il funzionamento degli hook è in [plugin.md](plugin.md), le azioni richieste tra una versione e l'altra in [migrazione.md](migrazione.md).
 
-## Cartella del template (`KIT_CONFIG_TEMPLATE_DIR`)
+## Cartella del template
 
-`/kit:regole`, `/kit:avvia-progetto`, la sincronizzazione delle regole e gli avvisi di versione leggono il template da una copia locale di questo repository, indicata dalla variabile d'ambiente `KIT_CONFIG_TEMPLATE_DIR`.
+`/kit:regole`, `/kit:avvia-progetto` e la sincronizzazione delle regole leggono il template. **Il plugin lo porta già con sé** (`plugins/kit/template/`, una copia dei moduli di regole, di `_template/` e del `CLAUDE.md` modello): installato il plugin non serve clonare nulla né impostare variabili, e `/kit:diagnosi` lo conferma con «Template: incluso nel plugin».
+
+### Usare invece una copia del repository (`KIT_CONFIG_TEMPLATE_DIR`)
+
+Serve a chi lavora sul repository del kit o vuole regole più recenti dell'ultimo rilascio. Se la variabile `KIT_CONFIG_TEMPLATE_DIR` è impostata, ha la precedenza sulla copia inclusa. Serve anche per l'avviso di versione del plugin (una copia inclusa non contiene il manifest del plugin con cui confrontare).
 
 1. Clona il repository: `git clone https://github.com/AngeloDotNet/claude-config`.
 2. Imposta la variabile con il percorso della cartella clonata:
@@ -36,7 +40,7 @@ Senza plugin le regole in `.claude/rules/` restano caricate da Claude Code, ma n
 
 ## Se qualcosa non funziona
 
-- **«Template delle regole non configurato»:** la variabile `KIT_CONFIG_TEMPLATE_DIR` manca o la sessione è stata aperta prima di impostarla (vedi sopra).
+- **«Template delle regole non configurato»:** né la variabile `KIT_CONFIG_TEMPLATE_DIR` né la copia inclusa nel plugin sono disponibili: reinstalla il plugin (la copia è in `plugins/kit/template/`) oppure imposta la variabile; con la variabile, la sessione dev'essere aperta dopo averla impostata (vedi sopra).
 - **Gli hook non agiscono (nessun blocco, nessun avviso):** controlla che `node --version` risponda nello stesso terminale da cui parte Claude Code, poi apri `/plugin` (scheda **Errors**) o avvia `claude --debug` per vedere gli errori degli hook.
 - **Il plugin è di una versione vecchia:** non si aggiorna da solo, vedi [Aggiornare il plugin](#aggiornare-il-plugin).
 - **Un'operazione `gh` viene bloccata:** la riga «GitHub CLI (gh) installata» nel `CLAUDE.md` del progetto manca o dice «no» (`git-flusso.md`, «Integrazione GitHub»).

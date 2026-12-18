@@ -83,7 +83,7 @@ Per aggiungere un modulo che il progetto non ha: `/kit:regole`, oppure *"Aggiung
 
 Per i progetti esistenti il template vive **fuori da ogni progetto**, per esempio in `C:\Template\ClaudeCode`: clonalo una volta (senza collegarlo ai repository dei progetti) e aggiornalo con `git pull` prima di ogni uso.
 
-- **Percorso del template per i comandi:** si imposta una volta per macchina nella variabile d'ambiente `KIT_CONFIG_TEMPLATE_DIR` (vedi [Installazione e problemi](installazione.it.md#cartella-del-template-kit_config_template_dir)). Senza di essa i comandi non sanno dove leggere il template e si fermano.
+- **Percorso del template per i comandi:** il plugin porta con sé il template (`plugins/kit/template/`), quindi non serve impostare nulla. Per usare invece una copia del repository si imposta la variabile d'ambiente `KIT_CONFIG_TEMPLATE_DIR`, che ha la precedenza (vedi [Installazione e problemi](installazione.it.md#cartella-del-template)).
 - **Il percorso del progetto** è la cartella in cui apri Claude Code: i comandi di copia e aggiornamento lavorano lì. I comandi rifiutano un progetto che coincide con la cartella del template.
 - **Repository già su GitHub:** non serve cambiarlo né ricrearlo. Cloni il repository del progetto in locale, applichi le regole come sopra, fai il commit `chore(rules)` e il `push`.
 - **Percorso del template per Claude:** serve nelle frasi della strada B e per aggiungere un modulo o riallineare le regole; la cartella deve essere completa, `_template/` compresa.
@@ -103,4 +103,4 @@ Quando scrivi una di queste frasi, Claude legge `_template/avvio-progetto.md` e 
 - Il `CLAUDE.md` si copia **solo se manca**: è il modello con i campi `[..]`, che Claude compila poi con le domande di avvio. Se il progetto ne ha già uno, il comando non lo tocca e Claude lo allinea alle regole senza sostituirlo.
 - `/kit:regole` sceglie il caso da sé: copia se il progetto non ha `.claude/rules/`, aggiorna se lo ha già.
 - `NuGet.config` e `.editorconfig` servono solo ai progetti con backend .NET.
-- Entrambi i comandi sono sempre su richiesta: non partono da soli. Il template in `KIT_CONFIG_TEMPLATE_DIR` deve essere completo (vedi sopra).
+- Entrambi i comandi sono sempre su richiesta: non partono da soli. Il template (incluso nel plugin o in `KIT_CONFIG_TEMPLATE_DIR`) deve essere completo (vedi sopra).

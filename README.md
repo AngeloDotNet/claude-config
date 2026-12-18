@@ -73,7 +73,7 @@ claude plugin marketplace add AngeloDotNet/claude-config
 claude plugin install kit@claude-config
 ```
 
-The plugin does not update itself after a release and reads the template from the folder set in `KIT_CONFIG_TEMPLATE_DIR`: the steps are in [Installation, update and troubleshooting](docs/installazione.md).
+The plugin does not update itself after a release and carries the template with it (no need to clone the repository or set variables; `KIT_CONFIG_TEMPLATE_DIR`, when set, takes precedence): the steps are in [Installation, update and troubleshooting](docs/installazione.md).
 
 ## Plugin commands
 
