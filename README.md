@@ -1,63 +1,68 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="Template di progetto per Claude Code: regole di sviluppo per .NET e Angular, flusso git e sicurezza" width="100%">
+  <img src="docs/assets/banner.svg" alt="Project template for Claude Code: development rules for .NET and Angular, git flow and security" width="100%">
 </p>
 
-# Template di progetto per Claude Code
+# Project template for Claude Code
 
-Repository di partenza per i nuovi progetti sviluppati con [Claude Code](https://claude.com/claude-code).
+[🇮🇹 Italiano](README.it.md) · 🇬🇧 English
 
-Contiene le regole di sviluppo (stack .NET + Angular, git flow, sicurezza, Docker come modulo opzionale) già organizzate nel formato che Claude Code carica da solo, più un `CLAUDE.md` da compilare per il progetto.
+A starting repository for new projects built with [Claude Code](https://claude.com/claude-code).
 
-Le regole sono in italiano; i commenti di codice sono in italiano per default, mentre identificatori e messaggi di commit sono in inglese.
+It contains development rules (.NET + Angular stack, git flow, security, Docker as an optional module) already organized in the format that Claude Code loads by itself, plus a `CLAUDE.md` to fill in for each project.
+
+> [!IMPORTANT]
+> **The rules, the plugin messages and most of the documentation are written in Italian.** Code comments are in Italian by default, while identifiers and commit messages are in English. This README and the [installation guide](docs/installazione.md) are available in English; the rest of `docs/` is Italian only.
 
 > [!WARNING]
-> Questo `README.md` descrive il template. In un progetto nuovo va **sostituito** con il README del progetto.
+> This `README.md` describes the template. In a new project it must be **replaced** with the project's own README.
 
-## Documentazione
+## Documentation
 
 <!--
-La documentazione è nel sito [wiki.aepserver.it](http://wiki.aepserver.it/claude-config/intro) (sorgenti nella cartella `docs/claude-config` del repository `wiki`). Il sito è servito in HTTP; HTTPS verrà aggiunto in seguito.
+The documentation lives on the site [wiki.aepserver.it](http://wiki.aepserver.it/claude-config/intro) (sources in the `docs/claude-config` folder of the `wiki` repository). The site is served over HTTP; HTTPS will be added later.
 -->
 
-| Documento | Contenuto |
+All documentation pages below are in Italian.
+
+| Document | Content |
 |---|---|
-| [Cosa contiene](http://wiki.aepserver.it/claude-config/contenuto) | Struttura del repository, moduli delle regole, cartella `_template/` e plugin |
-| [Plugin `kit`](http://wiki.aepserver.it/claude-config/plugin) | Hook personali (domanda unica, comandi vietati, regole aggiornate) e comandi `/kit:...`: installazione, aggiornamento, migrazione |
-| [Come si usa, nei dettagli](http://wiki.aepserver.it/claude-config/uso) | Quale caso è il tuo (progetto nuovo, esistente senza regole, esistente con regole), il template come cartella a parte, `/kit:regole`, moduli da tenere per tipo di progetto |
-| [Come funziona](http://wiki.aepserver.it/claude-config/funzionamento) | Caricamento delle regole, deroghe, cosa chiede Claude e cosa fa da solo |
-| [Manutenzione](http://wiki.aepserver.it/claude-config/manutenzione) | Verifiche periodiche, risoluzione dei problemi, punti aperti, aggiornamento del template |
+| [What it contains](http://wiki.aepserver.it/claude-config/contenuto) | Repository structure, rule modules, the `_template/` folder and the plugin |
+| [`kit` plugin](http://wiki.aepserver.it/claude-config/plugin) | Custom hooks (single question, forbidden commands, updated rules) and `/kit:...` commands: installation, update, migration |
+| [How to use it, in detail](http://wiki.aepserver.it/claude-config/uso) | Which case is yours (new project, existing without rules, existing with rules), the template as a separate folder, `/kit:regole`, modules to keep by project type |
+| [How it works](http://wiki.aepserver.it/claude-config/funzionamento) | How rules are loaded, exceptions, what Claude asks and what it does on its own |
+| [Maintenance](http://wiki.aepserver.it/claude-config/manutenzione) | Periodic checks, troubleshooting, open points, updating the template |
 
-La documentazione completa è disponibile [qui](http://wiki.aepserver.it/claude-config/intro)
+The full documentation is available [here](http://wiki.aepserver.it/claude-config/intro).
 
-Nel repository: [installazione, aggiornamento e problemi](docs/installazione.md), [funzionamento del plugin](docs/plugin.md), la [mappa di skill, hook e regole](docs/mappa-kit.md) (cosa blocca o avvisa ogni hook, quando si carica ogni modulo per profilo), il [riepilogo dei comandi](docs/skill.md), la [guida di migrazione tra versioni](docs/migrazione.md) e la [guida per passare da PrimeNG ad Angular Material](docs/migrazione-primeng-material.md).
+In the repository: [installation, update and troubleshooting](docs/installazione.md) (English; [Italian](docs/installazione.it.md)), [how the plugin works](docs/plugin.md), the [map of skills, hooks and rules](docs/mappa-kit.md) (what each hook blocks or warns about, when each module loads per profile), the [command summary](docs/skill.md), the [migration guide between versions](docs/migrazione.md) and the [guide to move from PrimeNG to Angular Material](docs/migrazione-primeng-material.md).
 
-## Prerequisiti
+## Prerequisites
 
-- **Claude Code**, sui sistemi che supporta (macOS 13+, Windows 10 1809+ o Server 2019+, Ubuntu 20.04+, Debian 10+, Alpine 3.19+, secondo la documentazione ufficiale). Il kit è sviluppato e provato su Windows 11; macOS e Linux non sono stati provati.
-- **Node.js nel `PATH`** (`node --version`). Gli hook del plugin e lo script `regole.mjs` sono script Node lanciati con il comando `node`, anche se Claude Code è installato con il programma nativo, che non richiede Node. Usano solo moduli integrati; sono provati con Node 24, e si consiglia una versione LTS ancora supportata. Senza `node` gli hook non partono e i divieti non vengono applicati.
-- **git**, per i comandi git, per leggere i tag del template e per i branch di lavoro. I tag del kit sono `X.Y.Z`, senza prefisso `v` ([ADR 0014](docs/adr/0014-politica-semver-del-kit.md)); `v1.9.0`–`v1.11.0` sono storici e non si cambiano.
-- **GitHub CLI (`gh`)**, solo per issue, PR e rilasci: `gh auth status` deve risultare autenticata. Per il GitHub Project del repository serve anche lo scope `project` (`gh auth refresh -h github.com -s read:project,project`, da eseguire tu). Senza `gh` il piano di lavoro va in un file locale (`.claude/piano-locale.md`).
-- **Repository remoto su GitHub già creato**, per `/kit:avvia-progetto` nei profili `standard` e `strutturato` e per i progetti solo Git: il piano di avvio è una issue padre con le sub-issue. Se manca, la skill si ferma e ti chiede di crearlo (non lo crea lei). Con il profilo `mini` non serve.
+- **Claude Code**, on the systems it supports (macOS 13+, Windows 10 1809+ or Server 2019+, Ubuntu 20.04+, Debian 10+, Alpine 3.19+, according to the official documentation). The kit is developed and tried on Windows 11; macOS and Linux have not been tried.
+- **Node.js on the `PATH`** (`node --version`). The plugin hooks and the `regole.mjs` script are Node scripts launched with the `node` command, even if Claude Code is installed with the native program, which does not need Node. They use only built-in modules; they are tried with Node 24, and a supported LTS version is recommended. Without `node` the hooks do not start and the prohibitions are not enforced.
+- **git**, for the git commands, for reading the template tags and for working branches. Kit tags are `X.Y.Z`, without a `v` prefix ([ADR 0014](docs/adr/0014-politica-semver-del-kit.md)); `v1.9.0`–`v1.11.0` are historical and are not changed.
+- **GitHub CLI (`gh`)**, only for issues, PRs and releases: `gh auth status` must show you as authenticated. For the repository's GitHub Project the `project` scope is also needed (`gh auth refresh -h github.com -s read:project,project`, to be run by you). Without `gh` the work plan goes in a local file (`.claude/piano-locale.md`).
+- **A remote GitHub repository already created**, for `/kit:avvia-progetto` in the `standard` and `strutturato` profiles and for Git-only projects: the start plan is a parent issue with sub-issues. If it is missing, the skill stops and asks you to create it (it does not create it). With the `mini` profile it is not needed.
 
-## Come si usa, in breve
+## How to use it, in brief
 
-Le regole non si "installano": si **copiano nel progetto** e Claude Code le legge da solo. Per un progetto nuovo, con il plugin `kit`, apri Claude Code nella cartella del progetto e lancia `/kit:avvia-progetto` (senza plugin, nella copia del template scrivi *"Avvia un nuovo progetto"*); negli altri casi (progetto esistente, solo regole Git, aggiornamento) vedi [Come si usa, nei dettagli](http://wiki.aepserver.it/claude-config/uso).
+The rules are not "installed": they are **copied into the project** and Claude Code reads them by itself. For a new project, with the `kit` plugin, open Claude Code in the project folder and run `/kit:avvia-progetto` (without the plugin, in the copy of the template write *"Avvia un nuovo progetto"*); for the other cases (existing project, Git-only rules, update) see [How to use it, in detail](http://wiki.aepserver.it/claude-config/uso).
 
-Il [plugin `kit`](http://wiki.aepserver.it/claude-config/plugin) rende tecnici i divieti (per esempio `push --force`, `reset --hard`, `--no-verify`) e la regola della domanda unica; si installa una volta per macchina:
+The [`kit` plugin](http://wiki.aepserver.it/claude-config/plugin) makes the prohibitions technical (for example `push --force`, `reset --hard`, `--no-verify`) and enforces the single-question rule; it is installed once per machine:
 
 ```
 claude plugin marketplace add AngeloDotNet/claude-config
 claude plugin install kit@claude-config
 ```
 
-Il plugin non si aggiorna da solo dopo un rilascio e legge il template dalla cartella indicata da `KIT_CONFIG_TEMPLATE_DIR`: i passi sono in [Installazione, aggiornamento e problemi](docs/installazione.md).
+The plugin does not update itself after a release and reads the template from the folder set in `KIT_CONFIG_TEMPLATE_DIR`: the steps are in [Installation, update and troubleshooting](docs/installazione.md).
 
-## Comandi del plugin
+## Plugin commands
 
-Il plugin aggiunge tredici comandi `/kit:...`; per iniziare bastano `/kit:avvia-progetto` (progetto nuovo), `/kit:regole` (progetto esistente), `/kit:buongiorno` (riprendere il lavoro) e `/kit:diagnosi` (quando qualcosa non va). L'elenco completo è nel [riepilogo dei comandi](docs/skill.md), i dettagli nella pagina [Plugin `kit`](http://wiki.aepserver.it/claude-config/plugin#comandi) della wiki.
+The plugin adds thirteen `/kit:...` commands; to get started, `/kit:avvia-progetto` (new project), `/kit:regole` (existing project), `/kit:buongiorno` (resume work) and `/kit:diagnosi` (when something is wrong) are enough. The full list is in the [command summary](docs/skill.md), the details on the [`kit` plugin](http://wiki.aepserver.it/claude-config/plugin#comandi) page of the wiki.
 
-`/kit:revisione <tema>` ha sedici temi in sola lettura. Per il frontend, oltre ad accessibilità, colori e localizzazione, ci sono la critica di design, l'audit tecnico, la rifinitura prima della PR, i casi limite, tipografia e layout, l'adattamento a schermi e input e i testi dell'interfaccia.
+`/kit:revisione <theme>` has sixteen read-only themes. For the frontend, besides accessibility, colors and localization, there are design critique, technical audit, pre-PR polish, edge cases, typography and layout, adaptation to screens and input, and interface copy.
 
-## Licenza e attribuzioni
+## License and attributions
 
-Il kit è distribuito con licenza MIT (`LICENSE`). Sette temi di `/kit:revisione` (da `critica-design` a `testi-ui`) derivano da [Impeccable](https://github.com/pbakaus/impeccable) di Paul Bakaus, con licenza Apache-2.0: sono tradotti, abbreviati e adattati al kit. Origine, versione letta, modifiche e testo della licenza sono in `NOTICE.md` e in `LICENSES/`; le fonti verificate sono in `docs/fonti.md`.
+The kit is distributed under the MIT license (`LICENSE`). Seven themes of `/kit:revisione` (from `critica-design` to `testi-ui`) derive from [Impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus, licensed under Apache-2.0: they are translated, shortened and adapted to the kit. Origin, version read, changes and the license text are in `NOTICE.md` and in `LICENSES/`; the verified sources are in `docs/fonti.md`.

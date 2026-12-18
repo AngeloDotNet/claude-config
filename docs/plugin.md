@@ -1,6 +1,6 @@
 # Plugin `kit`: funzionamento
 
-Installazione e aggiornamento sono in [installazione.md](installazione.md); la tabella di cosa blocca o avvisa ogni hook è in [mappa-kit.md](mappa-kit.md).
+Installazione e aggiornamento sono in [installazione.it.md](installazione.it.md); la tabella di cosa blocca o avvisa ogni hook è in [mappa-kit.md](mappa-kit.md).
 
 ## Sincronizzazione delle regole
 
