@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-18
 
+### Fonti riverificate: PrimeNG, OpenTelemetry, accessibilità, push
+**Perché:** quattro gruppi di fonti erano «non verificato» in `docs/fonti.md` dopo la lettura del 2026-12-16 (issue #273; padre #257).
+**Cosa:** lette il 2026-12-18 e registrate con la data: chiave del nonce CSP di PrimeNG (`csp: { nonce }`, dal ramo `master`), variabili OTLP, `Meter` e log di OpenTelemetry .NET, tecniche PDF (nota WCAG 2.0) ed Excel, costo di FCM, articolo WebKit su Web Push, README di `capacitor-updater` (MPL-2.0). Le righe che restano incomplete sono state ridotte a ciò che manca davvero: chiave nel pacchetto 22.1.6, `IncludeFormattedMessage` e `AddOtlpExporter`, PDF secondo WCAG 2.2 e RTL (CDK Bidi), APNs nativo e limiti delle PWA su iOS dopo il 2023, documentazione Capacitor (404). Nessuna regola è cambiata.
+**Dove:** `docs/fonti.md`.
+**Verifica:** `node plugins/kit/scripts/fonti.mjs`: nessuna fonte oltre i sei mesi. Le letture sono state fatte da subagent di sola lettura; le pagine non caricate (403, 404, rendering JavaScript) sono dichiarate come tali.
+**Note:** i file di `superpowers` non letti per intero (`anthropic-best-practices.md` oltre le prime 150 righe, tre file sulla prova delle skill) non sono stati riletti: restano da fare, a parte, se servono. `capacitor-updater` ha licenza MPL-2.0: ammessa solo con l'approvazione dell'utente (`core.md` §3).
+
 ### Hook: modalità solo avvisi, misura dei tempi, messaggi di blocco
 **Perché:** chi adotta il kit su un progetto esistente non aveva una via di mezzo tra blocchi attivi e hook spenti; i tempi degli hook non erano misurati; alcuni blocchi dicevano cosa è vietato ma non cosa fare al suo posto (issue #262; padre #257).
 **Cosa:** `KIT_HOOKS=avvisi` (o `warn`) e `"hooks": "avvisi"` nella voce del progetto trasformano i blocchi di `guard-commands`, `guard-write` e `limit-one-question` in avvisi (exit 0, messaggio come contesto, esito `avviso` nel registro); `off` prevale. Nuovo `scripts/tempi.mjs` (micro-benchmark degli hook). Il messaggio di blocco di `guard-commands` ora indica l'alternativa per push forzato, reset, clean, scarto delle modifiche, stash, salto degli hook, `rm -rf`, merge su `main`/`develop`, cancellazione di branch e `git add -A`. `/kit:diagnosi` segnala la modalità.
