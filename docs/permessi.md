@@ -12,7 +12,7 @@ Il kit non può concedere permessi per te. La documentazione del manifest dei pl
 | `.claude/settings.json` | quel repository e chi lo clona | Claude Code lo tratta come impostazione fornita dal repository: per un kit pubblicato non è una buona scelta. |
 
 ## Le regole
-Aggiungile a `permissions.allow`, senza toccare il resto del file. Su Windows servono entrambe le forme, `Bash(...)` e `PowerShell(...)`, con lo stesso testo.
+Aggiungile a `permissions.allow`, senza toccare il resto del file. Con queste regole `/kit:consegna` chiede una sola conferma, quella del rilascio: tag, push del tag e release partono senza altre domande. Le regole valgono anche fuori dalle skill. Su Windows servono entrambe le forme, `Bash(...)` e `PowerShell(...)`, con lo stesso testo.
 
 | Comando | Perché serve |
 |---|---|
@@ -23,6 +23,9 @@ Aggiungile a `permissions.allow`, senza toccare il resto del file. Su Windows se
 | `gh --version`, `gh auth status` | verificare che `gh` ci sia e sia autenticata |
 | `gh pr list *`, `gh pr view *` | leggere lo stato delle PR (sola lettura) |
 | `gh pr create *` | aprire la PR |
+| `git tag -a *` | creare il tag annotato del rilascio (`git tag -d` resta escluso) |
+| `git push origin 3.*` … `git push origin 9.*` | pubblicare il tag `X.Y.Z` (un tag con versione maggiore di 9 chiede conferma finché non aggiungi `10.*`) |
+| `gh release create *` | creare la GitHub release |
 
 Esempio per le prime due righe (le altre seguono lo stesso schema):
 
@@ -41,8 +44,7 @@ Esempio per le prime due righe (le altre seguono lo stesso schema):
 
 ## Cosa resta fuori, di proposito
 - **Cancellazione di branch** (`git branch -d/-D`, `git push origin --delete`): la decide l'hook `approve-cleanup`, che approva solo se `gh` mostra una PR mergiata e il branch non ha commit successivi. Una regola di permesso che la approvasse sempre toglierebbe quel controllo.
-- **`git push origin *`** senza il nome del branch di lavoro: coprirebbe anche `--delete` e tag.
-- **Tag, push del tag e `gh release create`**: sono pubblicazioni difficili da annullare. Con queste regole `/kit:consegna` si ferma comunque a chiedere conferma a quel punto, anche dopo la conferma unica. Se preferisci non vederla, aggiungi le regole che ti servono sapendo che valgono anche fuori dalle skill.
+- **`git push origin *`** senza un prefisso: coprirebbe anche `--delete`. Il push del tag usa invece prefissi numerici (`3.*`…`9.*`): `--delete` non coincide.
 - **`git switch` generico**: così non passano `-f` e `--discard-changes`, che scartano modifiche non committate. Resta il limite che `git switch -c *` non può escludere un `-f` scritto dopo il nome.
 
 ## Come si comportano

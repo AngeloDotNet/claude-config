@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-18
 
+### Permessi: tag, push del tag e release senza seconda conferma
+**Perché:** la conferma unica di `/kit:consegna` doveva bastare fino alla release, ma tag, push del tag e `gh release create` chiedevano ancora conferma a Claude Code (richiesta dell'utente).
+**Cosa:** aggiunte 18 regole `permissions.allow` in `~/.claude/settings.json` (9 comandi, per `Bash` e `PowerShell`): `git tag -a *`, `git push origin 3.*` … `9.*` e `gh release create *`, per un totale di 46 regole. Restano esclusi `git tag -d` e il push con `--delete`.
+**Dove:** `~/.claude/settings.json` (fuori dal repository), `docs/permessi.md`.
+**Verifica:** JSON del file riletto e valido, 46 regole.
+**Note:** il push del tag con versione maggiore di 9 chiede conferma finché non si aggiunge `10.*`. Le regole valgono anche fuori dalle skill. Non provato in una sessione reale; valgono dalla prossima sessione.
+
 ### Documentazione: /kit:pr, /kit:consegna, approve-cleanup e permessi
 **Perché:** dopo l'unione di `pr-develop` e `pr-main`, la skill `consegna`, l'hook `approve-cleanup` e la pagina dei permessi, la mappa del kit, la descrizione del plugin e il README erano rimasti ai nomi e ai numeri precedenti (issue #312, passo 6: #318). Le regole e `docs/skill.md` erano già stati aggiornati nei passi 1-3.
 **Cosa:** `docs/mappa-kit.md`: le due righe `pr-develop` e `pr-main` diventano `pr`, nuova riga `consegna`, l'unica skill lanciabile da Claude è `pr` con `develop`, nuova riga e sezione per l'hook `approve-cleanup` («approva o chiede», non blocca mai) e gli hook sono otto; `docs/plugin.md`: otto script, descrizione di `approve-cleanup` e rimando a `permessi.md`; `README.md`: frase su `/kit:consegna` e rimando ai permessi. I comandi restano sedici (due tolti, `pr` e `consegna` aggiunti), quindi `plugin.json` e `marketplace.json` non cambiano. Le voci storiche in `CHANGELOG.md` e `docs/changelog/` non si riscrivono.
