@@ -13,7 +13,7 @@ const skills = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "sk
 const dirs = readdirSync(skills).filter((n) => statSync(path.join(skills, n)).isDirectory());
 
 test("ogni cartella di skills/ ha un SKILL.md con frontmatter description", () => {
-  assert.equal(dirs.length, 15, `attese 15 skill, trovate ${dirs.length}: ${dirs.join(", ")}`);
+  assert.equal(dirs.length, 16, `attese 16 skill, trovate ${dirs.length}: ${dirs.join(", ")}`);
   for (const d of dirs) {
     const file = path.join(skills, d, "SKILL.md");
     assert.ok(existsSync(file), `manca SKILL.md in ${d}`);
@@ -65,6 +65,27 @@ test("buongiorno e buonasera: lo stato di git arriva con l'iniezione, prima dei 
 
 test("pr: nessuna iniezione di comandi nel passo 0", () => {
   assert.ok(!readFileSync(path.join(skills, "pr", "SKILL.md"), "utf8").includes("```!"), "pr: il passo 0 ha rami condizionali");
+});
+
+test("consegna: lancio manuale, legge commit-passo e rilascio senza lanciarle, una sola conferma", () => {
+  const testo = readFileSync(path.join(skills, "consegna", "SKILL.md"), "utf8").replace(/\r\n/g, "\n");
+  assert.match(testo, /^disable-model-invocation: true$/m, "consegna scrive, committa e pubblica: solo a lancio manuale");
+  for (const riferita of ["commit-passo", "rilascio", "pr"]) {
+    assert.ok(existsSync(path.join(skills, riferita, "SKILL.md")), `consegna usa ${riferita}`);
+  }
+  assert.ok(testo.includes("`../commit-passo/SKILL.md`") && testo.includes("`../rilascio/SKILL.md`"), "commit-passo e rilascio si leggono, non si lanciano (sono a lancio manuale)");
+  assert.match(testo, /\*\*Non fare il merge di nessuna PR\*\*/);
+  assert.match(testo, /Con un rilascio, chiedi una sola volta/);
+  assert.match(testo, /Rilascio X\.Y\.Z confermato dall'utente con \/kit:consegna/, "il segno della conferma nella descrizione della PR verso main");
+  assert.match(testo, /tag --list '\[0-9\]\*\.\[0-9\]\*\.\[0-9\]\*'/, "l'ultimo tag di rilascio esclude i tag con v");
+});
+
+test("consegna: le skill che chiama conoscono l'eccezione (pr per main e pulizia, rilascio per i sì)", () => {
+  const pr = readFileSync(path.join(skills, "pr", "SKILL.md"), "utf8");
+  const rilascio = readFileSync(path.join(skills, "rilascio", "SKILL.md"), "utf8");
+  assert.ok(pr.includes("o se la chiama `/kit:consegna`"), "pr può essere chiamata da consegna con main e pulizia");
+  assert.equal(pr.split("`/kit:consegna`").length - 1 >= 3, true, "pr cita consegna al lancio, al passo 4 e al passo 10e");
+  assert.ok(rilascio.includes("Fa eccezione `/kit:consegna`"), "rilascio dichiara la conferma unica di consegna");
 });
 
 test("pr: resta lanciabile da Claude (per develop), le vecchie skill non esistono più", () => {
