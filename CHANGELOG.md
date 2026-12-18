@@ -4,6 +4,12 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-18
 
+### Descrizione del marketplace e del plugin in inglese
+**Perché:** la descrizione era in italiano e non diceva a chi non conosce il kit cosa fa (issue #258, passo #288; padre #257).
+**Cosa:** testo inglese per il marketplace e per il plugin `kit`: regole applicate da hook, tredici comandi `/kit:...`, uso con qualsiasi stack, regole e messaggi in italiano.
+**Dove:** `.claude-plugin/marketplace.json`, `plugins/kit/.claude-plugin/plugin.json`.
+**Verifica:** i due JSON si leggono con `JSON.parse`; `node --test "plugins/kit/tests/*.test.mjs"`: 413/413 passati, 0 falliti. Il numero tredici corrisponde alle cartelle in `plugins/kit/skills`.
+
 ### SECURITY.md, CONTRIBUTING.md e modelli di issue e PR
 **Perché:** un utente esterno non sapeva come segnalare una falla né come contribuire (issue #258, passo #287; padre #257).
 **Cosa:** `SECURITY.md` (reporting privato di GitHub, nessuna email; nessun tempo di risposta garantito, scelta dell'utente), `CONTRIBUTING.md` (git flow, Conventional Commits, test, PR verso `develop`), modelli di issue (bug, idea, collegamento alla segnalazione privata) e modello di PR; tutti bilingui IT+EN.
