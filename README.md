@@ -30,6 +30,10 @@ Install the plugin (two commands, see [How to use it, in brief](#how-to-use-it-i
 2. **`/kit:buongiorno` resumes where you left off.** It reads the open issues of the repository (the parent issue and its sub-issues, with `gh`), the current branch and any uncommitted changes, summarizes where the work stands in 3-4 lines and proposes the first step to restart from. It changes nothing.
 3. **`/kit:avvia-progetto` starts a project.** It asks its questions one per message (first whether the project is Git-only, then the profile, type and stack), shows a summary, and after your OK copies the rules into the project and fills in `CLAUDE.md`. Nothing is written before you confirm.
 
+### How Claude works on a change
+
+In every profile, a request that changes the project goes through the same cycle: **reason** (read the request, the code and the rules, ask when in doubt), **plan**, **execute**, **check** (run the verifications and compare the result with the request). A failed check goes back to reasoning; after the third failed attempt Claude stops and asks. Small changes take a short form (two lines in the chat, no issue); larger work is planned as a parent issue with sub-issues. Read-only requests and Git-only projects are outside the cycle. It is a written rule (`core.md`): the hooks cannot verify that it was followed.
+
 ### Not on .NET and Angular? Use the Git-only mode
 
 The Git-only mode is the entry point for **any other stack**. It copies only the rules that do not depend on a language: `core`, `lavoro`, `git-flusso` and `workflow` (git flow with `develop`, Conventional Commits, one question at a time, plan as issues), plus the pull request and release rules on request. No backend, frontend or security modules are added. It is meant for existing projects: run `/kit:avvia-progetto` or `/kit:regole` and answer **yes** to the first question ("is the project Git-only?"), or say *"Integra solo le regole Git in questo progetto esistente"*. Git-only needs a GitHub remote repository for the start plan, which Claude never creates for you.

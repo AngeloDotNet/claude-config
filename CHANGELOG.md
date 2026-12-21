@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-21
 
+### Ciclo di lavoro: README, funzionamento e wiki
+**Perché:** chi usa il kit deve trovare il ciclo di lavoro nella documentazione (issue #325, passo 5: #330).
+**Cosa:** nuova sezione nei due README e in `docs/funzionamento.md`; nella wiki (repository a parte) `funzionamento.md`, `intro.md` e `plugin.md` di `claude-config`.
+**Dove:** `README.md`, `README.it.md`, `docs/funzionamento.md`.
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs"`: 504/504; `node --test _template/ci/*.test.mjs`: 4/4; wiki, `npm run typecheck` e `npm run build` senza errori.
+**Note:** la wiki non è committata e va pubblicata dopo il rilascio.
+
 ### Ciclo di lavoro: ADR 0016 e correzione del promemoria nel mini
 **Perché:** la decisione andava registrata (issue #325, passo 4: #329). Il passo 3 aveva esteso al `mini` anche il richiamo alle issue per i problemi, che l'ADR 0001 prevede da `standard`.
 **Cosa:** nuovo ADR 0016; l'ADR 0001 vi rimanda per la riga sul piano. `prompt-start.mjs` separa le due parti del promemoria: il piano in ogni profilo, le issue per i problemi da `standard`.
