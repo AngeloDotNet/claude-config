@@ -4,6 +4,12 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-21
 
+### Ciclo di lavoro: ADR 0016 e correzione del promemoria nel mini
+**Perché:** la decisione andava registrata (issue #325, passo 4: #329). Il passo 3 aveva esteso al `mini` anche il richiamo alle issue per i problemi, che l'ADR 0001 prevede da `standard`.
+**Cosa:** nuovo ADR 0016; l'ADR 0001 vi rimanda per la riga sul piano. `prompt-start.mjs` separa le due parti del promemoria: il piano in ogni profilo, le issue per i problemi da `standard`.
+**Dove:** `docs/adr/0016-ciclo-di-lavoro.md`, `docs/adr/0001-profili.md`, `plugins/kit/scripts/prompt-start.mjs`, `plugins/kit/tests/prompt-start.test.mjs`, `docs/mappa-kit.md`, `docs/plugin.md`.
+**Verifica:** il test nuovo falliva prima della correzione; dopo, `node --test "plugins/kit/tests/*.test.mjs"`: 504/504; `node --test _template/ci/*.test.mjs`: 4/4.
+
 ### Ciclo di lavoro: richiamo del piano anche nel profilo mini
 **Perché:** l'hook di inizio messaggio non richiamava piano e issue nel profilo `mini`, in contrasto con il ciclo di `core.md` (issue #325, passo 3: #328).
 **Cosa:** `prompt-start.mjs` aggiunge il promemoria del piano in ogni progetto con le regole del kit; test e documentazione allineati.

@@ -1,6 +1,6 @@
 # 0001. Profili di adozione: mini, standard, strutturato
 
-**Stato:** accettata (2026-11-23), decisioni di #83. Tutte le decisioni aperte del piano sono chiuse. Superata in parte dall'ADR 0002 sulla lingua dei commenti di codice (righe «Lingua» e «Commenti XML» della mappa).
+**Stato:** accettata (2026-11-23), decisioni di #83. Tutte le decisioni aperte del piano sono chiuse. Superata in parte dall'ADR 0002 sulla lingua dei commenti di codice (righe «Lingua» e «Commenti XML» della mappa) e dall'ADR 0016 sul piano (riga «Piano come issue padre»).
 
 ## Contesto
 Le regole sono pensate per un progetto grande e strutturato: ASVS, threat model, DAST, runbook, osservabilità, RPO/RTO, ADR. Applicate uguali a uno script interno, costano più di quanto proteggono e caricavano circa 105 KB di regole in ogni sessione (alla stesura; oggi, misurati con `plugins/kit/scripts/misura.mjs` al 2026-12-16, i caratteri sempre caricati sono circa 91.650 nel profilo `strutturato`, 48.958 nello `standard` e 18.978 nel `mini`). Serve un modo per dichiarare quanto è grande il progetto e applicare solo gli obblighi che servono.
@@ -24,7 +24,7 @@ Le regole sono pensate per un progetto grande e strutturato: ASVS, threat model,
 | Dipendenze gratuite con licenza permissiva; lock file committato | `core.md` §3 | mini |
 | Log tramite `ILogger`, nessun dato personale nei log | `osservabilita.md` | mini |
 | `CHANGELOG.md` aggiornato a ogni step del piano; `README.md` aggiornato a ogni step che cambia comportamento, configurazione o struttura | `core.md` §5b | mini |
-| Piano come issue padre con sub-issue per il lavoro non piccolo | `core.md` §6.15 | standard (sotto la soglia di §6.15c: nessun piano) |
+| Piano come issue padre con sub-issue per il lavoro non piccolo | `core.md` §6.15 | mini, dall'ADR 0016 (sotto la soglia di §6.15c: nessun piano) |
 | Problemi trovati lavorando come issue, una per problema | `core.md` §6.22 | standard |
 | Test per ogni funzionalità nuova; test con input malevoli su input, auth e dati | `qualita.md` (§4), `security-avanzata.md` | standard |
 | Commenti XML in italiano sui membri pubblici | `core.md` §5b | standard |
