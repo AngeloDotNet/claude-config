@@ -4,6 +4,12 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-21
 
+### Documentazione: guida di migrazione alla 3.12.0
+**Perché:** la 3.12.0 cambia il comportamento nei progetti `mini`, e la guida di migrazione non lo diceva (issue #335, passo #336).
+**Cosa:** nuova sezione 3.12.0 in `docs/migrazione.md`; nella wiki (repository a parte) i paragrafi delle versioni 3.11.0 e 3.12.0 in `plugin.md`.
+**Dove:** `docs/migrazione.md`.
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs"`: 504/504; `node --test _template/ci/*.test.mjs`: 4/4; wiki, `npm run typecheck` e `npm run build` senza errori.
+
 ### Rilascio 3.12.0
 **Aggiunto:** ciclo di lavoro «Ragiona, Pianifica, Esegui, Controlla» in `core.md` (4.11), valido in ogni profilo per le richieste che modificano il progetto (escluso il tipo solo Git); ADR 0016; descrizione nei due README e in `docs/funzionamento.md`.
 **Modificato:** regole più severe, senza interventi sui file: il lavoro non piccolo si pianifica con issue padre e sub-issue (o file locale) anche nel profilo `mini`; `prompt-start` richiama il piano in ogni profilo; con il «via libera per tutto il piano» i test rossi fermano al terzo tentativo, non al primo; soglia di peso del profilo `mini` da 19000 a 20500 caratteri.

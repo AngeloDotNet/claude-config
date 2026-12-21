@@ -8,6 +8,13 @@ Che cosa fare quando si aggiorna il kit a una versione che richiede un intervent
 2. In ogni progetto con le regole lancia `/kit:regole`: mostra le differenze, chiede conferma e salva un `.bak`.
 3. Se salti più versioni, leggi tutte le sezioni intermedie, dalla più vecchia.
 
+## 3.12.0: ciclo di lavoro e piano anche nel mini
+
+- `core.md` 4.11 aggiunge il «Ciclo di lavoro» (ragiona, pianifica, esegui, controlla), valido in ogni profilo per le richieste che modificano il progetto, tranne nei progetti solo Git.
+- Nel profilo `mini` il lavoro non piccolo si pianifica ora con issue padre e sub-issue, o con il file locale senza `gh`. Le modifiche piccole restano senza piano.
+- Con il «via libera per tutto il piano» i test rossi fermano Claude al terzo tentativo, non al primo.
+- **Da fare:** nessun intervento sui file. Aggiorna il plugin e lancia `/kit:regole`.
+
 ## 3.4.0: sicurezza frontend sempre caricata
 
 - Le regole di sicurezza frontend (ex `security-frontend.md`) sono nella §9 di `frontend.md` e si caricano sui file frontend in ogni profilo, anche senza la «sicurezza estesa».
