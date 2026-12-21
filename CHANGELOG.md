@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-21
 
+### Ciclo di lavoro: rimandi in workflow.md e lavoro.md
+**Perché:** le regole sul piano e sui tentativi falliti non richiamavano il ciclo di `core.md`, e nel profilo `mini` non dicevano che il §6.15 vale comunque (issue #325, passo 2: #327).
+**Cosa:** `workflow.md` (1.6, anche la versione breve) indica il §6.15 come fase «Pianifica» in ogni profilo; `lavoro.md` (1.11) collega la soglia dei tre tentativi al ciclo.
+**Dove:** `.claude/rules/workflow.md`, `_template/rules-standard/workflow.md`, `.claude/rules/lavoro.md`, copia del template.
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs"`: 504/504; `node --test _template/ci/*.test.mjs`: 4/4.
+**Note:** per scelta dell'utente il limite dei tre tentativi vale anche con il «via libera»: il §6.15d non fa più fermare al primo test rosso.
+
 ### Test dei rimandi: esclusi i file ignorati da git
 **Perché:** il test falliva in locale su appunti in `docs/devto/`, ignorati da git e assenti in CI (issue #331).
 **Cosa:** la scansione di rimandi, link e percorsi salta i file ignorati da git (`git check-ignore`); nuovo test sull'esclusione. Allineato anche il valore della soglia `mini` nel test di `diagnosi`.
