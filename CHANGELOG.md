@@ -4,6 +4,11 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-21
 
+### Rilascio 3.12.0
+**Aggiunto:** ciclo di lavoro «Ragiona, Pianifica, Esegui, Controlla» in `core.md` (4.11), valido in ogni profilo per le richieste che modificano il progetto (escluso il tipo solo Git); ADR 0016; descrizione nei due README e in `docs/funzionamento.md`.
+**Modificato:** regole più severe, senza interventi sui file: il lavoro non piccolo si pianifica con issue padre e sub-issue (o file locale) anche nel profilo `mini`; `prompt-start` richiama il piano in ogni profilo; con il «via libera per tutto il piano» i test rossi fermano al terzo tentativo, non al primo; soglia di peso del profilo `mini` da 19000 a 20500 caratteri.
+**Corretto:** il test dei rimandi falliva in locale sui file ignorati da git (issue #331).
+
 ### Ciclo di lavoro: README, funzionamento e wiki
 **Perché:** chi usa il kit deve trovare il ciclo di lavoro nella documentazione (issue #325, passo 5: #330).
 **Cosa:** nuova sezione nei due README e in `docs/funzionamento.md`; nella wiki (repository a parte) `funzionamento.md`, `intro.md` e `plugin.md` di `claude-config`.
