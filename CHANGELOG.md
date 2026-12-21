@@ -4,6 +4,12 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-21
 
+### Test dei rimandi: esclusi i file ignorati da git
+**Perché:** il test falliva in locale su appunti in `docs/devto/`, ignorati da git e assenti in CI (issue #331).
+**Cosa:** la scansione di rimandi, link e percorsi salta i file ignorati da git (`git check-ignore`); nuovo test sull'esclusione. Allineato anche il valore della soglia `mini` nel test di `diagnosi`.
+**Dove:** `plugins/kit/tests/refs.test.mjs`, `plugins/kit/tests/diagnosi.test.mjs`.
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs"`: 504/504 (prima della modifica il test dei rimandi falliva).
+
 ### Ciclo di lavoro in core.md
 **Perché:** le fasi di ragionamento, piano, esecuzione e controllo erano sparse in più file e nel profilo `mini` il piano non era caricato (issue #325, passo 1: #326).
 **Cosa:** nuova sezione «Ciclo di lavoro» in `core.md` (versione 4.11): vale per ogni richiesta che modifica il progetto, in forma ridotta per le modifiche piccole; il lavoro non piccolo si pianifica allo stesso modo in tutti i profili. Soglia di peso del profilo `mini` alzata da 19000 a 20500 caratteri, per scelta dell'utente.
