@@ -104,6 +104,15 @@ function walk(relative) {
   return readdirSync(full).flatMap((name) => walk(`${relative}/${name}`));
 }
 
+/** Toglie i file ignorati da git (appunti locali che in CI non esistono). Senza git restano tutti. */
+function notIgnored(files) {
+  const git = spawnSync("git", ["-C", root, "check-ignore", "-z", "--stdin"], { input: files.join("\0"), encoding: "utf8", timeout: 30000 });
+  const ignored = new Set((git.stdout ?? "").split("\0"));
+  return files.filter((file) => !ignored.has(file));
+}
+
+const scanned = () => notIgnored(SCANNED.flatMap(walk));
+
 const read = (relative) => readFileSync(path.join(root, relative), "utf8");
 const targetPaths = [...TARGET_DIRS.flatMap(walk).filter((f) => f.endsWith(".md")), ...TARGET_FILES];
 const targets = new Map(targetPaths.map((f) => [path.basename(f), { sections: sectionsOf(read(f)), titles: titlesOf(read(f)) }]));
@@ -112,7 +121,7 @@ const scriptExists = (script) => ["plugins/kit/scripts", "scripts"].some((dir) =
 const check = (line) => brokenRefs(line, targets, skills, scriptExists);
 
 test("nessun rimando rotto tra regole, skill, script e documentazione", () => {
-  const files = SCANNED.flatMap(walk);
+  const files = scanned();
   assert.ok(files.length > 50, `file esaminati: ${files.length}`);
   const broken = files.flatMap((file) =>
     read(file)
@@ -145,8 +154,12 @@ function brokenPaths(file, text) {
 }
 
 test("nessun link markdown relativo né percorso del repository rotto", () => {
-  const broken = SCANNED.flatMap(walk).flatMap((file) => brokenPaths(file, read(file)));
+  const broken = scanned().flatMap((file) => brokenPaths(file, read(file)));
   assert.deepEqual(broken, []);
+});
+
+test("la scansione salta i file ignorati da git", () => {
+  assert.deepEqual(notIgnored(["docs/devto/appunto-locale.md", "README.md"]), ["README.md"]);
 });
 
 test("rileva link relativi e percorsi inesistenti", () => {

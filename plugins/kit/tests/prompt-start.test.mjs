@@ -72,9 +72,11 @@ function reminderFor(options) {
 
 const PLAN = /issue padre/;
 
-test("promemoria: con standard, strutturato o profilo non dichiarato richiama il piano per il lavoro non piccolo", () => {
+test("promemoria: in ogni profilo, mini compreso, richiama il piano per il lavoro non piccolo", () => {
   const cases = [
     undefined,
+    "- **Profilo:** mini — `mini` (script, tool interno)\n",
+    "- **Profilo:** `mini`\r\n",
     "- **Profilo:** standard\n",
     "- **Profilo:** strutturato\n",
     "- **Profilo:** [strutturato (default) | standard | mini] — `mini` (script)\n",
@@ -86,12 +88,10 @@ test("promemoria: con standard, strutturato o profilo non dichiarato richiama il
   }
 });
 
-test("promemoria: con il profilo mini non richiama piano e issue", () => {
-  for (const claudeMd of ["- **Profilo:** mini — `mini` (script, tool interno)\n", "- **Profilo:** `mini`\r\n", "Profilo: mini\n"]) {
-    const line = reminderFor({ claudeMd });
-    assert.match(line, /UNA SOLA domanda/, claudeMd);
-    assert.doesNotMatch(line, PLAN, claudeMd);
-  }
+test("promemoria: le issue per i problemi trovati lavorando partono da standard, non dal mini", () => {
+  const PROBLEMS = /problemi trovati lavorando/;
+  assert.doesNotMatch(reminderFor({ claudeMd: "- **Profilo:** mini\n" }), PROBLEMS);
+  assert.match(reminderFor({ claudeMd: "- **Profilo:** standard\n" }), PROBLEMS);
 });
 
 test("promemoria: in un progetto senza le regole del kit resta solo la regola della domanda unica", () => {

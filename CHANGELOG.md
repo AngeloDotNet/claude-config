@@ -2,6 +2,48 @@
 
 Registro delle modifiche alle regole del template: un titolo per giorno, con una sottosezione per intervento (cosa, dove e perché). Più recente in alto. Le voci più vecchie di sette giorni sono archiviate in `docs/changelog/` (un file per mese).
 
+## 2026-12-21
+
+### Ciclo di lavoro: README, funzionamento e wiki
+**Perché:** chi usa il kit deve trovare il ciclo di lavoro nella documentazione (issue #325, passo 5: #330).
+**Cosa:** nuova sezione nei due README e in `docs/funzionamento.md`; nella wiki (repository a parte) `funzionamento.md`, `intro.md` e `plugin.md` di `claude-config`.
+**Dove:** `README.md`, `README.it.md`, `docs/funzionamento.md`.
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs"`: 504/504; `node --test _template/ci/*.test.mjs`: 4/4; wiki, `npm run typecheck` e `npm run build` senza errori.
+**Note:** la wiki non è committata e va pubblicata dopo il rilascio.
+
+### Ciclo di lavoro: ADR 0016 e correzione del promemoria nel mini
+**Perché:** la decisione andava registrata (issue #325, passo 4: #329). Il passo 3 aveva esteso al `mini` anche il richiamo alle issue per i problemi, che l'ADR 0001 prevede da `standard`.
+**Cosa:** nuovo ADR 0016; l'ADR 0001 vi rimanda per la riga sul piano. `prompt-start.mjs` separa le due parti del promemoria: il piano in ogni profilo, le issue per i problemi da `standard`.
+**Dove:** `docs/adr/0016-ciclo-di-lavoro.md`, `docs/adr/0001-profili.md`, `plugins/kit/scripts/prompt-start.mjs`, `plugins/kit/tests/prompt-start.test.mjs`, `docs/mappa-kit.md`, `docs/plugin.md`.
+**Verifica:** il test nuovo falliva prima della correzione; dopo, `node --test "plugins/kit/tests/*.test.mjs"`: 504/504; `node --test _template/ci/*.test.mjs`: 4/4.
+
+### Ciclo di lavoro: richiamo del piano anche nel profilo mini
+**Perché:** l'hook di inizio messaggio non richiamava piano e issue nel profilo `mini`, in contrasto con il ciclo di `core.md` (issue #325, passo 3: #328).
+**Cosa:** `prompt-start.mjs` aggiunge il promemoria del piano in ogni progetto con le regole del kit; test e documentazione allineati.
+**Dove:** `plugins/kit/scripts/prompt-start.mjs`, `plugins/kit/tests/prompt-start.test.mjs`, `docs/mappa-kit.md`, `docs/plugin.md`.
+**Verifica:** il test nuovo falliva prima della modifica; dopo, `node --test "plugins/kit/tests/*.test.mjs"`: 503/503 (un test in meno: i due sul profilo sono uniti); `node --test _template/ci/*.test.mjs`: 4/4.
+**Note:** l'hook installato si aggiorna con il plugin; non provato in una sessione reale.
+
+### Ciclo di lavoro: rimandi in workflow.md e lavoro.md
+**Perché:** le regole sul piano e sui tentativi falliti non richiamavano il ciclo di `core.md`, e nel profilo `mini` non dicevano che il §6.15 vale comunque (issue #325, passo 2: #327).
+**Cosa:** `workflow.md` (1.6, anche la versione breve) indica il §6.15 come fase «Pianifica» in ogni profilo; `lavoro.md` (1.11) collega la soglia dei tre tentativi al ciclo.
+**Dove:** `.claude/rules/workflow.md`, `_template/rules-standard/workflow.md`, `.claude/rules/lavoro.md`, copia del template.
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs"`: 504/504; `node --test _template/ci/*.test.mjs`: 4/4.
+**Note:** per scelta dell'utente il limite dei tre tentativi vale anche con il «via libera»: il §6.15d non fa più fermare al primo test rosso.
+
+### Test dei rimandi: esclusi i file ignorati da git
+**Perché:** il test falliva in locale su appunti in `docs/devto/`, ignorati da git e assenti in CI (issue #331).
+**Cosa:** la scansione di rimandi, link e percorsi salta i file ignorati da git (`git check-ignore`); nuovo test sull'esclusione. Allineato anche il valore della soglia `mini` nel test di `diagnosi`.
+**Dove:** `plugins/kit/tests/refs.test.mjs`, `plugins/kit/tests/diagnosi.test.mjs`.
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs"`: 504/504 (prima della modifica il test dei rimandi falliva).
+
+### Ciclo di lavoro in core.md
+**Perché:** le fasi di ragionamento, piano, esecuzione e controllo erano sparse in più file e nel profilo `mini` il piano non era caricato (issue #325, passo 1: #326).
+**Cosa:** nuova sezione «Ciclo di lavoro» in `core.md` (versione 4.11): vale per ogni richiesta che modifica il progetto, in forma ridotta per le modifiche piccole; il lavoro non piccolo si pianifica allo stesso modo in tutti i profili. Soglia di peso del profilo `mini` alzata da 19000 a 20500 caratteri, per scelta dell'utente.
+**Dove:** `.claude/rules/core.md`, `plugins/kit/template/.claude/rules/core.md`, `plugins/kit/scripts/lib/misura.mjs`.
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs"`: 504/504; `node --test _template/ci/*.test.mjs`: 4/4.
+**Note:** hook `prompt-start`, rimandi, ADR e README sono nei passi successivi. Non provato in una sessione reale.
+
 ## 2026-12-18
 
 ### Rilascio 3.11.0

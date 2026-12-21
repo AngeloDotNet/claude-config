@@ -11,9 +11,9 @@ const REGOLE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "re
 
 export const PROFILI = ["mini", "standard", "strutturato"];
 
-/** Soglie in caratteri: il peso del 2026-12-18 (dopo i `paths:` di security-avanzata) più il 10% circa; il mini resta a quello del 2026-12-11. Si alzano solo di proposito. */
+/** Soglie in caratteri: il peso del 2026-12-18 (dopo i `paths:` di security-avanzata) più il 10% circa; il mini è alzato a 20500 il 2026-12-21 per il ciclo di lavoro in core.md (issue #326). Si alzano solo di proposito. */
 export const SOGLIE = {
-  sempre: { mini: 19000, standard: 41500, strutturato: 88500 },
+  sempre: { mini: 20500, standard: 41500, strutturato: 88500 },
   conPaths: 176000,
 };
 
