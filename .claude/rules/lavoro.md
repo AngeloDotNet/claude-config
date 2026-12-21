@@ -1,6 +1,6 @@
 # Regole di lavoro con Claude Code
 
-> Versione 1.10 — ultima revisione: 2026-12-12.
+> Versione 1.11 — ultima revisione: 2026-12-21.
 
 > Richiede `core.md`. Modulo breve e sempre caricato: contesto, indagine, review, contenuti non fidati e imprevisti. Non ripete ciò che `core.md` e `git-flusso.md` (profili `standard` e `strutturato`) già dicono.
 
@@ -19,7 +19,7 @@ Nessuna correzione prima di aver capito la causa, anche sotto pressione o con un
 4. Confrontare con un caso simile che funziona: elencare ogni differenza, senza scartarne nessuna.
 5. Un'ipotesi alla volta («la causa è X perché Y»), verificata con la modifica più piccola; niente correzioni "a tentativi" né aggiunte sopra una che non ha funzionato. Se non si sa, si dice «non capisco X» e si chiede.
 6. Correggere la causa, non il sintomo, con una sola modifica e senza «già che ci sono»; un test di regressione che prima fallisce per il motivo giusto (`qualita.md` §4 (profili `standard` e `strutturato`)). Mai disattivare o allentare un test per far passare la suite.
-7. **Dopo tre correzioni fallite** ci si ferma: se ognuna rivela un nuovo accoppiamento o richiede un refactoring ampio, il problema è probabilmente di architettura. Si espone all'utente con una sola domanda (`core.md` §6.5) prima della quarta.
+7. **Dopo tre correzioni fallite** ci si ferma: se ognuna rivela un nuovo accoppiamento o richiede un refactoring ampio, il problema è probabilmente di architettura. Stessa soglia di `core.md`, «Ciclo di lavoro». Si espone all'utente con una sola domanda (`core.md` §6.5) prima della quarta.
 8. Se la causa è fuori dall'ambito richiesto, riportarla e aprire una issue per il problema (`core.md` §6.22); un problema di sicurezza si segnala solo in chat, mai con una issue.
 
 ## Review prima della PR

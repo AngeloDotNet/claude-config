@@ -121,7 +121,7 @@ describe("diagnosi: peso delle regole", () => {
   test("sotto le soglie: OK con caratteri e token stimati", () => {
     const r = controlloPeso({ sempre: 4000, conPaths: 8000 }, "mini");
     assert.equal(r.stato, OK);
-    assert.match(r.testo, /sempre in contesto 4000 caratteri \(~1000 token, soglia del profilo mini: 19000\)/);
+    assert.match(r.testo, /sempre in contesto 4000 caratteri \(~1000 token, soglia del profilo mini: 20500\)/);
     assert.match(r.testo, /sui file corrispondenti 8000 \(~2000 token/);
   });
 

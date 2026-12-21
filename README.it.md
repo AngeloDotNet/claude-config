@@ -29,6 +29,10 @@ Installa il plugin (due comandi, vedi [Come si usa, in breve](#come-si-usa-in-br
 2. **`/kit:buongiorno` riprende da dove avevi lasciato.** Legge le issue aperte del repository (la issue padre e le sue sub-issue, con `gh`), il branch corrente e le modifiche non committate, riassume a che punto è il lavoro in 3-4 righe e propone il primo passo da cui ripartire. Non modifica nulla.
 3. **`/kit:avvia-progetto` avvia un progetto.** Pone le domande una per messaggio (prima se il progetto è solo Git, poi profilo, tipo e stack), mostra un riepilogo e, dopo il tuo ok, copia le regole nel progetto e compila il `CLAUDE.md`. Prima della tua conferma non scrive nulla.
 
+### Come Claude affronta una modifica
+
+In ogni profilo, una richiesta che modifica il progetto passa dallo stesso ciclo: **ragiona** (legge richiesta, codice e regole, chiede se ha un dubbio), **pianifica**, **esegue**, **controlla** (lancia le verifiche e confronta il risultato con la richiesta). Un controllo fallito riporta a ragionare; al terzo tentativo fallito Claude si ferma e chiede. Le modifiche piccole seguono una forma ridotta (due righe in chat, senza issue); il lavoro più grande si pianifica con issue padre e sub-issue. Le richieste di sola lettura e i progetti solo Git restano fuori dal ciclo. È una regola scritta (`core.md`): gli hook non possono verificare che sia stata seguita.
+
 ### Non usi .NET e Angular? Usa la modalità solo Git
 
 La modalità solo Git è l'ingresso per **qualsiasi altro stack**. Copia solo le regole che non dipendono da un linguaggio: `core`, `lavoro`, `git-flusso` e `workflow` (git flow con `develop`, Conventional Commits, una domanda alla volta, piano come issue), più le regole di PR e rilascio su richiesta. Non aggiunge moduli di backend, frontend o sicurezza. Serve per i progetti esistenti: lancia `/kit:avvia-progetto` o `/kit:regole` e rispondi **sì** alla prima domanda («il progetto è solo Git?»), oppure scrivi *«Integra solo le regole Git in questo progetto esistente»*. Solo Git richiede un repository remoto su GitHub per il piano di avvio, che Claude non crea al posto tuo.

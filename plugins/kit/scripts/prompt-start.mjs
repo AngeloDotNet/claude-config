@@ -2,8 +2,9 @@
 // Hook UserPromptSubmit: unisce due controlli che aggiungono testo al contesto di Claude a ogni messaggio.
 // Lo stdout di un hook UserPromptSubmit viene aggiunto al contesto di Claude.
 // - ask-one-question: ricorda la regola inviolabile di core.md ("nel dubbio, una domanda alla volta").
-//   Il testo qui sotto va tenuto allineato a core.md. Sulla stessa riga, solo nei progetti con il kit e
-//   con un profilo diverso da `mini`, richiama il piano e le issue (core.md §6.15c; ADR 0001).
+//   Il testo qui sotto va tenuto allineato a core.md. Sulla stessa riga, solo nei progetti con il kit,
+//   richiama il piano in ogni profilo (core.md, «Ciclo di lavoro») e, da `standard` in su, le issue per i
+//   problemi trovati lavorando (ADR 0016).
 // - rules-watch: confronta le impronte di CLAUDE.md e .claude/rules/*.md con quelle salvate in
 //   ~/.claude/session-rules-state.json. Se qualcosa è cambiato
 //   durante la sessione (per esempio dopo un `git pull`), ordina di rileggere i file cambiati e allega
@@ -28,11 +29,14 @@ import { projectProfile, projectUsesKit } from "./lib/text.mjs";
 
 const REMINDER = `[Regola inviolabile, sempre attiva] Se hai un dubbio, un'ambiguità o più strade ragionevoli, NON decidere in autonomia e NON procedere per assunzione: fermati, poni UNA SOLA domanda (anche con AskUserQuestion: una domanda per chiamata, mai più insieme) e attendi la risposta prima di fare altro che ne dipenda. Dettagli: core.md, sezione in testa e §6 punto 5.`;
 
-const PLAN_REMINDER = ` Per il lavoro non piccolo (workflow.md §6 punto 15c) tieni il piano nella issue padre, con le conclusioni dell'analisi, prima di modificare codice; i problemi trovati lavorando diventano issue senza interrompere il lavoro, tranne quelli di sicurezza, che si segnalano solo in chat (workflow.md §6 punti 20-22).`;
+const PLAN_REMINDER = ` Per il lavoro non piccolo (workflow.md §6 punto 15c) tieni il piano nella issue padre, con le conclusioni dell'analisi, prima di modificare codice.`;
 
-/** Promemoria di una sola riga: la parte su piano e issue solo dove il profilo la prevede. */
+const ISSUES_REMINDER = ` I problemi trovati lavorando diventano issue senza interrompere il lavoro, tranne quelli di sicurezza, che si segnalano solo in chat (workflow.md §6 punti 20-22).`;
+
+/** Promemoria di una sola riga: il piano in ogni progetto con il kit, le issue per i problemi da standard in su. */
 function reminder(root) {
-  return projectUsesKit(root) && projectProfile(root) !== "mini" ? REMINDER + PLAN_REMINDER : REMINDER;
+  if (!projectUsesKit(root)) return REMINDER;
+  return REMINDER + PLAN_REMINDER + (projectProfile(root) === "mini" ? "" : ISSUES_REMINDER);
 }
 
 // `state` è lo stato letto una sola volta da main: le sezioni lo modificano, main lo salva.

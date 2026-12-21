@@ -29,7 +29,7 @@ Gli script sono in `plugins/kit/scripts/` e sono registrati in `plugins/kit/hook
 | Evento | Si applica a | Script | Esito | Cosa controlla |
 |---|---|---|---|---|
 | `SessionStart` | Avvio e ripresa | `session-start.mjs` | Avvisa | Sincronizza le regole del progetto con l'ultimo tag del template. Spento per default: si attiva con `"sincronizzazione": true` nella voce del progetto di `~/.claude/kit-progetti.json` |
-| `UserPromptSubmit` | Ogni messaggio dell'utente | `prompt-start.mjs` | Avvisa | Richiama la regola della domanda unica (e piano e issue, fuori dal profilo `mini`); segnala regole cambiate durante la sessione, plugin più vecchio del template e la domanda sulla wiki |
+| `UserPromptSubmit` | Ogni messaggio dell'utente | `prompt-start.mjs` | Avvisa | Richiama la regola della domanda unica (e, nei progetti con il kit, il piano in ogni profilo e le issue da `standard`); segnala regole cambiate durante la sessione, plugin più vecchio del template e la domanda sulla wiki |
 | `PreToolUse` | `AskUserQuestion` | `limit-one-question.mjs` | Blocca | Più di una domanda in una sola chiamata |
 | `PreToolUse` | `Bash`, `PowerShell` | `guard-commands.mjs` | Blocca | Comandi vietati dalle regole (vedi sotto) |
 | `PreToolUse` | `Bash`, `PowerShell` | `approve-cleanup.mjs` | Approva o chiede | Cancellazione di un branch di lavoro: approva solo se la PR è mergiata (vedi sotto) |

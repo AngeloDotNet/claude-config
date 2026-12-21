@@ -1,6 +1,6 @@
 {
   "name": "kit",
-  "version": "3.11.0",
+  "version": "3.12.0",
   "description": "Development rules for Claude Code, enforced by hooks: one question at a time, dangerous git commands and secrets blocked, quality warnings. Adds sixteen /kit:... commands for project start, commits, pull requests, releases, review and diagnosis. Works with any stack; rules and messages are in Italian.",
   "author": {
     "name": "Angelo Pirola"

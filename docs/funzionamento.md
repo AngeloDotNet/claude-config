@@ -10,6 +10,17 @@
 
 - Nei file del template non vanno mai scritti percorsi assoluti né nomi di altri progetti.
 
+# Ciclo di lavoro
+
+Per ogni richiesta che modifica il progetto, in ogni profilo, Claude segue quattro fasi (`core.md`, «Ciclo di lavoro»). Non le annuncia per nome: ne vedi il contenuto.
+
+1. **Ragiona:** legge richiesta, codice e regole, dice cosa ha capito e chiarisce i dubbi.
+2. **Pianifica:** passi, file coinvolti e come verificherà ciascuno.
+3. **Esegue:** segue il piano; se non regge, torna a ragionare.
+4. **Controlla:** esegue le verifiche e confronta il risultato con la richiesta. Se qualcosa fallisce torna a ragionare; al terzo tentativo fallito si ferma e ti chiede.
+
+Una modifica piccola segue il ciclo in forma ridotta (due righe in chat, senza issue). Il lavoro non piccolo si pianifica con issue padre e sub-issue anche nel profilo `mini`, tranne all'avvio del progetto. Sono escluse le richieste di sola lettura e i progetti solo Git. È una regola scritta: gli hook non possono verificare che sia stata seguita.
+
 # Cosa chiede Claude e cosa fa da solo
 
 **Chiede, sempre una domanda per volta** e attendendo la risposta (`core.md` §6.5):
