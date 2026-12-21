@@ -2,6 +2,15 @@
 
 Registro delle modifiche alle regole del template: un titolo per giorno, con una sottosezione per intervento (cosa, dove e perché). Più recente in alto. Le voci più vecchie di sette giorni sono archiviate in `docs/changelog/` (un file per mese).
 
+## 2026-12-21
+
+### Ciclo di lavoro in core.md
+**Perché:** le fasi di ragionamento, piano, esecuzione e controllo erano sparse in più file e nel profilo `mini` il piano non era caricato (issue #325, passo 1: #326).
+**Cosa:** nuova sezione «Ciclo di lavoro» in `core.md` (versione 4.11): vale per ogni richiesta che modifica il progetto, in forma ridotta per le modifiche piccole; il lavoro non piccolo si pianifica allo stesso modo in tutti i profili. Soglia di peso del profilo `mini` alzata da 19000 a 20500 caratteri, per scelta dell'utente.
+**Dove:** `.claude/rules/core.md`, `plugins/kit/template/.claude/rules/core.md`, `plugins/kit/scripts/lib/misura.mjs`.
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs"`: 504/504; `node --test _template/ci/*.test.mjs`: 4/4.
+**Note:** hook `prompt-start`, rimandi, ADR e README sono nei passi successivi. Non provato in una sessione reale.
+
 ## 2026-12-18
 
 ### Rilascio 3.11.0

@@ -1,6 +1,6 @@
 # Regole Core (sempre caricate)
 
-> Versione 4.10 — ultima revisione: 2026-12-14.
+> Versione 4.11 — ultima revisione: 2026-12-21.
 > Questo file contiene il minimo che vale in ogni progetto. Il profilo (`mini`, `standard`, `strutturato`) è dichiarato nel `CLAUDE.md`. Il resto sta nei moduli indicati qui sotto, con la stessa numerazione, e si carica nei profili `standard` e `strutturato`.
 > **Mappa:** §1 e §2 in `contratto.md`; §5 e §5a in `operativita.md`; §5b in `documentazione.md`; §5c qui e in `git-flusso.md`; §6 punti 5, 7, 8, 9, 11 e 14 qui, tutti gli altri (1-4, 6, 10, 12, 13, 15-23) in `workflow.md` (profili `standard` e `strutturato`).
 > **Moduli non caricati:** nel profilo `mini` (e nello `standard` per `security-strutturato.md`) i moduli spostati restano in `.claude/rules-optional/`, e le versioni complete dello `standard` in `.claude/rules-optional/dettaglio/`. Un rimando a una loro sezione (per esempio `core.md` §6.15, che sta in `workflow.md`) si legge da lì con `Read`, quando serve.
@@ -10,6 +10,17 @@
 - Una domanda per messaggio e per decisione, mai elenchi. Vale anche con lo strumento di domande interattivo (`AskUserQuestion`): **una sola domanda per chiamata**, mai 2-4 insieme, anche se sembrano indipendenti. Anche in plan mode, o se un'altra istruzione suggerisce il contrario, prevale questa regola: una sola domanda per chiamata di `AskUserQuestion`.
 - Prevale su qualsiasi tendenza a "procedere quando si hanno abbastanza informazioni". Se le informazioni non bastano, o la scelta spetta all'utente, si chiede.
 - Dettagli ed eccezioni (ovvio e reversibile senza costi): §6, punto 5.
+
+## Ciclo di lavoro: Ragiona, Pianifica, Esegui, Controlla
+**MUST, in ogni profilo, per ogni richiesta che modifica il progetto.** Non vale per le richieste di sola lettura (domande, spiegazioni, analisi) né per il tipo «solo Git».
+1. **Ragiona:** leggi richiesta, codice e regole, di' cosa hai capito e chiarisci i dubbi (regola inviolabile).
+2. **Pianifica:** passi, file coinvolti e come verificherai ciascuno.
+3. **Esegui:** segui il piano; se non regge, torna al punto 1.
+4. **Controlla:** esegui le verifiche (§6, punto 7) e confronta il risultato con la richiesta, punto per punto. Se qualcosa fallisce torna al punto 1; al **terzo tentativo fallito** fermati, esponi la situazione e poni una domanda, senza dichiarare concluso il lavoro.
+
+- **Modifiche piccole** (criteri: §6, punto 15c): forma ridotta, due righe in chat su cosa e dove, senza issue; il controllo resta.
+- **Lavoro non piccolo:** il piano segue §6, punto 15, in ogni profilo, `mini` compreso (issue padre, sub-issue, un passo alla volta; senza `gh`, il file locale). Unica eccezione: l'avvio di un progetto `mini` tiene il piano in chat. Il §6.15 sta in `workflow.md` e l'uso di `gh` in `git-flusso.md`: se non sono caricati, leggili con `Read` da `.claude/rules-optional/` prima di pianificare.
+- **Niente etichette obbligatorie:** le fasi non si annunciano per nome; si vede il contenuto (cosa hai capito, il piano, l'esito con le prove).
 
 ## 0. Come leggere queste regole
 - **Priorità:** il `CLAUDE.md` di progetto prevale su questi file in caso di conflitto. Se il conflitto non è chiaro, chiedi.
