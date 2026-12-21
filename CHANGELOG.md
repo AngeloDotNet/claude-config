@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-21
 
+### Ciclo di lavoro: richiamo del piano anche nel profilo mini
+**Perché:** l'hook di inizio messaggio non richiamava piano e issue nel profilo `mini`, in contrasto con il ciclo di `core.md` (issue #325, passo 3: #328).
+**Cosa:** `prompt-start.mjs` aggiunge il promemoria del piano in ogni progetto con le regole del kit; test e documentazione allineati.
+**Dove:** `plugins/kit/scripts/prompt-start.mjs`, `plugins/kit/tests/prompt-start.test.mjs`, `docs/mappa-kit.md`, `docs/plugin.md`.
+**Verifica:** il test nuovo falliva prima della modifica; dopo, `node --test "plugins/kit/tests/*.test.mjs"`: 503/503 (un test in meno: i due sul profilo sono uniti); `node --test _template/ci/*.test.mjs`: 4/4.
+**Note:** l'hook installato si aggiorna con il plugin; non provato in una sessione reale.
+
 ### Ciclo di lavoro: rimandi in workflow.md e lavoro.md
 **Perché:** le regole sul piano e sui tentativi falliti non richiamavano il ciclo di `core.md`, e nel profilo `mini` non dicevano che il §6.15 vale comunque (issue #325, passo 2: #327).
 **Cosa:** `workflow.md` (1.6, anche la versione breve) indica il §6.15 come fase «Pianifica» in ogni profilo; `lavoro.md` (1.11) collega la soglia dei tre tentativi al ciclo.
