@@ -1,7 +1,7 @@
 # Sicurezza: segreti e principi minimi (base)
 
-> Versione 3.4 — ultima revisione: 2026-12-02.
-> Richiede `core.md`. Sono le regole minime per ogni progetto. Il resto è in `security-avanzata.md` (standard e strutturato: OWASP Top 10, progettazione sicura, crittografia, supply chain) e in `security-strutturato.md` (solo strutturato: mappa e livelli ASVS, threat model, log di sicurezza e allerta); le regole backend in `security-backend.md` e quelle frontend in `frontend-sicurezza-test.md` §9.
+> Versione 3.5 — ultima revisione: 2026-12-22.
+> Richiede `core.md`. Sono le regole minime per ogni progetto. Il resto è in `security-avanzata.md` (standard e strutturato: OWASP Top 10, progettazione sicura, crittografia, supply chain) e in `security-strutturato.md` (solo strutturato: mappa e livelli ASVS, threat model, log di sicurezza e allerta); le regole backend in `security-backend.md` e quelle frontend in `frontend-sicurezza-test.md` §9 (Angular) e `blazor.md` §10 (Blazor).
 
 ## Dati e Segreti
 ▲ Verificato dal plugin `kit`: hook `guard-secrets` (valori reali in `appsettings*.json`, password in chiaro in compose e Dockerfile, chiavi PEM, token JWT e token di servizi noti come GitHub, Slack, Stripe e npm bloccati, anche se scritti su file da un comando).

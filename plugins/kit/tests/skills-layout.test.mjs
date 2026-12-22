@@ -13,7 +13,7 @@ const skills = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "sk
 const dirs = readdirSync(skills).filter((n) => statSync(path.join(skills, n)).isDirectory());
 
 test("ogni cartella di skills/ ha un SKILL.md con frontmatter description", () => {
-  assert.equal(dirs.length, 16, `attese 16 skill, trovate ${dirs.length}: ${dirs.join(", ")}`);
+  assert.equal(dirs.length, 19, `attese 19 skill, trovate ${dirs.length}: ${dirs.join(", ")}`);
   for (const d of dirs) {
     const file = path.join(skills, d, "SKILL.md");
     assert.ok(existsSync(file), `manca SKILL.md in ${d}`);
@@ -101,5 +101,14 @@ test("pr: resta lanciabile da Claude (per develop), le vecchie skill non esiston
   assert.ok(!/^disable-model-invocation:/m.test(testo), "pr deve poter essere lanciata da Claude con develop");
   for (const vecchia of ["pr-develop", "pr-main"]) {
     assert.ok(!existsSync(path.join(skills, vecchia)), `${vecchia} è stata unita in pr`);
+  }
+});
+
+test("skill Blazor: lanciabili da Claude, limitate ai progetti Blazor e senza nomi di un progetto", () => {
+  for (const nome of ["blazor-wrapper-component", "blazor-bunit-test", "blazor-playwright-test"]) {
+    const testo = readFileSync(path.join(skills, nome, "SKILL.md"), "utf8");
+    assert.match(testo, /^description: .*Solo progetti Blazor\.\r?$/m, `${nome}: la descrizione limita l'uso a Blazor`);
+    assert.ok(!/^disable-model-invocation:/m.test(testo), `${nome}: deve poter essere lanciata da Claude`);
+    assert.ok(!/AngeloDotNet|Gallery|ComponentTestContext/.test(testo), `${nome}: nomi di un progetto specifico`);
   }
 });

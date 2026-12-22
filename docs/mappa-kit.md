@@ -76,11 +76,12 @@ Claude Code carica da solo tutto ciò che sta in `.claude/rules/`: senza `paths:
 ### Moduli con `paths:` (caricati sui file corrispondenti)
 | Moduli | Si caricano su |
 |---|---|
-| `contratto` | `**/*.{cs,csproj,props,ts,html,css,scss}`, `appsettings*.json`, `NuGet.config`, `.editorconfig`, `global.json`, `*.sln`, `*.slnx`, `package.json`, `.npmrc`, `.nvmrc`, `eslint.config.*` |
+| `contratto` | `**/*.{cs,razor,csproj,props,ts,html,css,scss}`, `appsettings*.json`, `NuGet.config`, `.editorconfig`, `global.json`, `*.sln`, `*.slnx`, `package.json`, `.npmrc`, `.nvmrc`, `eslint.config.*` |
 | `backend`, `backend-regole`, `backend-architecture`, `backend-app`, `security-backend` | `**/*.{cs,csproj,props}`, `appsettings*.json`, `NuGet.config`, `global.json`, `*.sln`, `*.slnx` |
 | `security-avanzata` | come i moduli backend, più `package.json`, i lock file, `.github/**`, Dockerfile, file compose e `docs/dati-personali.md` |
 | `osservabilita` | come i moduli backend, più `Dockerfile`, file compose e `observability/**` |
 | `frontend`, `frontend-angular`, `frontend-sicurezza-test` | `**/*.{ts,html,css,scss}`, `angular.json`, `tsconfig*.json`, `.npmrc`, `.nvmrc`, `eslint.config.*` |
+| `blazor` | `**/*.{razor,razor.cs,razor.css}` |
 | `operativita` | `**/.github/**` |
 | `manutenzione-kit` (solo nel repository del template, mai copiato) | `.claude/rules/**`, `.claude/rules-optional/**`, `_template/**`, `docs/fonti.md` |
 
@@ -94,6 +95,7 @@ Claude Code carica da solo tutto ciò che sta in `.claude/rules/`: senza `paths:
 | `security-backend` (solo con sicurezza estesa e backend) | `rules` | `rules` | `rules` |
 | `backend`, `backend-regole`, `backend-architecture`, `backend-app`, `osservabilita` (solo con un backend .NET) | `rules` | `rules` | `rules` |
 | `frontend`, `frontend-angular`, `frontend-sicurezza-test` (solo con un frontend) | `rules` | `rules` | `rules` |
+| `blazor` (solo con un frontend Blazor) | `rules` | `rules` | `rules` |
 
 Moduli opzionali, sempre in `.claude/rules-optional/` finché non si attivano a mano spostandoli in `.claude/rules/` e annotandolo nel `CLAUDE.md`: `feature-workflow`, `backend-email`, `backend-infra`, `mobile`, `docker` (solo su richiesta esplicita). `git-pr-rilascio` resta sempre in `rules-optional` e si legge con `Read` prima di una PR, un tag o un rilascio.
 

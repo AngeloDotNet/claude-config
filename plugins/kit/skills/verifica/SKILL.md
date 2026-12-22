@@ -1,5 +1,5 @@
 ---
-description: Controlla il lavoro corrente contro la checklist di consegna del profilo del progetto e poi esegue i controlli di una soluzione .NET, di un frontend Angular o di entrambi (fullstack, in base ai file toccati) prima di dichiarare chiuso un lavoro: ripristino, formattazione, build in Release senza avvisi, using inutilizzati, test, pacchetti vulnerabili, modello EF senza migrazione, compose valido e spazi bianchi. Riporta l'esito reale senza modificare file. Si lancia solo su richiesta.
+description: Controlla il lavoro corrente contro la checklist di consegna del profilo del progetto e poi esegue i controlli di una soluzione .NET (backend o Blazor), di un frontend Angular o di entrambi (fullstack, in base ai file toccati) prima di dichiarare chiuso un lavoro: ripristino, formattazione, build in Release senza avvisi, using inutilizzati, test, pacchetti vulnerabili, modello EF senza migrazione, compose valido e spazi bianchi. Riporta l'esito reale senza modificare file. Si lancia solo su richiesta.
 model: sonnet
 argument-hint: [cartella]
 disable-model-invocation: true
@@ -19,10 +19,10 @@ Rispondi in italiano. Una sola domanda per messaggio. Questa skill non modifica 
 6. Non dichiarare chiuso il compito: il giudizio finale resta all'utente.
 
 ## 1. Quali controlli eseguire
-Le parti possibili sono due: **backend .NET** (sezione 2) e **frontend Angular** (procedura di `frontend.md` in questa cartella). In un progetto fullstack possono servire entrambe.
+Le parti possibili sono due: **backend .NET** (sezione 2, che vale anche per un frontend Blazor) e **frontend Angular** (procedura di `frontend.md` in questa cartella). In un progetto fullstack possono servire entrambe.
 1. **Con una cartella come argomento** si controlla solo quella: se ha `package.json` e `angular.json` è il frontend; se contiene un `.sln` è il backend; se ha entrambi, si eseguono le due parti.
 2. **Senza argomento** decidono i file toccati dal lavoro: le modifiche non committate (anche i file non tracciati) e quelle dei commit del branch non ancora in `develop` (`git diff --name-only develop...HEAD`; se `develop` non esiste, il branch principale del `CLAUDE.md`).
-   - `*.cs`, `*.csproj`, `*.props`, `*.sln` richiedono la parte backend;
+   - `*.cs`, `*.razor`, `*.razor.css`, `*.resx`, `*.csproj`, `*.props`, `*.sln`, `*.slnx` richiedono la parte .NET;
    - `*.ts`, `*.html`, `*.css`, `*.scss`, `angular.json`, `package.json` sotto la cartella di un frontend Angular richiedono la parte frontend;
    - se il lavoro tocca file di entrambi i tipi, esegui **entrambe** le parti, prima il backend: un fallimento nella prima non fa saltare la seconda.
 3. Se nessun file toccato richiede una delle due parti, dillo e non eseguire quei controlli; restano la checklist (sezione 0) e `git diff --check`. Se non puoi stabilire i file toccati (non è un repository git), esegui le parti presenti nel progetto.

@@ -10,7 +10,7 @@ export const DETAIL = `${EXTRA}/dettaglio`;
 export const MANIFEST = "_template/moduli.json";
 export const PROFILES = ["strutturato", "standard", "mini"];
 export const PROFILE_RANK = { mini: 0, standard: 1, strutturato: 2 };
-export const APPLICABILITA = ["sempre", "profilo", "backend", "frontend", "sicurezza-estesa", "opzionale"];
+export const APPLICABILITA = ["sempre", "profilo", "backend", "frontend", "blazor", "sicurezza-estesa", "opzionale"];
 export const ROOT_FILES = ["NuGet.config", ".editorconfig", ".gitignore", ".gitattributes"];
 export const REFERENCE = [
   "_template/avvio-progetto.md",
