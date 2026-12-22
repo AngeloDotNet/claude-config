@@ -4,6 +4,10 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-22
 
+### Rilascio 3.13.0
+**Aggiunto:** supporto ai frontend Blazor: modulo `blazor.md` (1.1), caricato sui file `.razor` e copiato con `copia --blazor`; skill `blazor-wrapper-component`, `blazor-bunit-test` e `blazor-playwright-test`; sezione 3.12.0 nella guida di migrazione.
+**Modificato:** la scelta Blazor in fase di avvio porta a `blazor.md`; `/kit:regole` e `/kit:avvia-progetto` usano `--blazor`; `/kit:verifica` esegue i controlli .NET anche sui file `.razor`. Nessun intervento richiesto a chi aggiorna.
+
 ### Regole Blazor: documentazione
 **Perché:** modulo e guide Blazor vanno descritti dove il kit elenca regole e skill (issue #338, passo #342).
 **Cosa:** `blazor.md` e le tre guide nei README, nel riepilogo delle skill, nella mappa del kit e nella guida all’uso; nella wiki (repository a parte) `contenuto.md` e `plugin.md`.
