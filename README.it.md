@@ -8,7 +8,7 @@
 
 Repository di partenza per i nuovi progetti sviluppati con [Claude Code](https://claude.com/claude-code).
 
-Contiene le regole di sviluppo (stack .NET + Angular, git flow, sicurezza, Docker come modulo opzionale) già organizzate nel formato che Claude Code carica da solo, più un `CLAUDE.md` da compilare per il progetto.
+Contiene le regole di sviluppo (stack .NET + Angular, oppure Blazor per il frontend, git flow, sicurezza, Docker come modulo opzionale) già organizzate nel formato che Claude Code carica da solo, più un `CLAUDE.md` da compilare per il progetto.
 
 Le regole sono in italiano; i commenti di codice sono in italiano per default, mentre identificatori e messaggi di commit sono in inglese.
 
@@ -78,7 +78,7 @@ Il plugin non si aggiorna da solo dopo un rilascio e porta con sé il template (
 
 ## Comandi del plugin
 
-Il plugin aggiunge sedici comandi `/kit:...`; per iniziare bastano `/kit:avvia-progetto` (progetto nuovo), `/kit:regole` (progetto esistente), `/kit:buongiorno` (riprendere il lavoro) e `/kit:diagnosi` (quando qualcosa non va). L'elenco completo è nel [riepilogo dei comandi](docs/skill.md), i dettagli nella pagina [Plugin `kit`](http://wiki.aepserver.it/claude-config/plugin#comandi) della wiki.
+Il plugin aggiunge sedici comandi `/kit:...` e tre guide per i progetti Blazor (componenti wrapper, test bUnit, test Playwright); per iniziare bastano `/kit:avvia-progetto` (progetto nuovo), `/kit:regole` (progetto esistente), `/kit:buongiorno` (riprendere il lavoro) e `/kit:diagnosi` (quando qualcosa non va). L'elenco completo è nel [riepilogo dei comandi](docs/skill.md), i dettagli nella pagina [Plugin `kit`](http://wiki.aepserver.it/claude-config/plugin#comandi) della wiki.
 
 `/kit:revisione <tema>` ha sedici temi in sola lettura. Per il frontend, oltre ad accessibilità, colori e localizzazione, ci sono la critica di design, l'audit tecnico, la rifinitura prima della PR, i casi limite, tipografia e layout, l'adattamento a schermi e input e i testi dell'interfaccia.
 
