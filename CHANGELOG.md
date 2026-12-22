@@ -2,6 +2,14 @@
 
 Registro delle modifiche alle regole del template: un titolo per giorno, con una sottosezione per intervento (cosa, dove e perché). Più recente in alto. Le voci più vecchie di sette giorni sono archiviate in `docs/changelog/` (un file per mese).
 
+## 2026-12-22
+
+### Regole Blazor: modulo blazor.md
+**Perché:** il kit copriva solo i frontend Angular (issue #338, passo #339).
+**Cosa:** nuovo modulo `blazor.md` (1.1), caricato sui file `.razor`; `copia --blazor` lo mette in `.claude/rules/` in ogni profilo; senza l’opzione non si copia e la sincronizzazione lo considera solo nei progetti che lo hanno già.
+**Dove:** `.claude/rules/blazor.md`, `_template/moduli.json`, `plugins/kit/scripts/` (`regole.mjs`, `lib/layout.mjs`, `lib/sync.mjs`), test e copia del template nel plugin.
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs"`: 505/505.
+
 ## 2026-12-21
 
 ### Rilascio 3.12.0
