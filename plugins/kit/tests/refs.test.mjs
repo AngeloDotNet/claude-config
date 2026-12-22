@@ -198,7 +198,7 @@ for (const profilo of ["mini", "standard", "strutturato"]) {
   test(`profilo ${profilo}: i rimandi dei moduli caricati trovano il modulo in rules/ o rules-optional/`, () => {
     const dir = mkdtempSync(path.join(os.tmpdir(), "kit-refs-"));
     try {
-      const copy = spawnSync(process.execPath, [path.join(root, "plugins/kit/scripts/regole.mjs"), "copia", "--template", root, "--target", dir, "--profilo", profilo, "--backend", "--frontend", "--sicurezza-estesa"], { encoding: "utf8", timeout: 30000 });
+      const copy = spawnSync(process.execPath, [path.join(root, "plugins/kit/scripts/regole.mjs"), "copia", "--template", root, "--target", dir, "--profilo", profilo, "--backend", "--frontend", "--blazor", "--sicurezza-estesa"], { encoding: "utf8", timeout: 30000 });
       assert.equal(copy.status, 0, copy.stderr);
       const present = new Set(
         ["rules", "rules-optional", "rules-optional/dettaglio"].flatMap((sub) => {
