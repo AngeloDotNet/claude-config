@@ -2,7 +2,40 @@
 
 Registro delle modifiche alle regole del template: un titolo per giorno, con una sottosezione per intervento (cosa, dove e perché). Più recente in alto. Le voci più vecchie di sette giorni sono archiviate in `docs/changelog/` (un file per mese).
 
+## 2026-12-22
+
+### Regole Blazor: documentazione
+**Perché:** modulo e guide Blazor vanno descritti dove il kit elenca regole e skill (issue #338, passo #342).
+**Cosa:** `blazor.md` e le tre guide nei README, nel riepilogo delle skill, nella mappa del kit e nella guida all’uso; nella wiki (repository a parte) `contenuto.md` e `plugin.md`.
+**Dove:** `README.md`, `README.it.md`, `docs/skill.md`, `docs/mappa-kit.md`, `docs/uso.md`.
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs"`: 506/506; `node --test _template/ci/*.test.mjs`: 4/4; wiki, `npm run typecheck` e `npm run build` senza errori.
+
+### Regole Blazor: tre skill del plugin
+**Perché:** `blazor.md` dice cosa è obbligatorio; il come serviva in skill riusabili (issue #338, passo #341).
+**Cosa:** `blazor-wrapper-component`, `blazor-bunit-test` e `blazor-playwright-test`, attivabili da Claude e con la descrizione limitata ai progetti Blazor; derivano da esempi verificati su una libreria di componenti, senza i nomi di quel progetto.
+**Dove:** `plugins/kit/skills/`, `plugins/kit/tests/skills-layout.test.mjs` (19 skill).
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs"`: 506/506.
+**Note:** le skill non sono state provate con il confronto con e senza (`manutenzione-kit.md`).
+
+### Regole Blazor: avvio dei progetti e rimandi
+**Perché:** la procedura di avvio diceva ancora che per Blazor non ci sono regole (issue #338, passo #340).
+**Cosa:** la scelta Blazor porta a `blazor.md`; `/kit:regole` e `/kit:avvia-progetto` usano `--blazor`; `/kit:verifica` esegue i controlli .NET anche sui file `.razor`; rimandi a Blazor in `contratto.md`, `qualita.md` (1.8, anche nella versione breve), `security.md` (3.5) e `CLAUDE.md`.
+**Dove:** `_template/avvio-progetto.md`, `.claude/rules/`, `_template/rules-standard/qualita.md`, skill `regole`, `avvia-progetto` e `verifica`, `plugins/kit/tests/refs.test.mjs` e copia del template nel plugin.
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs"`: 505/505; `node --test _template/ci/*.test.mjs`: 4/4.
+
+### Regole Blazor: modulo blazor.md
+**Perché:** il kit copriva solo i frontend Angular (issue #338, passo #339).
+**Cosa:** nuovo modulo `blazor.md` (1.1), caricato sui file `.razor`; `copia --blazor` lo mette in `.claude/rules/` in ogni profilo; senza l’opzione non si copia e la sincronizzazione lo considera solo nei progetti che lo hanno già.
+**Dove:** `.claude/rules/blazor.md`, `_template/moduli.json`, `plugins/kit/scripts/` (`regole.mjs`, `lib/layout.mjs`, `lib/sync.mjs`), test e copia del template nel plugin.
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs"`: 505/505.
+
 ## 2026-12-21
+
+### Documentazione: guida di migrazione alla 3.12.0
+**Perché:** la 3.12.0 cambia il comportamento nei progetti `mini`, e la guida di migrazione non lo diceva (issue #335, passo #336).
+**Cosa:** nuova sezione 3.12.0 in `docs/migrazione.md`; nella wiki (repository a parte) i paragrafi delle versioni 3.11.0 e 3.12.0 in `plugin.md`.
+**Dove:** `docs/migrazione.md`.
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs"`: 504/504; `node --test _template/ci/*.test.mjs`: 4/4; wiki, `npm run typecheck` e `npm run build` senza errori.
 
 ### Rilascio 3.12.0
 **Aggiunto:** ciclo di lavoro «Ragiona, Pianifica, Esegui, Controlla» in `core.md` (4.11), valido in ogni profilo per le richieste che modificano il progetto (escluso il tipo solo Git); ADR 0016; descrizione nei due README e in `docs/funzionamento.md`.

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Operazioni sui file della skill /kit:regole. La skill fa le domande e gestisce conferme e conflitti;
 // copie, confronti e spostamenti li fa questo script, così il risultato è ripetibile.
-//   copia     --template <dir, facoltativo> --target <dir> (--solo-git | --profilo <p>) [--backend] [--frontend]
+//   copia     --template <dir, facoltativo> --target <dir> (--solo-git | --profilo <p>) [--backend] [--frontend] [--blazor]
 //             [--sicurezza-estesa] [--opzionali a,b] [--root file,file] [--dry-run]
 //   confronta --template <dir, facoltativo> --target <dir>                      (sola lettura)
 //   aggiorna  --template <dir, facoltativo> --target <dir> --file <percorso>    (salva .bak, poi copia dal template)
@@ -31,7 +31,7 @@ const fail = (message) => {
   throw new UserError(message);
 };
 
-const SWITCHES = new Set(["solo-git", "backend", "frontend", "sicurezza-estesa", "dry-run"]);
+const SWITCHES = new Set(["solo-git", "backend", "frontend", "blazor", "sicurezza-estesa", "dry-run"]);
 const VALUES = new Set(["template", "target", "profilo", "opzionali", "root", "file", "a", "rispondi"]);
 
 function parseArgs(argv) {
@@ -110,7 +110,7 @@ function copyPlan(template, options, moduli) {
   const soloGit = Boolean(options["solo-git"]);
   const profile = options.profilo;
   if (soloGit) {
-    const extra = ["profilo", "backend", "frontend", "sicurezza-estesa", "opzionali"].filter((k) => options[k]);
+    const extra = ["profilo", "backend", "frontend", "blazor", "sicurezza-estesa", "opzionali"].filter((k) => options[k]);
     if (extra.length) fail(`con --solo-git non si usano: ${extra.join(", ")}`);
   } else if (!PROFILES.includes(profile)) {
     fail(`serve --profilo con uno tra: ${PROFILES.join(", ")} (oppure --solo-git)`);
@@ -142,6 +142,8 @@ function copyPlan(template, options, moduli) {
           return Boolean(options.backend);
         case "frontend":
           return Boolean(options.frontend);
+        case "blazor":
+          return Boolean(options.blazor);
         case "sicurezza-estesa":
           return Boolean(options["sicurezza-estesa"]) && (!m.richiedeBackend || Boolean(options.backend));
         default:

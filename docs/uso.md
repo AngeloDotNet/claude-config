@@ -35,6 +35,7 @@ I moduli backend (`backend.md`, `backend-regole.md`, `backend-architecture.md`, 
 | Fullstack (API + Angular) | `core`, `lavoro`, `git-flusso`, `workflow`, i moduli `backend`, `frontend`, `frontend-angular` e `frontend-sicurezza-test` (+ `feature-workflow` se lo confermi) | `.editorconfig`, `NuGet.config` |
 | Solo API | `core`, `lavoro`, `git-flusso`, `workflow`, i moduli `backend` | `.editorconfig`, `NuGet.config` |
 | Solo frontend | `core`, `lavoro`, `git-flusso`, `workflow`, i moduli `frontend` | nessuno dei due file .NET: eliminarli |
+| Con frontend Blazor (fullstack o solo frontend) | come la riga corrispondente, con `blazor` al posto dei tre moduli `frontend` | `.editorconfig`, `NuGet.config` |
 | Solo Git | `core`, `lavoro`, `git-flusso`, `workflow` | nessuno dei due file .NET: eliminarli |
 
 `security.md` si tiene in ogni profilo (non in modalità solo Git): si sceglie solo se tenere le regole di sicurezza estese. `docker`, `backend-email` e `backend-infra` si attivano più avanti, quando servono. `.gitattributes` e `.gitignore` restano sempre. Nei progetti senza backend .NET non c'è un file di configurazione per il frontend nel template: lint e formattazione si decidono nel progetto Angular.

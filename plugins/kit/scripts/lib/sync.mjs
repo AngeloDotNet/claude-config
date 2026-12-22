@@ -191,6 +191,8 @@ function calcola({ template, target, risposte }) {
         return haAncora("backend");
       case "frontend":
         return haAncora("frontend");
+      case "blazor":
+        return haAncora("blazor");
       case "sicurezza-estesa":
         return (haAncora("security-avanzata") || haAncora("security-strutturato")) && (!m.richiedeBackend || haAncora("backend"));
       default:

@@ -8,7 +8,7 @@
 
 A starting repository for new projects built with [Claude Code](https://claude.com/claude-code).
 
-It contains development rules (.NET + Angular stack, git flow, security, Docker as an optional module) already organized in the format that Claude Code loads by itself, plus a `CLAUDE.md` to fill in for each project.
+It contains development rules (.NET + Angular stack, or Blazor for the frontend, git flow, security, Docker as an optional module) already organized in the format that Claude Code loads by itself, plus a `CLAUDE.md` to fill in for each project.
 
 > [!IMPORTANT]
 > **The rules, the plugin messages and most of the documentation are written in Italian.** Code comments are in Italian by default, while identifiers and commit messages are in English. This README and the [installation guide](docs/installazione.md) are available in English; the rest of `docs/` is Italian only.
@@ -81,7 +81,7 @@ The plugin does not update itself after a release and carries the template with 
 
 ## Plugin commands
 
-The plugin adds sixteen `/kit:...` commands; to get started, `/kit:avvia-progetto` (new project), `/kit:regole` (existing project), `/kit:buongiorno` (resume work) and `/kit:diagnosi` (when something is wrong) are enough. `/kit:consegna` takes finished work all the way to a release in one path (build, commit, pull requests to `develop` and to the main branch, tag, cleanup of merged branches), stopping only for the merges, which stay yours, and for one confirmation when a release is needed; the permissions that remove the remaining prompts are described in [permessi.md](docs/permessi.md) (Italian). The full list is in the [command summary](docs/skill.md), the details on the [`kit` plugin](http://wiki.aepserver.it/claude-config/plugin#comandi) page of the wiki.
+The plugin adds sixteen `/kit:...` commands and three guide skills for Blazor projects (wrapper components, bUnit tests, Playwright tests); to get started, `/kit:avvia-progetto` (new project), `/kit:regole` (existing project), `/kit:buongiorno` (resume work) and `/kit:diagnosi` (when something is wrong) are enough. `/kit:consegna` takes finished work all the way to a release in one path (build, commit, pull requests to `develop` and to the main branch, tag, cleanup of merged branches), stopping only for the merges, which stay yours, and for one confirmation when a release is needed; the permissions that remove the remaining prompts are described in [permessi.md](docs/permessi.md) (Italian). The full list is in the [command summary](docs/skill.md), the details on the [`kit` plugin](http://wiki.aepserver.it/claude-config/plugin#comandi) page of the wiki.
 
 `/kit:revisione <theme>` has sixteen read-only themes. For the frontend, besides accessibility, colors and localization, there are design critique, technical audit, pre-PR polish, edge cases, typography and layout, adaptation to screens and input, and interface copy.
 

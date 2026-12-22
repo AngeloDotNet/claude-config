@@ -40,7 +40,7 @@ test("il manifest elenca gli stessi moduli dei file del template, nella cartella
 
 test("i moduli del solo template non arrivano in nessun progetto", () => {
   assert.ok(manifest.soloTemplate.length > 0);
-  for (const args of [["--profilo", "mini"], ["--profilo", "standard"], ["--profilo", "strutturato", "--backend", "--frontend", "--sicurezza-estesa"], ["--solo-git"]]) {
+  for (const args of [["--profilo", "mini"], ["--profilo", "standard"], ["--profilo", "strutturato", "--backend", "--frontend", "--blazor", "--sicurezza-estesa"], ["--solo-git"]]) {
     const dir = mkdtempSync(path.join(os.tmpdir(), "kit-moduli-"));
     try {
       const r = run("copia", "--template", template, "--target", dir, ...args);
@@ -90,7 +90,7 @@ test("ogni versione breve ha la stessa versione del testo completo", () => {
 test("il confronto con il template non trova moduli del manifest mancanti nel template", () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "kit-moduli-"));
   try {
-    const r = run("copia", "--template", template, "--target", dir, "--profilo", "strutturato", "--backend", "--frontend", "--sicurezza-estesa");
+    const r = run("copia", "--template", template, "--target", dir, "--profilo", "strutturato", "--backend", "--frontend", "--blazor", "--sicurezza-estesa");
     assert.equal(r.code, 0, r.err);
     const c = run("confronta", "--template", template, "--target", dir);
     assert.equal(c.code, 0, c.err);

@@ -87,6 +87,27 @@ test("standard: versioni brevi in rules e testo completo in dettaglio", () => {
   });
 });
 
+test("blazor: il modulo si copia solo con --blazor, anche nel mini, e non con --frontend", () => {
+  for (const profilo of ["mini", "standard", "strutturato"]) {
+    withTarget((dir) => {
+      const r = copy(dir, "--profilo", profilo, "--blazor");
+      assert.equal(r.code, 0, r.err);
+      assert.equal(read(dir, ".claude", "rules", "blazor.md"), read(template, ".claude", "rules", "blazor.md"));
+      assert.ok(!names(dir, ".claude", "rules").includes("frontend"));
+    });
+    withTarget((dir) => {
+      const r = copy(dir, "--profilo", profilo, "--frontend", "--backend");
+      assert.equal(r.code, 0, r.err);
+      for (const folder of ["rules", "rules-optional"]) assert.ok(!names(dir, ".claude", folder).includes("blazor"));
+    });
+  }
+  withTarget((dir) => {
+    const r = copy(dir, "--solo-git", "--blazor");
+    assert.equal(r.code, 1);
+    assert.match(r.err, /blazor/);
+  });
+});
+
 test("mini: i moduli di profilo vanno in rules-optional; security.md resta sempre caricato", () => {
   withTarget((dir) => {
     const r = copy(dir, "--profilo", "mini", "--backend");
