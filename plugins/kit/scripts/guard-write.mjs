@@ -14,6 +14,7 @@
 //   `kit-allow: <id> — <motivo>`. Con Edit vale anche la riga del file sopra il testo modificato. Nei file di codice
 //   i commenti non contano; catch vuoto e SQL raw si cercano anche su più righe. Attivo solo nei progetti con
 //   .claude/rules/core.md, anche da una loro sottocartella (lib/text.mjs).
+// - interruttore degli hook (lib/autoprotezione.mjs): solo l'utente spegne gli hook del kit.
 // Ogni controllo è isolato: un errore interno in uno non disattiva l'altro. Fail-open: input
 // illeggibile -> nessun blocco.
 //
@@ -21,6 +22,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { scritturaInterruttore } from "./lib/autoprotezione.mjs";
 import { strongSecretFindings } from "./lib/secrets.mjs";
 import { isWaived, projectUsesKit, writtenText } from "./lib/text.mjs";
 
@@ -225,6 +227,16 @@ function blockingMessages(input, file) {
     }
   } catch {
     // controllo isolato: un errore qui non disattiva guard-patterns
+  }
+
+  try {
+    const reason = scritturaInterruttore(file, input.tool_input, cwd);
+    if (reason) {
+      blockedRules.push("interruttore-hook");
+      messages.push(`Bloccato dall'hook guard-write in ${path.basename(file)}: ${reason}. Se serve, chiedi all'utente di modificarlo a mano.`);
+    }
+  } catch {
+    // controllo isolato
   }
 
   try {
