@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-23
 
+### CI del repository
+**Perché:** i test del plugin giravano solo se lanciati a mano.
+**Cosa:** un workflow sulle pull request verso `develop` e `main`, solo su Windows: test del plugin e di `_template/ci/`, elenco delle deroghe `kit-allow` e, verso `develop`, controllo del titolo.
+**Dove:** `.github/workflows/ci.yml`, `README.md`, `docs/fonti.md`.
+**Verifica:** in un clone pulito con home vuota e senza configurazione git, 552/552 test (548 del plugin e 4 di `_template/ci/`). Il workflow gira per la prima volta con la sua pull request.
+**Note:** Linux e macOS non sono provati. La CI non blocca il merge finché i controlli non sono richiesti dalla protezione del branch, che si imposta su GitHub.
+
 ### Rilascio 3.14.0
 **Modificato:** blocchi più severi: `gh api graphql` richiede la query scritta nel comando; `kit-progetti.json` non si scrive più da shell; i token JWT scritti su file da un comando sono bloccati, esclusi i `.md`.
 **Sicurezza:** l'interruttore degli hook è solo dell'utente; `.gitignore` ignora `.env.*` tranne `.env.example` (nei progetti già avviati le due righe si aggiungono a mano).
