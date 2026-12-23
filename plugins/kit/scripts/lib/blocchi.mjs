@@ -49,6 +49,7 @@ const REGOLE_COMANDI = [
   [/^cancellazione ricorsiva/, "rm-ricorsivo"],
   [/^scrittura su file di un segreto/, "segreto-da-comando"],
   [/^comando annidato/, "annidamento"],
+  [/^interruttore degli hook/, "interruttore-hook"],
 ];
 
 /** Identificatore stabile della regola che ha bloccato un comando; «altro» se il motivo non è riconosciuto. */

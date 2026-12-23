@@ -2,6 +2,19 @@
 
 Registro delle modifiche alle regole del template: un titolo per giorno, con una sottosezione per intervento (cosa, dove e perché). Più recente in alto. Le voci più vecchie di sette giorni sono archiviate in `docs/changelog/` (un file per mese).
 
+## 2026-12-23
+
+### Rilascio 3.14.0
+**Modificato:** blocchi più severi: `gh api graphql` richiede la query scritta nel comando; `kit-progetti.json` non si scrive più da shell; i token JWT scritti su file da un comando sono bloccati, esclusi i `.md`.
+**Sicurezza:** l'interruttore degli hook è solo dell'utente; `.gitignore` ignora `.env.*` tranne `.env.example` (nei progetti già avviati le due righe si aggiungono a mano).
+
+### Correzioni di sicurezza degli hook
+**Perché:** alcuni divieti scritti nelle regole non erano applicati dagli hook.
+**Cosa:** l'interruttore degli hook è solo dell'utente, anche per scrittura di file e comandi (compresi `KIT_HOOKS` con altre maiuscole, modifiche a file CRLF e le forme di `claude plugin` con opzioni, `--all`, `rm` e `marketplace remove`); un `Edit` di un file di configurazione il cui `old_string` non si trova è bloccato; `gh api graphql` è bloccato se la query non è leggibile dal comando (file, stdin, variabile); i token JWT scritti su file da un comando sono bloccati (esclusi i `.md`); `.gitignore` ignora `.env.*`, tranne `.env.example`.
+**Dove:** `plugins/kit/scripts/` (`lib/autoprotezione.mjs`, `guard-write.mjs`, `guard-commands.mjs`, `lib/blocchi.mjs`, `lib/interruttore.mjs`), `plugins/kit/tests/autoprotezione.test.mjs`, `.gitignore` e copia del template, `docs/plugin.md`.
+**Verifica:** `node --test "plugins/kit/tests/*.test.mjs"`: 548/548; `node --test _template/ci/*.test.mjs`: 4/4.
+**Note:** un progetto già avviato ha il suo `.gitignore`: le due righe vanno aggiunte a mano.
+
 ## 2026-12-22
 
 ### Rilascio 3.13.0

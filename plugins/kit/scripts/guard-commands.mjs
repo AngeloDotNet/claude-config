@@ -17,7 +17,8 @@
 // git add -A / --all / . / * / :/ / -u e git commit -a (e i file sensibili: .env,
 // secrets.json, credentials.json, chiavi SSH private, chiavi e certificati, keystore, stato di Terraform), segreti
 // riconoscibili (lib/secrets.mjs) scritti su file da un comando (>, tee, sed -i, Set-Content, Out-File),
-// git commit con messaggio non Conventional Commits
+// l'interruttore degli hook azionato da comando (lib/autoprotezione.mjs), query GraphQL di gh api non leggibili
+// (da file, da stdin o da variabile), git commit con messaggio non Conventional Commits
 // (git-flusso.md: tipo(scope): descrizione con tipo ammesso; letto da -m o da heredoc). Maiuscola, punto finale e
 // lunghezza dell'oggetto restano regole scritte, non controllate dall'hook; git init non è bloccato (regola scritta).
 // git tag (creazione): solo con nome X.Y.Z (senza v) e dal branch main (git-pr-rilascio.md, «Rilascio»); il via
@@ -50,6 +51,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { comandoInterruttore } from "./lib/autoprotezione.mjs";
 import { gitOptions } from "./lib/io.mjs";
 import { strongSecretFindings } from "./lib/secrets.mjs";
 
@@ -573,7 +575,7 @@ const GH_GRAPHQL_BLOCKED = /\b(mergePullRequest|enablePullRequestAutoMerge|merge
 function analyzeGhApi(args) {
   const texts = args.filter((t) => !t.quoted).map((t) => t.text);
   const fieldFlags = ["-f", "-F", "--field", "--raw-field", "--input"];
-  const hasFields = texts.some((x) => fieldFlags.includes(x) || /^--(raw-)?field=/.test(x) || /^-[fF]\S/.test(x));
+  const hasFields = texts.some((x) => fieldFlags.includes(x) || /^--((raw-)?field|input)=/.test(x) || /^-[fF]\S/.test(x));
   const methodIndex = texts.findIndex((x) => x === "-X" || x === "--method");
   const method = (
     methodIndex >= 0
@@ -584,6 +586,12 @@ function analyzeGhApi(args) {
   if (!write) return null;
   const blocked = "gh api in scrittura";
   if (args.some((t) => /(^|\s|\/)graphql$/.test(t.text.trim()))) {
+    // Una query che l'hook non vede potrebbe contenere una delle mutation vietate: si blocca (fail closed).
+    const hidden = args.some((t) => /^--input(=|$)/.test(t.text) || /^(-[fF]|--(raw-)?field=)?query=[@$]/.test(t.text));
+    if (hidden) {
+      blockHint = "Scrivi la query nel comando (-f query='...'): da file, da stdin o da variabile l'hook non può controllarla.";
+      return `${blocked}: query GraphQL non leggibile dal comando`;
+    }
     const mutation = args.find((t) => /\bmutation\b/.test(t.text) && GH_GRAPHQL_BLOCKED.test(t.text));
     return mutation
       ? `${blocked}: mutation GraphQL ${GH_GRAPHQL_BLOCKED.exec(mutation.text)[1]} (merge, gestione del repository o ref: non di Claude, git-flusso.md)`
@@ -689,10 +697,15 @@ const MAX_DEPTH = 3;
 // Comando che scrive su file: redirezione (> o >>, non 2>&1), tee, sed -i, cmdlet di scrittura di PowerShell.
 const WRITES_FILE = /(^|[^<>&0-9])>>?\s*(?!&)[^\s|&;>]|\btee\b|\bsed\b[^\n|;]*\s-i|\b(set-content|add-content|out-file)\b/i;
 
+// File di destinazione riconoscibili (redirezione, tee, -Path, -FilePath).
+const WRITE_TARGETS = /(?:>>?|\btee(?:\s+-a)?|-(?:literal)?path|-filepath)\s*["']?([^\s"'|;&<>]+)/gi;
+
 /** Segreto riconoscibile scritto su file da un comando (lib/secrets.mjs); i JWT di esempio nei documenti non contano. */
 function secretWrite(command) {
   if (!WRITES_FILE.test(command)) return null;
-  const found = strongSecretFindings(command, { withJwt: false });
+  const targets = [...stripHeredocs(command).matchAll(WRITE_TARGETS)].map((m) => m[1]);
+  const onlyDocs = targets.length > 0 && targets.every((t) => /\.md$/i.test(t));
+  const found = strongSecretFindings(command, { withJwt: !onlyDocs });
   if (!found.length) return null;
   blockHint =
     "Scrivi un segnaposto (CHANGE-ME-…, ${VAR}) e lascia il valore reale nelle variabili d'ambiente o nei secrets (security.md, «Dati e Segreti»).";
@@ -703,6 +716,11 @@ function checkOne(command, cwd, depth) {
   if (depth > MAX_DEPTH) {
     blockHint = "Scrivi il comando senza annidare shell, eval o sostituzioni oltre tre livelli: l'hook non può verificarlo.";
     return `comando annidato oltre ${MAX_DEPTH} livelli (shell dentro shell, eval, $(...)): non verificabile`;
+  }
+  const kitSwitch = comandoInterruttore(command);
+  if (kitSwitch) {
+    blockHint = "Lascia gli hook attivi: se vanno sospesi, lo fa l'utente a mano (lib/interruttore.mjs).";
+    return kitSwitch;
   }
   const secret = secretWrite(command);
   if (secret) return secret;
