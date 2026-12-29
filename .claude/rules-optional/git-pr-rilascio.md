@@ -1,10 +1,10 @@
 # Regole Git: pull request, rilascio e skill
 
 > Versione 1.1 — ultima revisione: 2026-12-24.
-> Richiede `core.md` e `git-flusso.md`. Estratto da `git-flusso.md` per ridurre il contesto sempre caricato: sta in `.claude/rules-optional/` in ogni profilo e non si carica da solo. Lo leggono con `Read` le skill `/kit:pr` e `/kit:rilascio`, e Claude prima di aprire una PR, creare un tag o un rilascio fuori dalle skill.
+> Richiede `core.md` e `git-flusso.md`. Estratto da `git-flusso.md` per ridurre il contesto sempre caricato: sta in `.claude/rules-optional/` in ogni profilo e non si carica da solo. Lo leggono con `Read` le skill `/kit:pull-request` e `/kit:rilascio`, e Claude prima di aprire una PR, creare un tag o un rilascio fuori dalle skill.
 
 ## Pull Request (apertura con la skill o su conferma, merge a cura dell'utente)
-Claude apre PR con `gh` solo se la GitHub CLI è installata sul PC, come registrato nel `CLAUDE.md` (vedi `git-flusso.md`, «Integrazione GitHub»), lanciando `/kit:pr` (il lancio è il via libera) oppure su richiesta o conferma esplicita fuori dalle skill. In ogni caso struttura i commit perché la PR sia pulita e, solo se l'utente lo chiede, redige titolo e descrizione da incollare.
+Claude apre PR con `gh` solo se la GitHub CLI è installata sul PC, come registrato nel `CLAUDE.md` (vedi `git-flusso.md`, «Integrazione GitHub»), lanciando `/kit:pull-request` (il lancio è il via libera) oppure su richiesta o conferma esplicita fuori dalle skill. In ogni caso struttura i commit perché la PR sia pulita e, solo se l'utente lo chiede, redige titolo e descrizione da incollare.
 - Una PR per issue o funzionalità, con titolo Conventional Commits; la serie di commit sul branch resta leggibile (nessun commit di "pulizia" in coda).
 - La descrizione riporta: cosa cambia e perché, come è stato testato, impatti (migrazioni, variabili d'ambiente, breaking change), riferimento all'issue (`Closes #N`) e, per la UI, screenshot o note sui temi/lingue verificati.
 - Il commit di merge (se il progetto non usa squash) ha oggetto `merge: <sintesi> (#NNN)` e un corpo che riassume l'insieme della funzionalità, con eventuali garanzie importanti (es. sicurezza, dati salvati, comportamento di default).
@@ -26,19 +26,19 @@ Claude apre PR con `gh` solo se la GitHub CLI è installata sul PC, come registr
 - **Conferma unica con `/kit:consegna`:** la skill propone versione e tag una sola volta, insieme a sincronizzazione e PR verso `main`, e la risposta vale come via per bump, push del branch `release/X.Y.Z`, tag, push del tag e GitHub release di quella consegna. Il segno che la conferma c'è stata è una riga nella descrizione della PR verso `main`; senza, la skill non crea tag né release e rifà la domanda. Il merge delle PR resta dell'utente e il tag si crea solo dopo il suo merge su `main`. Fuori da `/kit:consegna` la conferma unica si chiede dopo il merge su `main`; il commit di bump ha il suo ok.
 
 ## Skill del plugin `kit` per commit e PR
-Queste skill applicano le regole (a lancio manuale, con le eccezioni di `/kit:pr develop` e `/kit:consegna` descritte sotto); il lancio da parte dell'utente è il via libera e le skill non chiedono altre conferme (restano la regola della domanda unica nei casi anomali e l'hook `guard-commands` attivo). **Prerequisito delle sole skill PR, verificato come primo passo:** la GitHub CLI è installata (`gh --version`) e autenticata (`gh auth status`); altrimenti la skill termina subito e dice cosa manca. I commit locali non richiedono `gh`:
+Queste skill applicano le regole (a lancio manuale, con le eccezioni di `/kit:pull-request develop` e `/kit:consegna` descritte sotto); il lancio da parte dell'utente è il via libera e le skill non chiedono altre conferme (restano la regola della domanda unica nei casi anomali e l'hook `guard-commands` attivo). **Prerequisito delle sole skill PR, verificato come primo passo:** la GitHub CLI è installata (`gh --version`) e autenticata (`gh auth status`); altrimenti la skill termina subito e dice cosa manca. I commit locali non richiedono `gh`:
 - `/kit:commit-passo`: commit locali in sequenza e senza conferme intermedie, mai su `main` o `develop` (crea direttamente il branch di lavoro), con le issue solo quando le prevede «Commit multipli» di `git-flusso.md`; il tipo di commit si chiede solo se ambiguo, ci si ferma con una domanda solo nei casi anomali (vedi `git-flusso.md`, «Commit multipli»).
-- `/kit:pr develop`: PR da `feature/*` o `bugfix/*` verso `develop`, push e creazione senza altra conferma (titolo Conventional Commits, squash a cura dell'utente). È l'unico modo di `/kit:pr` che Claude può lanciare da sé, con il sì dell'utente.
-- `/kit:pr main`: PR da `develop` (o `release/*`, `hotfix/*`) verso il branch principale, push e creazione senza altra conferma; con controllo di `main` avanti rispetto a `develop` e merge commit. Solo a lancio manuale.
-- `/kit:pr pulizia`: dopo il merge verso il branch principale (il lancio conferma che il merge è avvenuto, verificato comunque con `gh`), pulizia dei branch di lavoro locali e remoti la cui PR risulta mergiata e allineamento di `main` e `develop` con `git pull --ff-only`. Solo a lancio manuale.
+- `/kit:pull-request develop`: PR da `feature/*` o `bugfix/*` verso `develop`, push e creazione senza altra conferma (titolo Conventional Commits, squash a cura dell'utente). È l'unico modo di `/kit:pull-request` che Claude può lanciare da sé, con il sì dell'utente.
+- `/kit:pull-request main`: PR da `develop` (o `release/*`, `hotfix/*`) verso il branch principale, push e creazione senza altra conferma; con controllo di `main` avanti rispetto a `develop` e merge commit. Solo a lancio manuale.
+- `/kit:pull-request pulizia`: dopo il merge verso il branch principale (il lancio conferma che il merge è avvenuto, verificato comunque con `gh`), pulizia dei branch di lavoro locali e remoti la cui PR risulta mergiata e allineamento di `main` e `develop` con `git pull --ff-only`. Solo a lancio manuale.
 
-- `/kit:consegna`: dal lavoro finito al rilascio, in un solo percorso (build, commit, PR verso `develop`, sincronizzazione, PR verso `main`, tag e release, pulizia, issue chiuse). Si ferma solo ad aspettare i merge dell'utente e per la conferma unica del rilascio; a lavoro finito Claude chiede «Lancio la consegna?» (anche dopo `/kit:commit-passo`) e la esegue solo con il sì; usa `/kit:pr` senza che l'utente lo digiti a parte.
+- `/kit:consegna`: dal lavoro finito al rilascio, in un solo percorso (build, commit, PR verso `develop`, sincronizzazione, PR verso `main`, tag e release, pulizia, issue chiuse). Si ferma solo ad aspettare i merge dell'utente e per la conferma unica del rilascio; a lavoro finito Claude chiede «Lancio la consegna?» (anche dopo `/kit:commit-passo`) e la esegue solo con il sì; usa `/kit:pull-request` senza che l'utente lo digiti a parte.
 
 ## Comandi a lancio manuale
 Claude non li esegue da sé: quando il momento è quello giusto lo ricorda all'utente con una riga (comando e motivo) e attende che lo digiti. Le skill lo fanno già nella loro chiusura.
 - `/kit:commit-passo`: a fine lavoro, con modifiche non ancora committate.
-- `/kit:pr main`: quando `develop` ha lavoro già mergiato da portare su `main`, o dopo un `release/*` o `hotfix/*`.
-- `/kit:pr pulizia`: dopo che l'utente ha fatto il merge della PR verso `main`.
+- `/kit:pull-request main`: quando `develop` ha lavoro già mergiato da portare su `main`, o dopo un `release/*` o `hotfix/*`.
+- `/kit:pull-request pulizia`: dopo che l'utente ha fatto il merge della PR verso `main`.
 - `/kit:rilascio bump X.Y.Z`, poi `tag` e `gh`: a rilascio concordato; tag e release solo dopo il merge su `main`.
 - `/kit:buonasera`: a fine giornata, per aggiornare documentazione e wiki. `/kit:regole`, `/kit:avvia-progetto` e `/kit:eject`: solo su richiesta dell'utente.
 

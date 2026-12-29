@@ -7,7 +7,7 @@ Nessun hook né skill lanciava una review: un lavoro poteva arrivare in PR con b
 
 ## Decisione
 1. `/code-review` è obbligatoria prima della PR per il lavoro non piccolo nei profili `standard` e `strutturato`; in `mini` è consigliata (`lavoro.md`).
-2. La eseguono le skill: `/kit:consegna` prima dei commit, `/kit:pr develop` solo se il codice non è già stato rivisto. Sforzo predefinito `medium`, modificabile con un argomento.
+2. La eseguono le skill: `/kit:consegna` prima dei commit, `/kit:pull-request develop` solo se il codice non è già stato rivisto. Sforzo predefinito `medium`, modificabile con un argomento.
 3. Si rivede il lavoro del branch: commit, modifiche non committate e file non tracciati.
 4. Un Bloccante ferma la PR; un Importante la ferma salvo un motivo dichiarato; un Suggerimento no. Dopo la correzione di un Bloccante si rivede solo la correzione.
 5. Sono esenti la sola documentazione (regole, skill e `CLAUDE.md` non lo sono) e le modifiche piccole. L'utente può disattivarla per progetto (`CLAUDE.md`) o per una volta (`senza-review`).

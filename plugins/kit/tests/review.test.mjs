@@ -30,7 +30,7 @@ test("documentazione: README, changelog e guide sì; regole, skill e CLAUDE.md n
   for (const nome of ["README.md", "README.it.md", "CHANGELOG.md", "prove/README.md", "docs/uso.md", "docs/adr/0001-x.md", "docs/assets/a.png"]) {
     assert.ok(documentazione(nome), nome);
   }
-  for (const nome of ["CLAUDE.md", ".claude/rules/core.md", "plugins/kit/skills/pr/SKILL.md", "plugins/kit/skills/pr/review.md", "_template/avvio-progetto.md", "docs/openapi/v1.json", "src/a.cs"]) {
+  for (const nome of ["CLAUDE.md", ".claude/rules/core.md", "plugins/kit/skills/pull-request/SKILL.md", "plugins/kit/skills/pull-request/review.md", "_template/avvio-progetto.md", "docs/openapi/v1.json", "src/a.cs"]) {
     assert.ok(!documentazione(nome), nome);
   }
 });

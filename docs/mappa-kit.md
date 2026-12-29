@@ -4,7 +4,7 @@ Una pagina sola per vedere cosa fa il plugin `kit`, quando scatta ogni controllo
 
 ## 1. Skill (comandi `/kit:...`)
 
-Sempre su richiesta dell'utente; l'unica che Claude può lanciare da sé, dopo il sì dell'utente, è `pr` con l'argomento `develop`. Dettagli, argomenti e modelli: [docs/skill.md](skill.md).
+Sempre su richiesta dell'utente; l'unica che Claude può lanciare da sé, dopo il sì dell'utente, è `pull-request` con l'argomento `develop`. Dettagli, argomenti e modelli: [docs/skill.md](skill.md).
 
 | Skill | Cosa fa | Modifica file o repository |
 |---|---|---|
@@ -13,7 +13,7 @@ Sempre su richiesta dell'utente; l'unica che Claude può lanciare da sé, dopo i
 | `avvia-progetto` | Avvia un progetto nuovo: domande, copia delle regole, `CLAUDE.md` | Sì |
 | `regole` | Copia o aggiorna le regole di un progetto dal template | Sì |
 | `commit-passo` | Crea i commit locali in sequenza | Sì (commit locali) |
-| `pr` | Con `develop` apre la PR dal branch di lavoro verso `develop`; con `main` la PR verso il branch principale; con `pulizia`, dopo il merge, cancella i branch mergiati e allinea `main` e `develop` | Sì (push, PR, branch) |
+| `pull-request` | Con `develop` apre la PR dal branch di lavoro verso `develop`; con `main` la PR verso il branch principale; con `pulizia`, dopo il merge, cancella i branch mergiati e allinea `main` e `develop` | Sì (push, PR, branch) |
 | `consegna` | Dal lavoro finito al rilascio in un solo percorso: build, commit, PR verso `develop`, sincronizzazione, PR verso `main`, tag e release, pulizia, issue chiuse; si ferma solo per i merge dell'utente e per una conferma unica del rilascio; il merge di sincronizzazione lo fa Claude | Sì (commit, push, PR, tag, release, branch, issue) |
 | `rilascio` | Bump di versione, tag e GitHub release, un passo alla volta | Sì (commit, tag, release) |
 | `verifica` | Checklist di consegna e controlli di build, test, lint e audit | No (sola lettura) |

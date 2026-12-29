@@ -2,6 +2,15 @@
 
 Registro delle modifiche alle regole del template: un titolo per giorno, con una sottosezione per intervento (cosa, dove e perché). Più recente in alto. Le voci più vecchie di sette giorni sono archiviate in `docs/changelog/` (un file per mese).
 
+## 2026-12-29
+
+### `/kit:pr` diventa `/kit:pull-request`
+**Perché:** digitando `/pr` il menu proponeva il comando di Claude Code `/privacy-settings`.
+**Cosa:** la skill si chiama ora `/kit:pull-request`, con gli stessi argomenti (`develop`, `main`, `pulizia`) e lo stesso comportamento. Non resta un alias: `/kit:pr` non esiste più.
+**Dove:** `plugins/kit/skills/pull-request/`, skill `consegna`, `commit-passo` e `rilascio`, messaggi di `guard-commands.mjs`, test, regole e copie nel template, `README.md`, `README.it.md`, `docs/`.
+**Verifica:** 582 test del plugin e della CI su 582 passati.
+**Note:** le voci precedenti di questo file tengono il vecchio nome. I suggerimenti del menu non sono verificabili dai test: vanno controllati nel terminale.
+
 ## 2026-12-24
 
 ### Modelli usati a fine consegna

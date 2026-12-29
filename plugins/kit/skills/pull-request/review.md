@@ -1,6 +1,6 @@
 # Code review prima della PR
 
-Procedura usata da `/kit:consegna` (prima dei commit) e da `/kit:pr develop` (se lanciata da sola). La regola è in `lavoro.md`, «Review prima della PR». `<base>` è `develop`, oppure `main` per un `hotfix/`.
+Procedura usata da `/kit:consegna` (prima dei commit) e da `/kit:pull-request develop` (se lanciata da sola). La regola è in `lavoro.md`, «Review prima della PR». `<base>` è `develop`, oppure `main` per un `hotfix/`.
 
 ## 1. Se eseguirla
 Esegui `node "${CLAUDE_PLUGIN_ROOT}/scripts/review.mjs" stato <base>`. Salta la review, dicendo quale caso vale, se:

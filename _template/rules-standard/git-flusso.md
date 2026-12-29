@@ -56,7 +56,7 @@
 - Se un segreto finisce in un commit, la rotazione del segreto viene prima di qualsiasi pulizia della cronologia.
 
 ## Pull Request
-- Claude apre PR con `gh` solo se la GitHub CLI è installata (riga nel `CLAUDE.md`), con il lancio di `/kit:pr` o su richiesta esplicita.
+- Claude apre PR con `gh` solo se la GitHub CLI è installata (riga nel `CLAUDE.md`), con il lancio di `/kit:pull-request` o su richiesta esplicita.
 - Una PR per issue o funzionalità, con titolo Conventional Commits; la serie di commit resta leggibile.
 - La descrizione riporta cosa cambia e perché, come è stato testato, gli impatti (migrazioni, variabili d'ambiente, breaking change) e `Closes #N`.
 - **Strategia di merge (a cura dell'utente):** `feature/*` e `bugfix/*` verso `develop` con squash; ogni PR che coinvolge `main` (`develop`, `release/*`, `hotfix/*` verso `main`, e il ritorno in `develop`) con merge commit, mai squash o rebase.
@@ -72,5 +72,5 @@
 
 ## Skill del plugin `kit`
 - `/kit:commit-passo`: commit locali in sequenza, senza conferme intermedie, sul branch di lavoro.
-- `/kit:pr`: con `develop`, PR da `feature/*` o `bugfix/*` verso `develop`; con `main`, PR da `develop` (o `release/*`, `hotfix/*`) verso `main`; con `pulizia`, dopo il merge, pulizia dei branch di lavoro con PR mergiata e allineamento con `git pull --ff-only`. Prerequisito `gh` installata e autenticata.
+- `/kit:pull-request`: con `develop`, PR da `feature/*` o `bugfix/*` verso `develop`; con `main`, PR da `develop` (o `release/*`, `hotfix/*`) verso `main`; con `pulizia`, dopo il merge, pulizia dei branch di lavoro con PR mergiata e allineamento con `git pull --ff-only`. Prerequisito `gh` installata e autenticata.
 - `/kit:consegna`: dal lavoro finito al rilascio in un solo percorso (build, commit, PR, tag, pulizia); si ferma solo per i merge dell'utente e per una conferma unica del rilascio. A lavoro finito Claude chiede «Lancio la consegna?» e la esegue solo con il sì.
