@@ -4,6 +4,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-29
 
+### Guida alle librerie TinyAppEngine
+**Perché:** in un progetto che usa i pacchetti Claude non apre da solo i README nella cache NuGet e rischia di riscrivere ciò che i pacchetti già offrono.
+**Cosa:** nuova skill `appengine`, attivabile da Claude nei progetti .NET 10 con ASP.NET Core (non in Blazor WebAssembly): tabella dal bisogno al pacchetto, dove leggere il README della versione installata, pacchetti nuovi solo dopo il sì dell'utente.
+**Dove:** `plugins/kit/skills/appengine/`, `skills-layout.test.mjs`, `docs/skill.md`.
+**Verifica:** test di struttura prima rossi e poi verdi.
+**Note:** la skill non è stata provata in una sessione (attivazione e comportamento, `manutenzione-kit.md`): da fare prima del rilascio.
+
 ### Rilascio 3.14.0
 **Aggiunto:** code review nella consegna e prima della PR verso `develop` (obbligatoria per il lavoro non piccolo, consigliata in `mini`); quattro temi di `/kit:revisione` (`performance-backend`, `contratto`, `audit-blazor`, `fullstack`) e la checklist di accessibilità per pattern; controlli automatici sui file `.razor`; CI del repository su Windows; riepilogo dei modelli usati a fine consegna.
 **Modificato:** `/kit:pr` diventa `/kit:pull-request`, senza alias; una sola conferma per tag, release e pulizia; a lavoro finito Claude propone la consegna; il merge della sola PR di sincronizzazione `main` → `develop` lo esegue Claude dopo `gh pr checks`; blocchi più severi: `gh api graphql` richiede la query scritta nel comando, `kit-progetti.json` non si scrive da shell, i token JWT scritti su file da un comando sono bloccati (esclusi i `.md`).

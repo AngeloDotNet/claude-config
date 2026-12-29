@@ -1,0 +1,71 @@
+---
+name: appengine
+description: Usala prima di scrivere o modificare, in un progetto .NET 10 con ASP.NET Core (backend, fullstack o parte server di Blazor), codice di infrastruttura (endpoint minimal API, validazione, errori e ProblemDetails, OpenAPI, autenticazione, permessi, licenze, sicurezza HTTP, entità e accesso ai dati EF Core, cache, serializzazione, localizzazione, log), o quando il progetto referenzia i pacchetti TinyAppEngine.*. Indica quale pacchetto usare e dove leggerne la documentazione. Non vale per progetti Blazor WebAssembly senza server né per altri target.
+---
+
+# TinyAppEngine
+
+Librerie .NET 10 per Web API ASP.NET Core, su un feed NuGet privato. Questa skill dice **quale** pacchetto serve; **come** si usa sta nel README della versione installata.
+
+## 1. Dove si può usare
+
+| Progetto | Uso |
+|---|---|
+| API o backend ASP.NET Core, .NET 10 | sì |
+| Fullstack (backend ASP.NET Core + frontend) | sì, nel backend |
+| Blazor Web App, progetto server | sì |
+| Blazor WebAssembly, progetto `.Client` o standalone | **no**: i pacchetti richiedono `Microsoft.AspNetCore.App`, che nel browser non c'è |
+
+Con Blazor, i tipi condivisi con il client (DTO) restano in un progetto senza riferimenti a `TinyAppEngine.*`. Diversi pacchetti sono pensati per endpoint HTTP (validazione, risultati, OpenAPI): in un componente Interactive Server che chiama i service direttamente non si applicano, e si controlla il README prima di usarli.
+
+## 2. Prima di scrivere codice
+
+1. Cerca i riferimenti già presenti: `Directory.Packages.props`, i `.csproj` e `dotnet list package --include-transitive`. `TinyAppEngine` (metapacchetto) ne porta altri con sé.
+2. Cerca il bisogno nella tabella.
+3. Se il pacchetto c'è, leggi il suo README (§3) e usalo invece di riscrivere la funzione.
+4. Se non c'è, proponilo con nome, versione e motivo e attendi il sì. Vale anche per il metapacchetto: se serve un solo pacchetto, proponi quello.
+5. Se il feed non è configurato o il pacchetto non si trova, dillo e chiedi: non cercare un pacchetto simile altrove.
+
+| Bisogno | Pacchetto `TinyAppEngine...` | Nel metapacchetto |
+|---|---|---|
+| Registrazione automatica degli endpoint, estensioni (date, stringhe, enum, collezioni) | `TinyAppEngine` | è lui |
+| Documento OpenAPI, Scalar, Swagger UI, versioning | `.OpenApi` | sì |
+| Validazione delle richieste (FluentValidation) | `.Validations` | sì |
+| Gestione delle eccezioni, ProblemDetails | `.Errors` | sì |
+| Risultati delle operazioni, errori con chiavi di traduzione | `.Results` | sì |
+| Convertitori e opzioni JSON | `.Serialization` | sì |
+| Localizzazione, fuso orario del client | `.Localization` | sì |
+| Autenticazione JWT Bearer | `.Auth` | sì |
+| Login con ASP.NET Core Identity | `.Auth.Identity` | no |
+| Token di un realm Keycloak | `.Auth.Keycloak` | no |
+| Schemi di sicurezza OpenAPI (autenticazione semplice, Keycloak) | `.Tools` | sì |
+| Permessi su database per ruoli e utenti | `.Permissions` | no |
+| Licenze di aziende e utenti: piani, posti, quote | `.Licensing` | no |
+| Header di sicurezza, rate limiting | `.Security` | sì |
+| Entità base, auditing, soft delete, multi-tenancy, CRUD paginato | `.EFCore` | sì |
+| Repository (non salva mai) | `.EFCore.Repositories` | no |
+| Unit of work con transazioni esplicite | `.EFCore.UnitOfWork` | no |
+| Cache in memoria (FusionCache) | `.Caching` | no |
+| Cache distribuita e backplane Redis | `.Caching.Redis` | no |
+| Dati HTTP nei log Serilog | `.Logging.Serilog` | no |
+
+Repository e Unit of Work non sono il pattern di default: si usano solo se il progetto li ha scelti.
+
+## 3. Dove leggere
+
+1. Cartella dei pacchetti: `dotnet nuget locals global-packages --list`.
+2. README: `<cartella>/<id in minuscolo>/<versione installata>/README.md`.
+3. Firme e commenti (in inglese): il file `.xml` in `lib/net10.0/`, da cercare con `Grep`.
+
+Non andare a memoria e non usare il README di una versione diversa da quella installata. Se il pacchetto non è ancora stato ripristinato, esegui `dotnet restore`.
+
+## 4. Regole
+
+- Le regole del progetto (`CLAUDE.md`, `.claude/rules/`) prevalgono su questa skill.
+- Se un pacchetto fa solo una parte di ciò che serve, usalo per quella parte ed estendi nel progetto: non copiarne il codice.
+- Un difetto o una mancanza di un pacchetto si segnala all'utente; un problema di sicurezza solo in chat, mai con una issue.
+
+## Auto-miglioramento (sempre attivo)
+- Se l'utente corregge il tuo output durante questa skill, o un risultato gli piace in modo particolare, **non modificare questo file di tua iniziativa**. Poni una sola domanda, «Vuoi che questo diventi una regola permanente di questa skill?», riassumendo in una riga la correzione o l'esempio.
+- Solo con un sì esplicito aggiorna il file con lo strumento `anthropic-skills:skill-creator`: inserisci la correzione, la regola o l'esempio nel `SKILL.md` o nel file di riferimento pertinente.
+- Senza un sì esplicito non modificare la skill, nemmeno in parte. Una risposta ambigua non vale come sì: chiedi di nuovo, una domanda per volta.
