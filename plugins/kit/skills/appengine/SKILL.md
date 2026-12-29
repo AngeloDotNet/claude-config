@@ -1,6 +1,6 @@
 ---
 name: appengine
-description: Usala prima di scrivere o modificare, in un progetto .NET 10 con ASP.NET Core (backend, fullstack o parte server di Blazor), codice di infrastruttura (endpoint minimal API, validazione, errori e ProblemDetails, OpenAPI, autenticazione, permessi, licenze, sicurezza HTTP, entità e accesso ai dati EF Core, cache, serializzazione, localizzazione, log), o quando il progetto referenzia i pacchetti TinyAppEngine.*. Indica quale pacchetto usare e dove leggerne la documentazione. Non vale per progetti Blazor WebAssembly senza server né per altri target.
+description: Usala prima di scrivere o modificare, in un progetto .NET 10 con ASP.NET Core (backend, fullstack o parte server di Blazor), codice di infrastruttura (endpoint minimal API, validazione, errori e ProblemDetails, OpenAPI, autenticazione, permessi, licenze, sicurezza HTTP, entità e accesso ai dati EF Core, cache, serializzazione, localizzazione, log), quando crei una nuova soluzione backend o fullstack .NET, o quando il progetto referenzia i pacchetti TinyAppEngine.*. Indica quale pacchetto usare, come configurare il feed, come controllare le nuove versioni e dove leggerne la documentazione. Non vale per progetti Blazor WebAssembly senza server né per altri target.
 ---
 
 # TinyAppEngine
@@ -20,11 +20,14 @@ Con Blazor, i tipi condivisi con il client (DTO) restano in un progetto senza ri
 
 ## 2. Prima di scrivere codice
 
+**Nuova soluzione backend o fullstack:** mentre fai il piano, proponi TinyAppEngine con l'elenco dei pacchetti utili ai requisiti e il motivo di ciascuno. Senza il sì non aggiungere né pacchetti né feed.
+
 1. Cerca i riferimenti già presenti: `Directory.Packages.props`, i `.csproj` e `dotnet list package --include-transitive`. `TinyAppEngine` (metapacchetto) ne porta altri con sé.
 2. Cerca il bisogno nella tabella.
-3. Se il pacchetto c'è, leggi il suo README (§3) e usalo invece di riscrivere la funzione.
+3. Se il pacchetto c'è, leggi il suo README (§5) e usalo invece di riscrivere la funzione.
 4. Se non c'è, proponilo con nome, versione e motivo e attendi il sì. Vale anche per il metapacchetto: se serve un solo pacchetto, proponi quello.
-5. Se il feed non è configurato o il pacchetto non si trova, dillo e chiedi: non cercare un pacchetto simile altrove.
+5. Dopo il sì, controlla il feed (§3) prima di `dotnet add package`.
+6. Se il feed non risponde o il pacchetto non si trova, dillo e chiedi: non cercare un pacchetto simile altrove.
 
 | Bisogno | Pacchetto `TinyAppEngine...` | Nel metapacchetto |
 |---|---|---|
@@ -51,7 +54,47 @@ Con Blazor, i tipi condivisi con il client (DTO) restano in un progetto senza ri
 
 Repository e Unit of Work non sono il pattern di default: si usano solo se il progetto li ha scelti.
 
-## 3. Dove leggere
+## 3. Feed: `NuGet.config`
+
+Il file sta nella radice del progetto, accanto alla soluzione. Cercalo senza badare alle maiuscole e non crearne un secondo.
+
+L'indirizzo del feed non è in questa skill. Se il progetto non lo ha già, **chiedilo all'utente** prima di scrivere il file: non ricavarlo da altri progetti, dalla configurazione dell'utente o dalla memoria.
+
+**Se manca**, crealo così, con l'indirizzo ricevuto:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+    <add key="Baget" value="<indirizzo del feed>" />
+  </packageSources>
+  <packageSourceMapping>
+    <packageSource key="nuget.org">
+      <package pattern="*" />
+    </packageSource>
+    <packageSource key="Baget">
+      <package pattern="TinyAppEngine*" />
+    </packageSource>
+  </packageSourceMapping>
+</configuration>
+```
+
+**Se c'è**, aggiungi solo ciò che manca: la sorgente del feed e il suo mapping `TinyAppEngine*`. Non togliere né cambiare altre sorgenti. Se il mapping non c'era, ogni sorgente già presente deve riceverne uno (`*` per nuget.org), altrimenti i suoi pacchetti non si ripristinano più: con più sorgenti oltre a nuget.org chiedi quali pacchetti arrivano da ciascuna. Se una sorgente con lo stesso indirizzo ha un altro nome, usa quel nome.
+
+**Feed HTTP:** se l'indirizzo inizia con `http://` serve `allowInsecureConnections="true"` su quella sola sorgente. Avvisa l'utente che la connessione non è cifrata e che il feed va usato solo da reti fidate; il mapping lo limita ai pacchetti `TinyAppEngine*`.
+
+## 4. Nuove versioni
+
+Quando aggiungi un pacchetto `TinyAppEngine.*`, lavori sulle dipendenze o l'utente lo chiede:
+
+1. Versioni installate e disponibili: `dotnet list package --outdated`. Per un pacchetto non ancora installato: `dotnet package search TinyAppEngine --source <nome della sorgente>`.
+2. Se c'è una versione nuova, riporta pacchetto, versione attuale e nuova, e proponi l'aggiornamento. **Non aggiornare senza il sì.**
+3. Con il sì, allinea insieme i pacchetti `TinyAppEngine.*` del progetto, ripristina, leggi il README della nuova versione, poi build e test. Con un cambio di versione principale segnala che può rompere il codice.
+4. Se il feed non risponde, di' che il controllo non è stato fatto: non dedurre che le versioni siano aggiornate.
+
+## 5. Dove leggere
 
 1. Cartella dei pacchetti: `dotnet nuget locals global-packages --list`.
 2. README: `<cartella>/<id in minuscolo>/<versione installata>/README.md`.
@@ -59,7 +102,7 @@ Repository e Unit of Work non sono il pattern di default: si usano solo se il pr
 
 Non andare a memoria e non usare il README di una versione diversa da quella installata. Se il pacchetto non è ancora stato ripristinato, esegui `dotnet restore`.
 
-## 4. Regole
+## 6. Regole
 
 - Le regole del progetto (`CLAUDE.md`, `.claude/rules/`) prevalgono su questa skill.
 - Se un pacchetto fa solo una parte di ciò che serve, usalo per quella parte ed estendi nel progetto: non copiarne il codice.

@@ -142,3 +142,12 @@ test("skill appengine: lanciabile da Claude, limitata ad ASP.NET Core ed esclude
   assert.ok(!/^disable-model-invocation:/m.test(testo), "appengine deve poter essere lanciata da Claude");
   assert.ok(!/aepserver|AngeloDotNet/.test(testo), "niente indirizzi del feed o della wiki");
 });
+
+test("skill appengine: copre nuget.config, nuove versioni e nuova soluzione", () => {
+  const testo = readFileSync(path.join(skills, "appengine", "SKILL.md"), "utf8");
+  assert.match(testo, /^description: [^\n]*nuova soluzione[^\n]*$/m);
+  assert.match(testo, /value="<indirizzo del feed>"/, "l'indirizzo lo dà l'utente, non sta nella skill");
+  assert.match(testo, /<package pattern="TinyAppEngine\*" \/>/, "il feed privato serve solo i pacchetti TinyAppEngine");
+  assert.match(testo, /allowInsecureConnections[^\n]*reti fidate/, "con un feed HTTP la skill avvisa che non è cifrato");
+  assert.ok(testo.includes("dotnet list package --outdated"));
+});
