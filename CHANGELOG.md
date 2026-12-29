@@ -4,6 +4,12 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-29
 
+### Correzioni dalla code review
+**Perché:** la review sul branch ha trovato file di codice scambiati per documentazione, e un errore con submodule e repository annidati.
+**Cosa:** `documentazione()` riconosce le guide solo senza estensione o in `.md` e `.txt`; per una cartella `review.mjs` usa il suo commit. In più: `argument-hint` di `consegna` tra virgolette, registrazione della review dopo le correzioni di sicurezza e di contratto, rilascio senza GitHub CLI, argomenti di `/kit:consegna` in `docs/skill.md`, limite dei `.razor` in `docs/mappa-kit.md`.
+**Dove:** `plugins/kit/scripts/lib/review.mjs`, skill `consegna` e `rilascio`, `docs/`, `review.test.mjs`.
+**Verifica:** i due test nuovi prima rossi, poi la suite completa verde.
+
 ### Limite dei controlli sui file e archivio del changelog
 **Perché:** il limite non era scritto e il changelog superava i sette giorni (issue #364 e #366).
 **Cosa:** `docs/mappa-kit.md` dice che i controlli sui file agiscono solo sugli strumenti di scrittura; le voci dal 2026-12-09 al 2026-12-21 sono passate nell'archivio di dicembre.

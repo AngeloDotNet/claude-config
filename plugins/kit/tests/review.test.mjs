@@ -90,3 +90,24 @@ test("stato: base inesistente o cartella non versionata è un errore", (t) => {
   t.after(() => rmSync(vuota, { recursive: true, force: true }));
   assert.throws(() => stato(vuota, "develop"), /repository/);
 });
+
+test("documentazione: un file di codice o una regola col nome di una guida va rivisto", () => {
+  for (const nome of ["src/Security.cs", "src/app/core/security.interceptor.ts", "src/license.service.ts", "plugins/kit/template/.claude/rules/security-backend.md", "x/_template/SECURITY.md"]) {
+    assert.ok(!documentazione(nome), nome);
+  }
+  for (const nome of ["LICENSE", "SECURITY.md", "docs/README.pt-BR.md", "CONTRIBUTING.txt"]) {
+    assert.ok(documentazione(nome), nome);
+  }
+});
+
+test("stato e segna: un repository annidato è una cartella, non un errore", (t) => {
+  const { dir, scrivi } = repo(t);
+  const annidato = path.join(dir, "libs");
+  const git = (...args) => execFileSync("git", ["-C", annidato, ...args], { encoding: "utf8" });
+  scrivi("libs/x.cs", "uno\n");
+  git("init", "-q");
+  git("add", "x.cs");
+  git("-c", "user.name=prova", "-c", "user.email=prova@example.invalid", "commit", "-q", "-m", "chore: base");
+  segna(dir, "develop");
+  assert.equal(stato(dir, "develop").esito, "già rivisto");
+});
