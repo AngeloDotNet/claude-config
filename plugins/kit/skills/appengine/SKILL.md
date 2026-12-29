@@ -7,6 +7,8 @@ description: Usala prima di scrivere o modificare, in un progetto .NET 10 con AS
 
 Librerie .NET 10 per Web API ASP.NET Core, su un feed NuGet privato. Questa skill dice **quale** pacchetto serve; **come** si usa sta nel README della versione installata.
 
+**Presentazione:** l'utente può non conoscere queste librerie. La prima volta che le proponi, di' in due righe cosa sono (librerie .NET 10 per ASP.NET Core, con licenza MIT, pubblicate su un feed privato e non su nuget.org) e rimanda al repository: <https://github.com/AngeloDotNet/appengine>.
+
 ## 1. Dove si può usare
 
 | Progetto | Uso |
@@ -59,6 +61,8 @@ Repository e Unit of Work non sono il pattern di default: si usano solo se il pr
 Il file sta nella radice del progetto, accanto alla soluzione. Cercalo senza badare alle maiuscole e non crearne un secondo.
 
 L'indirizzo del feed non è in questa skill. Se il progetto non lo ha già, **chiedilo all'utente** prima di scrivere il file: non ricavarlo da altri progetti, dalla configurazione dell'utente o dalla memoria.
+
+Se l'utente non sa dove trovarlo, indica <https://github.com/AngeloDotNet/appengine/blob/main/docs/installazione.md>. Puoi riportare l'indirizzo letto lì dicendo da dove viene, ma non usarlo senza la conferma dell'utente. Il feed è privato: se non è raggiungibile dalla sua rete, dillo e non cercare i pacchetti altrove.
 
 **Se manca**, crealo così, con l'indirizzo ricevuto:
 

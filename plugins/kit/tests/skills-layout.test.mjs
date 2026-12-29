@@ -140,7 +140,14 @@ test("skill appengine: lanciabile da Claude, limitata ad ASP.NET Core ed esclude
   const testo = readFileSync(path.join(skills, "appengine", "SKILL.md"), "utf8");
   assert.match(testo, /^description: Usala prima di [^\n]*ASP\.NET Core[^\n]*Blazor WebAssembly[^\n]*$/m);
   assert.ok(!/^disable-model-invocation:/m.test(testo), "appengine deve poter essere lanciata da Claude");
-  assert.ok(!/aepserver|AngeloDotNet/.test(testo), "niente indirizzi del feed o della wiki");
+  assert.ok(!/aepserver/.test(testo), "niente indirizzi del feed o della wiki");
+});
+
+test("skill appengine: presenta le librerie e rimanda al repository pubblico", () => {
+  const testo = readFileSync(path.join(skills, "appengine", "SKILL.md"), "utf8");
+  assert.ok(testo.includes("https://github.com/AngeloDotNet/appengine/blob/main/docs/installazione.md"), "dove trovare l'indirizzo del feed");
+  assert.match(testo, /licenza MIT/);
+  assert.match(testo, /non usarlo senza la conferma dell'utente/, "l'indirizzo lo conferma l'utente");
 });
 
 test("skill appengine: copre nuget.config, nuove versioni e nuova soluzione", () => {
