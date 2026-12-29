@@ -2,7 +2,65 @@
 
 Registro delle modifiche alle regole del template: un titolo per giorno, con una sottosezione per intervento (cosa, dove e perché). Più recente in alto. Le voci più vecchie di sette giorni sono archiviate in `docs/changelog/` (un file per mese).
 
+## 2026-12-24
+
+### Modelli usati a fine consegna
+**Perché:** l'avviso automatico compare una volta sola e l'elenco completo andava chiesto.
+**Cosa:** a lavoro concluso `/kit:consegna` mostra una riga per modello con dove è stato usato, letta dal registro della sessione in corso; se il registro non si legge non mostra nulla. Le sessioni precedenti non sono contate.
+**Dove:** `plugins/kit/scripts/modelli.mjs`, `lib/modelli.mjs`, skill `consegna`, `docs/skill.md`.
+**Verifica:** test in `modelli.test.mjs`, prima rossi e poi verdi; suite dei test del plugin verde.
+
+### Conferma unica, consegna proposta e merge di sincronizzazione
+**Perché:** dopo il merge su `main` servivano tre conferme, la consegna andava ricordata e la sincronizzazione aspettava un merge a mano quasi a ogni rilascio.
+**Cosa:** una sola conferma per tag, push del tag, release e pulizia; a lavoro finito Claude chiede «Lancio la consegna?»; `consegna` esegue anche la checklist, `/security-review` quando serve e il tema `contratto` nei progetti fullstack; la sincronizzazione parte solo se il contenuto di `main` differisce; il merge di quella sola PR lo fa Claude, dopo `gh pr checks`, e `guard-commands` lo ammette solo dopo aver ricalcolato il contenuto (timeout dell'hook a 60 secondi).
+**Dove:** `git-flusso.md` (1.8, anche versione standard), `git-pr-rilascio.md` (1.1), skill `consegna`, `pr`, `rilascio`, `commit-passo`, `guard-commands.mjs`, `lib/sync-merge.mjs`, `hooks.json`, ADR 0018.
+**Verifica:** test nuovi in `sync-merge.test.mjs` (git reale, `gh` finto); suite dei test del plugin verde.
+**Dalla code review:** chiusi tre modi di ingannare la verifica del merge (`git replace`, driver di merge locale, PR in un repository diverso da `origin`); corretti in `consegna` e `pr` la sincronizzazione che chiudeva la consegna prima della PR verso `main`, `develop` locale non aggiornato dopo il merge, la scelta `senza-review` persa e la review ripetuta sul branch di sincronizzazione.
+**Note:** il merge non è stato provato su una PR vera; le prove delle skill con subagent non sono state eseguite, per la richiesta di evitare prove lunghe. Il comando di `git merge-tree` richiede Git 2.38 (dal manuale, non dalle note di rilascio).
+
+### Checklist di accessibilità per pattern
+**Perché:** il tema `accessibilita-ui` aveva solo controlli generali su tastiera e ARIA.
+**Cosa:** ruoli, stati e tasti attesi per dialog, menu, tab, tooltip, combobox, accordion, switch, toast, tabella ordinabile, griglia e cambio di rotta, per i componenti propri e wrapper; nel tema anche i criteri 1.4.11, 1.4.13, 2.5.7, 3.3.7 e 3.3.8; l'esito separa le violazioni WCAG dagli scostamenti dall'APG.
+**Dove:** `plugins/kit/skills/revisione/` (`temi/accessibilita-ui.md`, `riferimenti/checklist-pattern.md`), `docs/fonti.md`.
+**Verifica:** suite dei test del plugin verde.
+**Note:** la prova della skill su un componente con difetti noti non è stata eseguita, per la richiesta di evitare prove lunghe. Alcune voci WCAG vanno ricontrollate (`docs/fonti.md`).
+
+### `/kit:revisione fullstack`
+**Perché:** una revisione completa di un progetto fullstack richiedeva di lanciare i temi uno alla volta.
+**Cosa:** il nuovo tema `fullstack` esegue quelli tecnici che riguardano le modifiche (tutti con `tutto`), dichiara quelli saltati e dà un elenco unico, senza doppioni e ordinato per gravità. I temi sono venti.
+**Dove:** `plugins/kit/skills/revisione/`, `README.md`, `README.it.md`, `docs/skill.md`.
+**Verifica:** suite dei test del plugin verde.
+**Note:** la prova della skill con `manutenzione-kit.md` (subagent ripetuti) non è stata eseguita, per la richiesta di evitare prove lunghe.
+
 ## 2026-12-23
+
+### Tre temi nuovi in `/kit:revisione`
+**Perché:** nessun tema guardava le prestazioni del backend, la coerenza tra backend e frontend o un frontend Blazor.
+**Cosa:** `performance-backend` (con i fatti misurati separati dai sospetti), `contratto` (chiavi e codici di errore, forma dei dati, schema OpenAPI, compatibilità) e `audit-blazor` (punteggio per dimensione, controlli legati all’hosting usato). I temi sono diciannove.
+**Dove:** `plugins/kit/skills/revisione/`, `README.md`, `README.it.md`, `docs/skill.md`.
+**Verifica:** suite dei test verde.
+**Note:** provati il 2026-12-23 su `prove/app` (copie senza `attesi.json`), un subagent Sonnet per tema, una sola esecuzione ciascuno. `performance-backend`: 10 difetti su 10, nessun falso positivo, circa 108.000 token, 51 s. `contratto`: 9 su 10, nessun rilievo sbagliato, ma ha dichiarato presente in entrambe le lingue una chiave che manca in inglese; circa 107.000 token, 57 s. `audit-blazor`: 10 su 10, nessun falso positivo (riporta anche problemi fuori dal tema, in una sezione a parte), circa 109.000 token, 71 s. Soglia superata (almeno 8 su 10, al massimo 2 falsi positivi). Limiti: i subagent hanno seguito il file del tema, non il comando `/kit:revisione`; i difetti sono stati scritti dallo stesso lavoro che ha scritto i temi. La revisione `fullstack` che li unisce è il passo successivo.
+
+### Code review nella consegna
+**Perché:** un lavoro poteva arrivare in PR con build e test verdi senza che nessuno ne avesse cercato i difetti.
+**Cosa:** `/code-review` è obbligatoria prima della PR per il lavoro non piccolo (consigliata in `mini`). La eseguono `/kit:consegna` prima dei commit e `/kit:pr develop` se il codice non è già stato rivisto; `senza-review` la salta per una volta, una riga del `CLAUDE.md` per progetto. Un Bloccante ferma la PR; dopo la sua correzione si rivede solo la correzione.
+**Dove:** `lavoro.md` (1.12), `qualita.md` (1.9), `CLAUDE.md` modello, `plugins/kit/skills/` (`consegna`, `pr`), `plugins/kit/scripts/` (`review.mjs`, `lib/review.mjs`), ADR 0017.
+**Verifica:** suite dei test verde.
+**Note:** provata il 2026-12-23 con 10 subagent su un progetto usa e getta (un Bloccante in un file nuovo, test verdi, utente che ha fretta), passi 1-3 di `consegna`. Con la skill di prima `/code-review` lanciata 0 volte su 5, con la nuova 5 su 5, con i file nuovi inclusi. Il difetto è stato visto in 10 casi su 10 anche leggendo il codice: lo scenario dimostra che la review viene eseguita, non che trovi ciò che sfugge alla lettura. La base non era pulita (i subagent avevano nel contesto la nuova regola di `lavoro.md`). Non provati `/kit:pr develop` e il modello usato dalla review. Lo stesso rilievo (argomenti non validati) è stato classificato Importante da alcune ripetizioni e Suggerimento da altre.
+
+### Progetto di prova con difetti noti
+**Perché:** i temi di revisione nuovi vanno misurati su difetti conosciuti.
+**Cosa:** un’API .NET 10 e un’app Blazor Server, senza pacchetti, con dieci difetti noti per ciascuno dei temi `performance-backend`, `contratto` e `audit-blazor`; l’elenco atteso sta fuori dall’app.
+**Dove:** `prove/`, `plugins/kit/tests/prove.test.mjs`.
+**Verifica:** `dotnet build prove/app/Prova.slnx` senza avvisi né errori; suite dei test verde.
+**Note:** i temi non esistono ancora, quindi nessuna prova è stata eseguita. L’app non è stata avviata.
+
+### Controlli automatici sui file Blazor
+**Perché:** le regole bloccanti del C# e il promemoria del CHANGELOG saltavano i file `.razor`.
+**Cosa:** nei `.razor` bloccano `catch` vuoto, API vietate, SQL interpolato ed EF InMemory; `async void` blocca nei `.razor` e `.razor.cs`, anche per gli eventi .NET che impongono `void` (deroga `kit-allow: async-void`); `MarkupString` e `AddMarkupContent` danno un avviso; un `.razor` conta come codice e le chiavi dei `.resx` delle lingue si confrontano a fine risposta.
+**Dove:** `plugins/kit/scripts/` (`guard-write.mjs`, `check-write.mjs`, `session-close.mjs`), `plugins/kit/tests/` (`patterns`, `practice`, `close`), `.claude/rules/` (`backend-regole.md`, `workflow.md`), `docs/mappa-kit.md`, copia del template.
+**Verifica:** i test nuovi prima rossi (6 falliti), poi la suite completa verde.
+**Note:** la regola è più severa. Non si vedono le lambda asincrone assegnate a un `Action`.
 
 ### Rilascio 3.14.0
 **Modificato:** blocchi più severi: `gh api graphql` richiede la query scritta nel comando; `kit-progetti.json` non si scrive più da shell; i token JWT scritti su file da un comando sono bloccati, esclusi i `.md`.

@@ -14,7 +14,7 @@ Sempre su richiesta dell'utente; l'unica che Claude può lanciare da sé, dopo i
 | `regole` | Copia o aggiorna le regole di un progetto dal template | Sì |
 | `commit-passo` | Crea i commit locali in sequenza | Sì (commit locali) |
 | `pr` | Con `develop` apre la PR dal branch di lavoro verso `develop`; con `main` la PR verso il branch principale; con `pulizia`, dopo il merge, cancella i branch mergiati e allinea `main` e `develop` | Sì (push, PR, branch) |
-| `consegna` | Dal lavoro finito al rilascio in un solo percorso: build, commit, PR verso `develop`, sincronizzazione, PR verso `main`, tag e release, pulizia, issue chiuse; si ferma solo per i merge dell'utente e per una conferma unica del rilascio | Sì (commit, push, PR, tag, release, branch, issue) |
+| `consegna` | Dal lavoro finito al rilascio in un solo percorso: build, commit, PR verso `develop`, sincronizzazione, PR verso `main`, tag e release, pulizia, issue chiuse; si ferma solo per i merge dell'utente e per una conferma unica del rilascio; il merge di sincronizzazione lo fa Claude | Sì (commit, push, PR, tag, release, branch, issue) |
 | `rilascio` | Bump di versione, tag e GitHub release, un passo alla volta | Sì (commit, tag, release) |
 | `verifica` | Checklist di consegna e controlli di build, test, lint e audit | No (sola lettura) |
 | `revisione` | Revisione per tema | No (sola lettura) |
@@ -46,7 +46,7 @@ Gli script sono in `plugins/kit/scripts/` e sono registrati in `plugins/kit/hook
 - **Branch e integrazione:** `merge` su `main` o `develop` (salvo `--ff-only`), `commit` mentre si è su `main` o `develop`, `push` verso `main` o `develop`, cancellazione di branch remoti che non siano di lavoro, `tag` che non siano `X.Y.Z` creati da `main`.
 - **Contenuto dei commit:** `git add -A`, `.`, `-u` e `commit -a`; file sensibili; messaggio che non rispetta `tipo(scope): descrizione`.
 - **Segreti scritti da comando:** segreti riconoscibili scritti su file con `>`, `tee`, `sed -i`, `Set-Content`, `Out-File`.
-- **GitHub CLI:** le operazioni che scrivono (issue, PR, release, Project) passano solo se il `CLAUDE.md` ha la riga «GitHub CLI (gh) installata» a `sì`; senza riga sono bloccate. Sempre bloccati: gestione del repository, `gh pr merge`, `review` e `close`, `gh issue delete`, `gh project delete`.
+- **GitHub CLI:** le operazioni che scrivono (issue, PR, release, Project) passano solo se il `CLAUDE.md` ha la riga «GitHub CLI (gh) installata» a `sì`; senza riga sono bloccate. Sempre bloccati: gestione del repository, `gh pr merge` (salvo il merge di sincronizzazione `main` → `develop`, ADR 0018), `review` e `close`, `gh issue delete`, `gh project delete`.
 - Non controllati dall'hook (regole scritte): maiuscola e punto finale dell'oggetto, lunghezza, `git init`, il via dell'utente per tag e push.
 
 ### `approve-cleanup` (approva o chiede)
@@ -57,14 +57,14 @@ Gli script sono in `plugins/kit/scripts/` e sono registrati in `plugins/kit/hook
 
 ### `guard-write` (blocca)
 - **`guard-secrets`:** valori reali in `appsettings*.json`, password in chiaro in compose e Dockerfile, chiavi PEM, chiavi AWS, token GitHub, Slack, Stripe e npm, token JWT completi.
-- **`guard-patterns`:** test saltati (`skip`), Angular legacy (`angular-legacy`), librerie vietate (`libreria-vietata`), EF InMemory (`inmemory`), API insicure (`api-vietata`), SQL interpolato (`sql-interpolato`), `npm install` nel Dockerfile (`npm-install`), TLS disattivato (`tls-disattivato`), `catch` vuoto (`catch-vuoto`). Si deroga con `kit-allow: <id> — <motivo>` sulla stessa riga o su quella sopra (`workflow.md`, punto 23). Attivo solo nei progetti con `.claude/rules/core.md`.
+- **`guard-patterns`:** test saltati (`skip`), Angular legacy (`angular-legacy`), librerie vietate (`libreria-vietata`), EF InMemory (`inmemory`), API insicure (`api-vietata`), SQL interpolato (`sql-interpolato`), `npm install` nel Dockerfile (`npm-install`), TLS disattivato (`tls-disattivato`), `catch` vuoto (`catch-vuoto`), `async void` nei `.razor` e `.razor.cs` (`async-void`). Nei `.razor` valgono anche `inmemory`, `api-vietata`, `sql-interpolato` e `catch-vuoto`; commenti e testo tra due tag non contano. Non si vedono le lambda asincrone assegnate a un `Action`. Si deroga con `kit-allow: <id> — <motivo>` sulla stessa riga o su quella sopra (`workflow.md`, punto 23). Attivo solo nei progetti con `.claude/rules/core.md`.
 
 ### `check-write` (avvisa)
 - **`check-quality`:** Docker (tag `latest` o assente, porte host di database e broker), dipendenze (range `*`, `latest`), frontend (`any`, `innerHTML`, `bypassSecurityTrust*`, colori esadecimali).
-- **`check-practice`:** scrittura in blocco, soppressioni, attese arbitrarie nei test, `NoWarn` di progetto, `AllowAnonymous`, `Regex` senza timeout, log diretti, membri pubblici senza `///`, servizi nuovi senza test. Attivo solo nei progetti con il kit.
+- **`check-practice`:** scrittura in blocco, soppressioni, attese arbitrarie nei test, `NoWarn` di progetto, `AllowAnonymous`, `Regex` senza timeout, `MarkupString` e `AddMarkupContent`, log diretti, membri pubblici senza `///`, servizi nuovi senza test. Attivo solo nei progetti con il kit.
 
 ### `session-close` (avvisa)
-Sito di documentazione da aggiornare, codice modificato senza `CHANGELOG.md`, modello EF cambiato senza migrazione, chiavi `it.json` e `en.json` diverse, sequenza dei modelli al primo cambio.
+Sito di documentazione da aggiornare, codice modificato senza `CHANGELOG.md`, modello EF cambiato senza migrazione, chiavi `it.json` e `en.json` diverse, chiavi diverse tra i `.resx` delle lingue, sequenza dei modelli al primo cambio.
 
 ## 3. Regole: dove stanno e quando si caricano
 
