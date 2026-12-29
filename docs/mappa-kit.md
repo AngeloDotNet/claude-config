@@ -56,6 +56,8 @@ Gli script sono in `plugins/kit/scripts/` e sono registrati in `plugins/kit/hook
 - **Non blocca mai:** il divieto di cancellare `main`, `develop` o branch non di lavoro resta di `guard-commands`, e un blocco vale più di un `allow`. Come toglierne le conferme senza passare da qui: [permessi.md](permessi.md).
 
 ### `guard-write` (blocca)
+**Limite:** agisce solo sugli strumenti di scrittura (`Write`, `Edit`, `MultiEdit`, `NotebookEdit`), e `check-write` solo sui primi tre. Un file creato o modificato da un comando (`Bash`, `PowerShell`: redirezioni, `sed -i`, script, generatori) non passa da `guard-patterns`, `check-quality` né `check-practice`; dai comandi restano controllati solo i segreti, nei casi elencati sopra per `guard-commands`.
+
 - **`guard-secrets`:** valori reali in `appsettings*.json`, password in chiaro in compose e Dockerfile, chiavi PEM, chiavi AWS, token GitHub, Slack, Stripe e npm, token JWT completi.
 - **`guard-patterns`:** test saltati (`skip`), Angular legacy (`angular-legacy`), librerie vietate (`libreria-vietata`), EF InMemory (`inmemory`), API insicure (`api-vietata`), SQL interpolato (`sql-interpolato`), `npm install` nel Dockerfile (`npm-install`), TLS disattivato (`tls-disattivato`), `catch` vuoto (`catch-vuoto`), `async void` nei `.razor` e `.razor.cs` (`async-void`). Nei `.razor` valgono anche `inmemory`, `api-vietata`, `sql-interpolato` e `catch-vuoto`; commenti e testo tra due tag non contano. Non si vedono le lambda asincrone assegnate a un `Action`. Si deroga con `kit-allow: <id> — <motivo>` sulla stessa riga o su quella sopra (`workflow.md`, punto 23). Attivo solo nei progetti con `.claude/rules/core.md`.
 
