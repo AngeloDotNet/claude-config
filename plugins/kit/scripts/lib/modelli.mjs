@@ -75,6 +75,19 @@ export function formatTotals(rows) {
   return [...counts].sort((a, b) => b[1] - a[1]).map(([model, n]) => `${shortModel(model)}: ${n}`).join(", ");
 }
 
+/** Riepilogo di fine consegna: una riga per modello con dove è stato usato; stringa vuota senza risposte. */
+export function modelSummary(rows) {
+  const places = new Map();
+  for (const row of rows) {
+    if (!places.has(row.model)) places.set(row.model, new Set());
+    places.get(row.model).add(row.origin);
+  }
+  if (!places.size) return "";
+  const width = Math.max(...[...places.keys()].map((m) => shortModel(m).length));
+  const lines = [...places].map(([model, set]) => ` ${shortModel(model).padEnd(width)}  ${[...set].join(", ")}`);
+  return ["Modelli usati in questa sessione:", ...lines].join("\n");
+}
+
 /** Testo del log (senza intestazione di contesto); `totals` aggiunge il totale per modello (comando su richiesta). */
 export function modelLog(rows, { totals = false } = {}) {
   if (!rows.length) return "Nessuna risposta trovata nel registro della sessione.";

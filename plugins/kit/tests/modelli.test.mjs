@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { findTranscript, formatTotals, hasModelChange, modelLog, modelRuns, readModelRows } from "../scripts/lib/modelli.mjs";
+import { findTranscript, formatTotals, hasModelChange, modelLog, modelRuns, modelSummary, readModelRows } from "../scripts/lib/modelli.mjs";
 
 const scripts = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "scripts");
 const sandboxes = [];
@@ -210,5 +210,29 @@ describe("avviso in session-close", () => {
     assert.equal(close(home, cwd, { session_id: "s-b", transcript_path: path.join(base, "non-esiste.jsonl") }), "");
     assert.equal(close(home, cwd, { transcript_path: mixed(base) }), "");
     assert.equal(close(home, cwd, { session_id: "s-c" }), "");
+  });
+});
+
+describe("riepilogo di fine consegna", () => {
+  const row = (model, origin) => ({ time: null, model, origin });
+
+  test("una riga per modello, con i posti in cui è stato usato, senza ripetizioni", () => {
+    const text = modelSummary([
+      row("claude-sonnet-5-6", "sessione"),
+      row("claude-haiku-5-5", "subagent"),
+      row("claude-sonnet-5-6", "/kit:consegna"),
+      row("claude-sonnet-5-6", "sessione"),
+    ]);
+    assert.equal(
+      text,
+      "Modelli usati in questa sessione:\n sonnet-5-6  sessione, /kit:consegna\n haiku-5-5   subagent"
+    );
+  });
+
+  test("senza righe non mostra nulla, anche dal comando", () => {
+    assert.equal(modelSummary([]), "");
+    const r = spawnSync(process.execPath, [fileURLToPath(new URL("../scripts/modelli.mjs", import.meta.url)), "--riepilogo", "sessione-inesistente"], { encoding: "utf8" });
+    assert.equal(r.status, 0);
+    assert.equal(r.stdout, "");
   });
 });
