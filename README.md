@@ -85,6 +85,10 @@ The plugin adds sixteen `/kit:...` commands and three guide skills for Blazor pr
 
 `/kit:revisione <theme>` has sixteen read-only themes. For the frontend, besides accessibility, colors and localization, there are design critique, technical audit, pre-PR polish, edge cases, typography and layout, adaptation to screens and input, and interface copy.
 
+## Checks on pull requests
+
+Every pull request to `develop` or `main` runs [the CI workflow](.github/workflows/ci.yml) on Windows: the plugin tests (`node --test "plugins/kit/tests/*.test.mjs"`), the tests of `_template/ci/`, the list of `kit-allow` waivers and, towards `develop`, the title check (Conventional Commits).
+
 ## License and attributions
 
 The kit is distributed under the MIT license (`LICENSE`). Seven themes of `/kit:revisione` (from `critica-design` to `testi-ui`) derive from [Impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus, licensed under Apache-2.0: they are translated, shortened and adapted to the kit. Origin, version read, changes and the license text are in `NOTICE.md` and in `LICENSES/`; the verified sources are in `docs/fonti.md`.

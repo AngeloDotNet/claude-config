@@ -66,6 +66,7 @@ Riportate il 2026-12-11 (issue #223) dalle registrazioni indicate, senza ricontr
 | CSP e nonce di PrimeNG (primeng.dev) | `security-backend.md` | 2026-12-02 | `CHANGELOG.md` |
 | Documentazione di Claude Code (comandi di disinstallazione, sistemi supportati, `claude --debug`) | `README.md`, `installazione.md` | 2026-12-09 | `CHANGELOG.md` |
 | `amannn/action-semantic-pull-request` (licenza, versione, SHA) | `_template/ci/pr-title.yml` | 2026-12-09 | `CHANGELOG.md` |
+| GitHub Actions gratuito nei repository pubblici con runner standard («GitHub Actions billing», GitHub Docs); SHA (`git ls-remote`) e licenza MIT di `actions/checkout` v7.0.1 e `actions/setup-node` v7.1.0, SHA di `amannn/action-semantic-pull-request` v6.1.4 | `.github/workflows/ci.yml` | 2026-12-23 | `CHANGELOG.md` |
 | Documentazione di Claude Code, manifest di plugin e marketplace (letta in parte) | `plugin.json`, `marketplace.json` | 2026-12-11 | lettura per la #219 |
 
 ## Non verificate
