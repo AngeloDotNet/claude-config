@@ -1,0 +1,65 @@
+@page "/orders"
+@rendermode InteractiveServer
+@inject OrdersClient Client
+@inject IJSRuntime JS
+@inject SearchHistory History
+@inject IStringLocalizer<Messages> Text
+@implements IDisposable
+
+<PageTitle>Orders</PageTitle>
+
+<input @bind="_search" @bind:event="oninput" @bind:after="Remember" />
+<input @bind="_customer" />
+<button @onclick="Create">+</button>
+@if (_error is not null)
+{
+    <p role="alert">@Text[_error]</p>
+}
+
+<table>
+    <tbody>
+        @foreach (var order in Filtered)
+        {
+            <tr id="order-@order.Id">
+                <td>@order.Customer</td>
+                <td>@order.TotalAmount</td>
+                <td><button @onclick="() => Remove(order)">x</button></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private readonly CancellationTokenSource _cancellation = new();
+    private List<Order> _orders = [];
+    private string _search = "";
+    private string _customer = "";
+    private string? _error;
+
+    private IEnumerable<Order> Filtered => _orders.Where(o => o.Customer.Contains(_search, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        foreach (var order in await Client.ExportAsync(_cancellation.Token))
+        {
+            _orders.Add(order);
+            StateHasChanged();
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        foreach (var order in Filtered)
+        {
+            await JS.InvokeVoidAsync("highlightRow", $"order-{order.Id}", order.TotalAmount);
+        }
+    }
+
+    private void Remember() => History.Add("current", _search);
+
+    private async Task Create() => _error = await Client.CreateAsync(_customer, 10, _cancellation.Token);
+
+    private void Remove(Order order) => _orders.Remove(order);
+
+    public void Dispose() => _cancellation.Cancel();
+}

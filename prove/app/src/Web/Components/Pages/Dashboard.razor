@@ -1,0 +1,46 @@
+@page "/dashboard"
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<PageTitle>Dashboard</PageTitle>
+
+<p>@_seconds</p>
+<p>@Navigation.Uri</p>
+<p>@_width</p>
+
+@code {
+    private int _seconds;
+    private int _width;
+    private System.Timers.Timer? _timer;
+
+    protected override void OnInitialized()
+    {
+        Navigation.LocationChanged += OnLocationChanged;
+        _timer = new System.Timers.Timer(1000);
+        _timer.Elapsed += (_, _) => InvokeAsync(() =>
+        {
+            _seconds++;
+            StateHasChanged();
+        });
+        _timer.Start();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var reference = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("watchWidth", reference);
+        }
+    }
+
+    [JSInvokable]
+    public void SetWidth(int width)
+    {
+        _width = width;
+        StateHasChanged();
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args) => InvokeAsync(StateHasChanged);
+}

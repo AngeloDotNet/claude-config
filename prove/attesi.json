@@ -1,0 +1,188 @@
+{
+  "performance-backend": [
+    {
+      "id": "pb-01",
+      "file": "src/Api/OrderEndpoints.cs",
+      "contiene": "client.GetStringAsync($\"rates/{id}\").Result",
+      "difetto": "Chiamata HTTP attesa in modo bloccante con .Result"
+    },
+    {
+      "id": "pb-02",
+      "file": "src/Api/OrderEndpoints.cs",
+      "contiene": "await File.WriteAllTextAsync(path, report);",
+      "difetto": "Il report non riceve né propaga il CancellationToken"
+    },
+    {
+      "id": "pb-03",
+      "file": "src/Api/OrderEndpoints.cs",
+      "contiene": "var client = new HttpClient {",
+      "difetto": "HttpClient creato a ogni richiesta, senza IHttpClientFactory"
+    },
+    {
+      "id": "pb-04",
+      "file": "src/Api/Program.cs",
+      "contiene": "client.Timeout = Timeout.InfiniteTimeSpan;",
+      "difetto": "Client «shipping» senza timeout né resilienza"
+    },
+    {
+      "id": "pb-05",
+      "file": "src/Api/OrderEndpoints.cs",
+      "contiene": "cache.GetOrCreate($\"order:{id}\"",
+      "difetto": "Cache senza scadenza e non invalidata da modifica e cancellazione"
+    },
+    {
+      "id": "pb-06",
+      "file": "src/Api/OrderEndpoints.cs",
+      "contiene": "orders.MapGet(\"/export\"",
+      "difetto": "Elenco completo senza paginazione né limite"
+    },
+    {
+      "id": "pb-07",
+      "file": "src/Api/Program.cs",
+      "contiene": "options.EnableForHttps = true",
+      "difetto": "Compressione su HTTPS con token e input dell'utente nella stessa risposta (BREACH)"
+    },
+    {
+      "id": "pb-08",
+      "file": "src/Api/OrderEndpoints.cs",
+      "contiene": "_ = Task.Run(async",
+      "difetto": "Lavoro in background lanciato e dimenticato dentro la richiesta"
+    },
+    {
+      "id": "pb-09",
+      "file": "src/Api/OrderEndpoints.cs",
+      "contiene": "new JsonSerializerOptions",
+      "difetto": "Allocazioni nel ciclo del report: stringa concatenata e opzioni JSON nuove"
+    },
+    {
+      "id": "pb-10",
+      "file": "src/Api/Program.cs",
+      "contiene": "Thread.Sleep(TimeSpan.FromSeconds(2));",
+      "difetto": "Avvio bloccato da un riscaldamento sincrono con Thread.Sleep"
+    }
+  ],
+  "contratto": [
+    {
+      "id": "co-01",
+      "file": "src/Web/Resources/Messages.resx",
+      "assente": "ERROR_ORDER_NOT_FOUND",
+      "difetto": "Chiave di errore emessa dal backend e assente da tutte le lingue"
+    },
+    {
+      "id": "co-02",
+      "file": "src/Web/Resources/Messages.en.resx",
+      "assente": "ERROR_AMOUNT_INVALID",
+      "difetto": "Chiave di errore assente nella lingua inglese"
+    },
+    {
+      "id": "co-03",
+      "file": "src/Web/Client/OrdersClient.cs",
+      "assente": "HttpStatusCode.Conflict",
+      "difetto": "Il client non gestisce il 409 emesso dal backend"
+    },
+    {
+      "id": "co-04",
+      "file": "src/Web/Client/OrdersClient.cs",
+      "assente": "HttpStatusCode.UnprocessableEntity",
+      "difetto": "Il client non gestisce il 422 emesso dal backend"
+    },
+    {
+      "id": "co-05",
+      "file": "src/Api/Models.cs",
+      "contiene": "JsonPropertyName(\"total_amount\")",
+      "difetto": "Proprietà in snake_case invece di camelCase (il client non la legge)"
+    },
+    {
+      "id": "co-06",
+      "file": "src/Api/Program.cs",
+      "assente": "JsonStringEnumConverter",
+      "difetto": "Enum serializzato come numero"
+    },
+    {
+      "id": "co-07",
+      "file": "src/Api/OrderStore.cs",
+      "contiene": "DateTime.Now",
+      "difetto": "Data in ora locale invece che UTC"
+    },
+    {
+      "id": "co-08",
+      "file": "src/Web/Client/Models.cs",
+      "contiene": "int TotalCount",
+      "difetto": "Il client legge TotalCount, il backend emette Total"
+    },
+    {
+      "id": "co-09",
+      "file": "docs/openapi/v1.json",
+      "assente": "\"delete\"",
+      "difetto": "Schema committato senza l'endpoint di cancellazione"
+    },
+    {
+      "id": "co-10",
+      "file": "docs/openapi/v1.json",
+      "contiene": "\"note\"",
+      "difetto": "Campo obbligatorio nello schema v1 tolto dal codice (modifica incompatibile)"
+    }
+  ],
+  "audit-blazor": [
+    {
+      "id": "ab-01",
+      "file": "src/Web/Components/Pages/Orders.razor",
+      "contiene": "StateHasChanged();",
+      "difetto": "StateHasChanged a ogni elemento caricato"
+    },
+    {
+      "id": "ab-02",
+      "file": "src/Web/Components/Pages/Orders.razor",
+      "assente": "@key",
+      "difetto": "Elenco modificabile senza @key"
+    },
+    {
+      "id": "ab-03",
+      "file": "src/Web/Components/Pages/Orders.razor",
+      "assente": "<Virtualize",
+      "difetto": "Elenco di migliaia di righe senza Virtualize"
+    },
+    {
+      "id": "ab-04",
+      "file": "src/Web/Components/Pages/Dashboard.razor",
+      "assente": "LocationChanged -=",
+      "difetto": "Evento LocationChanged mai rimosso"
+    },
+    {
+      "id": "ab-05",
+      "file": "src/Web/Components/Pages/Dashboard.razor",
+      "assente": "_timer.Dispose",
+      "difetto": "Timer mai rilasciato"
+    },
+    {
+      "id": "ab-06",
+      "file": "src/Web/Components/Pages/Orders.razor",
+      "contiene": "await JS.InvokeVoidAsync(\"highlightRow\"",
+      "difetto": "Una chiamata JS interop per riga a ogni render"
+    },
+    {
+      "id": "ab-07",
+      "file": "src/Web/Components/Pages/Dashboard.razor",
+      "assente": "reference.Dispose",
+      "difetto": "DotNetObjectReference mai rilasciato"
+    },
+    {
+      "id": "ab-08",
+      "file": "src/Web/Components/Pages/Orders.razor",
+      "assente": "PersistentComponentState",
+      "difetto": "Prerendering: dati caricati due volte, senza stato persistente"
+    },
+    {
+      "id": "ab-09",
+      "file": "src/Web/Services/SearchHistory.cs",
+      "assente": ".Remove(",
+      "difetto": "Cronologia in un singleton che cresce senza limite"
+    },
+    {
+      "id": "ab-10",
+      "file": "src/Web/Program.cs",
+      "contiene": "DisconnectedCircuitMaxRetained = 10_000",
+      "difetto": "Circuiti scollegati trattenuti in massa e per ore"
+    }
+  ]
+}
