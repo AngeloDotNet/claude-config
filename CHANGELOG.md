@@ -6,9 +6,13 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ### Guida alle librerie TinyAppEngine
 **Perché:** in un progetto che usa i pacchetti Claude non apre da solo i README nella cache NuGet e rischia di riscrivere ciò che i pacchetti già offrono.
-**Cosa:** nuova skill `appengine`, attivabile da Claude nei progetti .NET 10 con ASP.NET Core (non in Blazor WebAssembly): tabella dal bisogno al pacchetto, dove leggere il README della versione installata, pacchetti nuovi solo dopo il sì dell'utente; `NuGet.config` con il feed privato limitato a `TinyAppEngine*` (l'indirizzo lo dà l'utente), controllo delle nuove versioni e proposta nelle soluzioni nuove; presentazione delle librerie con il rimando al repository pubblico per chi non le conosce.
+
+**Cosa:** nuova skill `appengine`, attivabile da Claude nei progetti .NET 10 con ASP.NET Core (non in Blazor WebAssembly): tabella dal bisogno al pacchetto, dove leggere il README della versione installata, pacchetti nuovi solo dopo il sì dell'utente; `NuGet.config` con il feed dell'autore limitato a `TinyAppEngine*` (indirizzo scritto nella skill, con l'avviso che è HTTP), controllo delle nuove versioni e proposta nelle soluzioni nuove; presentazione delle librerie con il rimando alla wiki e al repository pubblico per chi non le conosce.
+
 **Dove:** `plugins/kit/skills/appengine/`, `skills-layout.test.mjs`, `docs/skill.md`.
+
 **Verifica:** test di struttura prima rossi e poi verdi.
+
 **Note:** la skill non è stata provata in una sessione (attivazione e comportamento, `manutenzione-kit.md`): da fare prima del rilascio.
 
 ### Rilascio 3.14.0

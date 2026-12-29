@@ -5,9 +5,9 @@ description: Usala prima di scrivere o modificare, in un progetto .NET 10 con AS
 
 # TinyAppEngine
 
-Librerie .NET 10 per Web API ASP.NET Core, su un feed NuGet privato. Questa skill dice **quale** pacchetto serve; **come** si usa sta nel README della versione installata.
+Librerie .NET 10 per Web API ASP.NET Core, su un feed NuGet pubblico dell'autore, separato da nuget.org. Questa skill dice **quale** pacchetto serve; **come** si usa sta nel README della versione installata.
 
-**Presentazione:** l'utente può non conoscere queste librerie. La prima volta che le proponi, di' in due righe cosa sono (librerie .NET 10 per ASP.NET Core, con licenza MIT, pubblicate su un feed privato e non su nuget.org) e rimanda al repository: <https://github.com/AngeloDotNet/appengine>.
+**Presentazione:** l'utente può non conoscere queste librerie. La prima volta che le proponi, di' in due righe cosa sono (librerie .NET 10 per ASP.NET Core, con licenza MIT, pubblicate su un feed pubblico dell'autore e non su nuget.org) e rimanda alla documentazione (<http://wiki.aepserver.it/appengine/intro>) e al repository (<https://github.com/AngeloDotNet/appengine>).
 
 ## 1. Dove si può usare
 
@@ -28,7 +28,7 @@ Con Blazor, i tipi condivisi con il client (DTO) restano in un progetto senza ri
 2. Cerca il bisogno nella tabella.
 3. Se il pacchetto c'è, leggi il suo README (§5) e usalo invece di riscrivere la funzione.
 4. Se non c'è, proponilo con nome, versione e motivo e attendi il sì. Vale anche per il metapacchetto: se serve un solo pacchetto, proponi quello.
-5. Dopo il sì, controlla il feed (§3) prima di `dotnet add package`.
+5. Dopo il sì, configura il feed (§3) prima di `dotnet add package`.
 6. Se il feed non risponde o il pacchetto non si trova, dillo e chiedi: non cercare un pacchetto simile altrove.
 
 | Bisogno | Pacchetto `TinyAppEngine...` | Nel metapacchetto |
@@ -60,11 +60,9 @@ Repository e Unit of Work non sono il pattern di default: si usano solo se il pr
 
 Il file sta nella radice del progetto, accanto alla soluzione. Cercalo senza badare alle maiuscole e non crearne un secondo.
 
-L'indirizzo del feed non è in questa skill. Se il progetto non lo ha già, **chiedilo all'utente** prima di scrivere il file: non ricavarlo da altri progetti, dalla configurazione dell'utente o dalla memoria.
+L'indirizzo del feed è `http://nuget.aepserver.it/v3/index.json`: non chiederlo e non sostituirlo con uno trovato altrove. Se il feed non è raggiungibile, dillo e non cercare i pacchetti altrove. Documentazione: <http://wiki.aepserver.it/appengine/intro>.
 
-Se l'utente non sa dove trovarlo, indica <https://github.com/AngeloDotNet/appengine/blob/main/docs/installazione.md>. Puoi riportare l'indirizzo letto lì dicendo da dove viene, ma non usarlo senza la conferma dell'utente. Il feed è privato: se non è raggiungibile dalla sua rete, dillo e non cercare i pacchetti altrove.
-
-**Se manca**, crealo così, con l'indirizzo ricevuto:
+**Se manca**, crealo così:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -72,7 +70,7 @@ Se l'utente non sa dove trovarlo, indica <https://github.com/AngeloDotNet/appeng
   <packageSources>
     <clear />
     <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-    <add key="Baget" value="<indirizzo del feed>" />
+    <add key="Baget" value="http://nuget.aepserver.it/v3/index.json" allowInsecureConnections="true" />
   </packageSources>
   <packageSourceMapping>
     <packageSource key="nuget.org">
@@ -82,12 +80,17 @@ Se l'utente non sa dove trovarlo, indica <https://github.com/AngeloDotNet/appeng
       <package pattern="TinyAppEngine*" />
     </packageSource>
   </packageSourceMapping>
+  <activePackageSource>
+    <add key="All" value="(Aggregate source)" />
+  </activePackageSource>
 </configuration>
 ```
 
-**Se c'è**, aggiungi solo ciò che manca: la sorgente del feed e il suo mapping `TinyAppEngine*`. Non togliere né cambiare altre sorgenti. Se il mapping non c'era, ogni sorgente già presente deve riceverne uno (`*` per nuget.org), altrimenti i suoi pacchetti non si ripristinano più: con più sorgenti oltre a nuget.org chiedi quali pacchetti arrivano da ciascuna. Se una sorgente con lo stesso indirizzo ha un altro nome, usa quel nome.
+La sezione `activePackageSource` serve a Visual Studio per mostrare insieme i pacchetti di tutte le sorgenti (voce **All** di **Package source**). Per la documentazione di NuGet vale solo per le versioni 2.x e quelle successive possono ignorarla: se la voce non è selezionata, l'utente la sceglie dal menu.
 
-**Feed HTTP:** se l'indirizzo inizia con `http://` serve `allowInsecureConnections="true"` su quella sola sorgente. Avvisa l'utente che la connessione non è cifrata e che il feed va usato solo da reti fidate; il mapping lo limita ai pacchetti `TinyAppEngine*`.
+**Se c'è**, aggiungi solo ciò che manca: la sorgente del feed, il suo mapping `TinyAppEngine*` e la sezione `activePackageSource` (se ce n'è già una, lasciala com'è). Non togliere né cambiare altre sorgenti. Se il mapping non c'era, ogni sorgente già presente deve riceverne uno (`*` per nuget.org), altrimenti i suoi pacchetti non si ripristinano più: con più sorgenti oltre a nuget.org chiedi quali pacchetti arrivano da ciascuna. Se una sorgente con lo stesso indirizzo ha un altro nome, usa quel nome.
+
+**Feed HTTP:** `allowInsecureConnections="true"` vale solo per questa sorgente. Avvisa sempre l'utente che la connessione non è cifrata e che il feed va usato solo da reti fidate; il mapping lo limita ai pacchetti `TinyAppEngine*`.
 
 ## 4. Nuove versioni
 

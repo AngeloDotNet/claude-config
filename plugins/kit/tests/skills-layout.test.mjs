@@ -140,21 +140,21 @@ test("skill appengine: lanciabile da Claude, limitata ad ASP.NET Core ed esclude
   const testo = readFileSync(path.join(skills, "appengine", "SKILL.md"), "utf8");
   assert.match(testo, /^description: Usala prima di [^\n]*ASP\.NET Core[^\n]*Blazor WebAssembly[^\n]*$/m);
   assert.ok(!/^disable-model-invocation:/m.test(testo), "appengine deve poter essere lanciata da Claude");
-  assert.ok(!/aepserver/.test(testo), "niente indirizzi del feed o della wiki");
 });
 
 test("skill appengine: presenta le librerie e rimanda al repository pubblico", () => {
   const testo = readFileSync(path.join(skills, "appengine", "SKILL.md"), "utf8");
-  assert.ok(testo.includes("https://github.com/AngeloDotNet/appengine/blob/main/docs/installazione.md"), "dove trovare l'indirizzo del feed");
+  assert.ok(testo.includes("http://wiki.aepserver.it/appengine/intro"), "rimando alla wiki");
   assert.match(testo, /licenza MIT/);
-  assert.match(testo, /non usarlo senza la conferma dell'utente/, "l'indirizzo lo conferma l'utente");
+  assert.match(testo, /Senza il sì non aggiungere né pacchetti né feed/, "il feed si aggiunge solo con il sì");
 });
 
 test("skill appengine: copre nuget.config, nuove versioni e nuova soluzione", () => {
   const testo = readFileSync(path.join(skills, "appengine", "SKILL.md"), "utf8");
   assert.match(testo, /^description: [^\n]*nuova soluzione[^\n]*$/m);
-  assert.match(testo, /value="<indirizzo del feed>"/, "l'indirizzo lo dà l'utente, non sta nella skill");
-  assert.match(testo, /<package pattern="TinyAppEngine\*" \/>/, "il feed privato serve solo i pacchetti TinyAppEngine");
+  assert.match(testo, /value="http:\/\/nuget\.aepserver\.it\/v3\/index\.json" allowInsecureConnections="true"/, "l'indirizzo del feed è nella skill");
+  assert.match(testo, /<package pattern="TinyAppEngine\*" \/>/, "il feed dell'autore serve solo i pacchetti TinyAppEngine");
   assert.match(testo, /allowInsecureConnections[^\n]*reti fidate/, "con un feed HTTP la skill avvisa che non è cifrato");
   assert.ok(testo.includes("dotnet list package --outdated"));
+  assert.match(testo, /<activePackageSource>\s*<add key="All" value="\(Aggregate source\)" \/>/, "come in docs/installazione.md di appengine");
 });
