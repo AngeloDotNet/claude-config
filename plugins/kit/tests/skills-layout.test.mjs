@@ -22,6 +22,15 @@ test("ogni cartella di skills/ ha un SKILL.md con frontmatter description", () =
   }
 });
 
+test("frontmatter delle skill: nessuna chiave ripetuta", () => {
+  for (const d of dirs) {
+    const text = readFileSync(path.join(skills, d, "SKILL.md"), "utf8").replace(/\r\n/g, "\n");
+    const testata = text.split("\n---\n")[0];
+    const chiavi = [...testata.matchAll(/^([A-Za-z][\w-]*):/gm)].map((m) => m[1]);
+    assert.deepEqual(chiavi, [...new Set(chiavi)], `chiave ripetuta nel frontmatter di ${d}`);
+  }
+});
+
 test("revisione: ogni tema elencato ha la sua procedura in temi/ e viceversa", () => {
   const rev = path.join(skills, "revisione");
   const body = readFileSync(path.join(rev, "SKILL.md"), "utf8");
@@ -67,9 +76,11 @@ test("pr: nessuna iniezione di comandi nel passo 0", () => {
   assert.ok(!readFileSync(path.join(skills, "pr", "SKILL.md"), "utf8").includes("```!"), "pr: il passo 0 ha rami condizionali");
 });
 
-test("consegna: lancio manuale, legge commit-passo e rilascio senza lanciarle, una sola conferma", () => {
+test("consegna: parte solo con il sì, legge commit-passo e rilascio senza lanciarle, una sola conferma", () => {
   const testo = readFileSync(path.join(skills, "consegna", "SKILL.md"), "utf8").replace(/\r\n/g, "\n");
-  assert.match(testo, /^disable-model-invocation: true$/m, "consegna scrive, committa e pubblica: solo a lancio manuale");
+  assert.ok(!/^disable-model-invocation:/m.test(testo), "Claude può lanciarla dopo il sì dell'utente");
+  assert.match(testo, /^description: Usala quando [^\n]*«Lancio la consegna\?»; mai senza quel sì\./m);
+  for (const atteso of ["/security-review", "temi/contratto.md", "temi/fullstack.md", "merge-tree --write-tree"]) assert.ok(testo.includes(atteso), atteso);
   for (const riferita of ["commit-passo", "rilascio", "pr"]) {
     assert.ok(existsSync(path.join(skills, riferita, "SKILL.md")), `consegna usa ${riferita}`);
   }
@@ -78,6 +89,18 @@ test("consegna: lancio manuale, legge commit-passo e rilascio senza lanciarle, u
   assert.match(testo, /Con un rilascio, chiedi una sola volta/);
   assert.match(testo, /Rilascio X\.Y\.Z confermato dall'utente con \/kit:consegna/, "il segno della conferma nella descrizione della PR verso main");
   assert.match(testo, /tag --list '\[0-9\]\*\.\[0-9\]\*\.\[0-9\]\*'/, "l'ultimo tag di rilascio esclude i tag con v");
+});
+
+test("consegna e pr: la code review segue la stessa procedura, prima dei commit e della PR", () => {
+  const leggi = (...parti) => readFileSync(path.join(skills, ...parti), "utf8").replace(/\r\n/g, "\n");
+  const consegna = leggi("consegna", "SKILL.md");
+  assert.ok(consegna.includes("`../pr/review.md`"));
+  assert.ok(consegna.indexOf("2b. **Code review.**") < consegna.indexOf("3. **Commit.**"), "la review viene prima dei commit");
+  assert.ok(leggi("pr", "SKILL.md").includes("`review.md`"));
+  const review = leggi("pr", "review.md");
+  for (const atteso of ["review.mjs\" stato", "review.mjs\" segna", "`medium`", "`senza-review`", "Seconda review solo se hai corretto un Bloccante"]) {
+    assert.ok(review.includes(atteso), atteso);
+  }
 });
 
 test("consegna: le skill che chiama conoscono l'eccezione (pr per main e pulizia, rilascio per i sì)", () => {

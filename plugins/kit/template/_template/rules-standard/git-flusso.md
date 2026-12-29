@@ -1,12 +1,13 @@
 # Regole Git: flusso, commit, pull request, rilascio e skill (versione standard)
 
-> Versione 1.7 — ultima revisione: 2026-12-16.
+> Versione 1.8 — ultima revisione: 2026-12-24.
 > Versione breve per il profilo `standard`. Il testo completo è in `.claude/rules-optional/dettaglio/git-flusso.md`, e per pull request, rilascio e skill in `.claude/rules-optional/git-pr-rilascio.md`, da leggere su richiesta. Richiede `core.md`.
 
 ## Integrazione GitHub
 - **Autonomo, senza conferma:** issue, sub-issue, commit e branch locale di lavoro.
 - **Con il via dell'utente:** PR, push (incluso il primo push di un branch), tag e rilasci. Per tag, push del tag e rilascio Claude propone l'operazione e chiede il via.
 - **Gestione del repository mai da Claude:** impostazioni, accessi, protezione dei branch, segreti della CI, webhook, eliminazione o trasferimento. Merge, review (approvazione) e chiusura di PR restano all'utente.
+- **Eccezione, merge di sincronizzazione** `main` → `develop` (ADR 0018): Claude fa il merge della sola PR da `bugfix/sync-main-into-develop*` verso `develop`, con `gh pr merge <N> --merge --match-head-commit <sha>` da solo sulla riga, dopo `gh pr checks`: verde sì; fallita o in corso, si ferma; nessun controllo configurato sì, e lo segnala.
 - **Eccezione, GitHub Project:** Claude crea e collega a un Project del repository solo le issue del piano (padre e sub-issue), una volta per repository e dopo il via dell'utente, con nome `<nome repository> - Backlog` (riga `GitHub Project del repository` nel `CLAUDE.md`).
 - **Assegnatario ed etichette delle issue:** ogni issue è assegnata all'utente. Le etichette sono quelle esistenti; una nuova si propone e si crea solo dopo il sì dell'utente.
 - **GitHub CLI:** alla prima operazione che passa da `gh`, di qualunque tipo (rilettura delle issue a inizio sessione, issue del piano, PR, rilascio), Claude chiede una sola volta se è installata e scrive la riga fissa nella sezione «Eccezioni alle regole globali» del `CLAUDE.md`. Con `sì` verifica `gh auth status`; con `no` non propone operazioni `gh`.
@@ -66,11 +67,10 @@
 - Versionamento SemVer; la versione vive in un solo punto (per esempio `Directory.Build.props`).
 - Voce `### Rilascio X.Y.Z` in `CHANGELOG.md`, con le etichette in grassetto **Aggiunto:**, **Modificato:**, **Corretto:**, **Sicurezza:** solo quando servono.
 - Commit di rilascio isolato: `chore(release): bump version to X.Y.Z`.
-- Tag annotato `X.Y.Z` senza prefisso `v`, solo dopo il merge su `main` del rilascio. Claude verifica il merge e la coerenza di versione e changelog, poi chiede il via prima di creare e pubblicare il tag.
-- Il rilascio con `gh release` viene dopo il tag, con il via esplicito dell'utente.
+- Tag annotato `X.Y.Z` senza prefisso `v`, solo dopo il merge su `main` del rilascio. Claude verifica il merge e la coerenza di versione e changelog, poi chiede **una sola conferma** che nomina versione e commit e copre tag, push del tag (con l'eventuale pipeline di release), `gh release` e pulizia dei branch.
 - A fine piano concluso Claude valuta se il rilascio è giustificato e propone la versione con il motivo; il commit di bump va su un branch `release/X.Y.Z` o `hotfix/X.Y.Z`, mai su `main` o `develop`.
 
 ## Skill del plugin `kit`
 - `/kit:commit-passo`: commit locali in sequenza, senza conferme intermedie, sul branch di lavoro.
 - `/kit:pr`: con `develop`, PR da `feature/*` o `bugfix/*` verso `develop`; con `main`, PR da `develop` (o `release/*`, `hotfix/*`) verso `main`; con `pulizia`, dopo il merge, pulizia dei branch di lavoro con PR mergiata e allineamento con `git pull --ff-only`. Prerequisito `gh` installata e autenticata.
-- `/kit:consegna`: dal lavoro finito al rilascio in un solo percorso (build, commit, PR, tag, pulizia); si ferma solo per i merge dell'utente e per una conferma unica del rilascio.
+- `/kit:consegna`: dal lavoro finito al rilascio in un solo percorso (build, commit, PR, tag, pulizia); si ferma solo per i merge dell'utente e per una conferma unica del rilascio. A lavoro finito Claude chiede «Lancio la consegna?» e la esegue solo con il sì.

@@ -46,6 +46,6 @@ test("pr: Claude la lancia da sé solo con develop; main e pulizia solo se digit
 
 test("pr: i tre modi sono nell'argument-hint e il passo 10 è riservato a pulizia", () => {
   const testo = testoPr();
-  assert.match(testo, /^argument-hint: develop \| main \[branch-sorgente\] \| pulizia$/m);
+  assert.match(testo, /^argument-hint: develop \[low\|medium\|high\|xhigh\|max\] \[senza-review\] \| main \[branch-sorgente\] \| pulizia$/m);
   assert.match(step(10), /^10\. \*\*Solo `pulizia`/);
 });

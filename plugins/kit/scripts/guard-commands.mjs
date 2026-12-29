@@ -31,7 +31,7 @@
 // per progetto dopo la domanda dell'utente. Fuori da un repository, vale il CLAUDE.md della cartella del comando.
 // Senza riga, o con riga non valida, queste operazioni sono bloccate (fail closed).
 // Sempre bloccati (git-flusso.md, «Integrazione GitHub»): gestione del repository (gh repo create/delete/edit/...,
-// gh repo deploy-key, gh secret, gh variable, gh ruleset, gh workflow disable/enable), gh pr merge/review/close, gh issue delete,
+// gh repo deploy-key, gh secret, gh variable, gh ruleset, gh workflow disable/enable), gh pr merge (salvo la sincronizzazione main in develop, lib/sync-merge.mjs)/review/close, gh issue delete,
 // gh auth diverso da status, e gh api in scrittura su impostazioni e accessi, merge, repository e ref (anche con
 // mutation GraphQL). gh workflow run non è bloccato: la regola è la conferma per ogni esecuzione.
 // Consentiti i comandi di sola lettura (git status/log/diff, git tag -l, gh issue view, gh pr view...).
@@ -54,6 +54,7 @@ import path from "node:path";
 import { comandoInterruttore } from "./lib/autoprotezione.mjs";
 import { gitOptions } from "./lib/io.mjs";
 import { strongSecretFindings } from "./lib/secrets.mjs";
+import { syncMergeProblem } from "./lib/sync-merge.mjs";
 
 const PROTECTED_BRANCHES = new Set(["main", "develop"]);
 const WRAPPERS = new Set(["sudo", "command", "env", "time", "exec", "nohup", "call", "builtin", "nice", "timeout", "xargs", "doas", "stdbuf"]);
@@ -124,6 +125,8 @@ function ghInstalled(dir) {
 // substitutions keep valid indexes): the opener in the command text becomes the marker <<KITHEREDOC<n>, so a
 // commit reads only the heredoc that belongs to its own segment.
 let heredocs = [];
+// Comando intero ricevuto dall'hook: il merge di sincronizzazione è ammesso solo se è l'unico comando.
+let rootCommand = "";
 const HEREDOC_MARKER = /<<KITHEREDOC(\d+)/;
 
 /** Replaces each heredoc (opener and body) with a numbered marker and stores its body in `heredocs`. */
@@ -546,7 +549,14 @@ function analyzeGh(args, cwd) {
   const [area, action] = positional;
   if (area === "repo" && GH_REPO_MANAGEMENT.has(action)) return `gh repo ${action} (gestione del repository: non di Claude, git-flusso.md)`;
   if (GH_ALWAYS_BLOCKED_AREAS.has(area)) return `gh ${area} (impostazioni e segreti del repository: non di Claude, git-flusso.md)`;
-  if (area === "pr" && action === "merge") return "gh pr merge (il merge di PR resta all'utente, git-flusso.md)";
+  if (area === "pr" && action === "merge") {
+    const problem = syncMergeProblem(rootCommand, cwd);
+    if (!problem) return { text: "gh pr merge", gate: "gh", dir: cwd };
+    blockHint =
+      "Ammesso solo il merge della PR di sincronizzazione main in develop, da solo sulla riga: " +
+      "gh pr merge <N> --merge --match-head-commit <sha completo della testa> (git-flusso.md).";
+    return `gh pr merge (il merge di PR resta all'utente, salvo la sincronizzazione: ${problem}, git-flusso.md)`;
+  }
   if (area === "pr" && (action === "review" || action === "close")) return `gh pr ${action} (review e chiusura di PR restano all'utente, git-flusso.md)`;
   if (area === "issue" && action === "delete") return "gh issue delete (cancellazione: non di Claude, git-flusso.md)";
   if (area === "auth" && action !== "status" && action !== undefined) {
@@ -682,7 +692,10 @@ function analyzeSegment(tokens, cwd, depth) {
  * quale delle due shell eseguirà il testo. Basta che una delle due letture trovi un comando vietato.
  */
 function check(command, cwd, depth = 0) {
-  if (depth === 0) assumedBranch = null;
+  if (depth === 0) {
+    assumedBranch = null;
+    rootCommand = command;
+  }
   const found = checkOne(command, cwd, depth);
   if (found) return found;
   const joined = joinContinuations(command);

@@ -1,6 +1,6 @@
 # Regole di qualità e checklist di consegna
 
-> Versione 1.8 — ultima revisione: 2026-12-22.
+> Versione 1.9 — ultima revisione: 2026-12-23.
 > Richiede `core.md`. Estratto da `core.md` §0b (checklist di consegna) e §4 (test e qualità), con la stessa numerazione: i riferimenti «§0b» e «§4» restano validi. Caricato nei profili standard e strutturato; nel profilo mini sta in `.claude/rules-optional/`.
 
 ## 0b. Checklist di consegna
@@ -20,6 +20,7 @@ Prima di dichiarare concluso un compito, verifica (le voci non pertinenti al pro
 - [ ] Per le stesse funzionalità sensibili: threat model leggero (ADR) approvato prima del codice, fail closed con test, upload con file ostili, link assoluti con test di `Host` ostile (threat model: `security-strutturato.md`, «Threat model», solo profilo `strutturato`; `security-avanzata.md` «Progettazione sicura e fail closed», `security-backend.md`).
 - [ ] Abuso di risorse e API: `pageSize` limitato, rate limit, timeout, `matchTimeout`, `no-store`, endpoint operativi non pubblici, webhook firmati (`security-backend.md`, «Abuso di risorse» e «Protezione dell'API»); eventi di sicurezza con alert, `SECURITY.md` e runbook (`security-strutturato.md`).
 - [ ] Migrazioni con l'utente database dedicato e connessione cifrata, nessun servizio interno esposto (`backend-app.md` §4.4, `security-avanzata.md`, «Database, rotazione e dati personali»).
+- [ ] `/code-review` eseguita per il lavoro non piccolo, o il motivo per cui è saltata (`lavoro.md`, «Review prima della PR»).
 - [ ] Migrazione EF inclusa, se il modello è cambiato.
 - [ ] Nessuna nuova dipendenza non dichiarata e tutte gratuite con licenza permissiva.
 - [ ] Test scritti per la nuova funzionalità (unit e integration test dove hanno senso, vedi §4).
