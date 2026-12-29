@@ -10,7 +10,7 @@ paths:
 
 # Regole Backend: struttura, convenzioni, errori e job
 
-> Versione 1.2 — ultima revisione: 2026-12-12.
+> Versione 1.3 — ultima revisione: 2026-12-23.
 > Richiede `core.md` e `backend.md`. Sezione 2 di `backend.md`, estratta per dimensione: stessa numerazione (§2). Si carica insieme a `backend.md`, `backend-architecture.md` e `backend-app.md` sui file `*.cs`, `*.csproj`, `*.props`.
 
 ## 2. Regole Backend
@@ -25,7 +25,7 @@ paths:
   - Gli ID e il comportamento si verificano al primo uso sul SDK installato.
 - **Asincronismo (MUST):** `async/await` ovunque. Vietati `async void` e `.Result` o `.Wait()` su codice asincrono.
   - **Motivo:** bloccano il thread e possono causare deadlock; le eccezioni di un metodo `async void` non sono catturabili dal chiamante.
-  - **Eccezione:** gli handler di eventi possono essere `async void`.
+  - **Eccezione:** gli handler di eventi possono essere `async void`. Nei componenti Blazor (`.razor`, `.razor.cs`) solo con la deroga `kit-allow: async-void — <motivo>` e il contenuto in `try/catch`.
 - **`CancellationToken` (MUST):** va accettato e propagato **ogni volta che è possibile e ha senso**, lungo tutta la catena: parametro `CancellationToken` negli endpoint Minimal API (lo associa il framework a `HttpContext.RequestAborted`), poi in handler/servizi, query e `SaveChangesAsync` di EF Core, `HttpClient`, client RabbitMQ, invio email e qualunque altra chiamata di I/O. Ogni metodo asincrono pubblico che esegue I/O lo riceve come ultimo parametro; nei `BackgroundService`/hosted service si usa lo `stoppingToken` (vedi `osservabilita.md`, shutdown). Una `OperationCanceledException` dovuta all'annullamento della richiesta non è un errore applicativo: non produce un 500 né un log di errore (vedi l'`IExceptionHandler`).
   - **Eccezione:** non lo si passa, o si usa `CancellationToken.None`, solo quando l'operazione deve concludersi comunque (es. commit già avviato, scrittura dell'outbox, audit, compensazioni) e il motivo sta in un commento.
 ### Validazione, versioni e OpenAPI

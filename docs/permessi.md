@@ -1,6 +1,6 @@
 # Permessi: togliere le conferme del flusso di consegna
 
-Le skill `/kit:pr` e `/kit:consegna` eseguono comandi `git` e `gh` che Claude Code, di norma, chiede di confermare uno per uno. Lanciare la skill è già il via libera dell'utente (`git-pr-rilascio.md`): le conferme che restano vengono dai **permessi** di Claude Code, non dalle regole del kit.
+Le skill `/kit:pull-request` e `/kit:consegna` eseguono comandi `git` e `gh` che Claude Code, di norma, chiede di confermare uno per uno. Lanciare la skill è già il via libera dell'utente (`git-pr-rilascio.md`): le conferme che restano vengono dai **permessi** di Claude Code, non dalle regole del kit.
 
 Il kit non può concedere permessi per te. La documentazione del manifest dei plugin non prevede regole di permesso: una chiave `permissions` in `plugin.json` verrebbe scartata (`docs/fonti.md`, «Permessi di Claude Code»). Le regole si aggiungono quindi a mano a un file di impostazioni.
 

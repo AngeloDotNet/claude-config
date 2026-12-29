@@ -108,3 +108,10 @@ test("test: componente Angular nuovo senza spec segnalato; Edit non controlla i 
 test("attivazione: nessun avviso in un progetto senza .claude/rules/core.md", () => {
   assert.equal(warn("Repo.cs", "await db.Orders.ExecuteUpdateAsync(x);", { cwd: project(false) }), "");
 });
+
+test("markup-string: MarkupString e AddMarkupContent segnalati, con kit-allow no", () => {
+  assert.match(warn("Pages/A.razor", "<div>@((MarkupString)html)</div>"), /markup-string/);
+  assert.match(warn("Components/A.cs", "builder.AddMarkupContent(0, html);"), /markup-string/);
+  assert.equal(warn("Pages/A.razor", "@* kit-allow: markup-string — HTML sanificato dal server *@\n<div>@((MarkupString)html)</div>"), "");
+  assert.equal(warn("Pages/A.razor", "@* MarkupString solo con dati sanificati *@\n<p>ok</p>"), "");
+});

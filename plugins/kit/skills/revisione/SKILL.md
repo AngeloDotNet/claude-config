@@ -1,7 +1,7 @@
 ---
-description: Revisione in sola lettura di un tema del progetto (accessi API, EF Core, GDPR, accessibilità, colori, localizzazione, critica di design, audit del frontend, rifinitura, casi limite, tipografia e layout, adattamento, testi dell'interfaccia, test, regole del progetto, sicurezza). Propone, non modifica file. Si lancia solo su richiesta, con il tema come argomento.
+description: Revisione in sola lettura di un tema del progetto (accessi API, EF Core, prestazioni del backend, contratto frontend-backend, GDPR, accessibilità, colori, localizzazione, critica di design, audit del frontend Angular o Blazor, rifinitura, casi limite, tipografia e layout, adattamento, testi dell'interfaccia, test, regole del progetto, sicurezza, o i temi tecnici insieme con fullstack). Propone, non modifica file. Si lancia solo su richiesta, con il tema come argomento.
 model: sonnet
-argument-hint: <tema> [cartella-o-percorso]
+argument-hint: <tema> [tutto] [cartella-o-percorso]
 disable-model-invocation: true
 disallowed-tools: Edit Write NotebookEdit
 ---
@@ -11,8 +11,12 @@ disallowed-tools: Edit Write NotebookEdit
 Rispondi in italiano. Una sola domanda per messaggio. Sola lettura: non modificare nessun file.
 
 Temi disponibili (ognuno ha la sua procedura nella cartella `temi/` di questa skill):
+- `fullstack`: i temi tecnici insieme, con un elenco unico dei rilievi; con `tutto` li esegue tutti, altrimenti solo quelli che riguardano le modifiche;
 - `accessi-api`: autenticazione e autorizzazione di un'API ASP.NET Core;
 - `dati-efcore`: Entity Framework Core (letture senza tracking, migrazioni, `DbContext`, query);
+- `performance-backend`: cosa rallenta o esaurisce un backend .NET (asincronia, chiamate HTTP, connessioni, cache, payload, job), con i fatti misurati separati dai sospetti;
+- `contratto`: coerenza tra backend e frontend (chiavi e codici di errore, paginazione, date, schema OpenAPI, compatibilità);
+- `audit-blazor`: audit tecnico di un frontend Blazor con punteggio per dimensione (rendering, elenchi, risorse, JS interop, prerendering, hosting);
 - `gdpr-dati`: backend rispetto ai principi GDPR (non è consulenza legale);
 - `accessibilita-ui`: accessibilità dell'interfaccia rispetto a WCAG 2.2;
 - `colori-tema`: palette per i temi chiaro e scuro, con il contrasto misurato;

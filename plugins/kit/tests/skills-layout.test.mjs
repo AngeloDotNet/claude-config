@@ -22,6 +22,15 @@ test("ogni cartella di skills/ ha un SKILL.md con frontmatter description", () =
   }
 });
 
+test("frontmatter delle skill: nessuna chiave ripetuta", () => {
+  for (const d of dirs) {
+    const text = readFileSync(path.join(skills, d, "SKILL.md"), "utf8").replace(/\r\n/g, "\n");
+    const testata = text.split("\n---\n")[0];
+    const chiavi = [...testata.matchAll(/^([A-Za-z][\w-]*):/gm)].map((m) => m[1]);
+    assert.deepEqual(chiavi, [...new Set(chiavi)], `chiave ripetuta nel frontmatter di ${d}`);
+  }
+});
+
 test("revisione: ogni tema elencato ha la sua procedura in temi/ e viceversa", () => {
   const rev = path.join(skills, "revisione");
   const body = readFileSync(path.join(rev, "SKILL.md"), "utf8");
@@ -63,14 +72,16 @@ test("buongiorno e buonasera: lo stato di git arriva con l'iniezione, prima dei 
   }
 });
 
-test("pr: nessuna iniezione di comandi nel passo 0", () => {
-  assert.ok(!readFileSync(path.join(skills, "pr", "SKILL.md"), "utf8").includes("```!"), "pr: il passo 0 ha rami condizionali");
+test("pull-request: nessuna iniezione di comandi nel passo 0", () => {
+  assert.ok(!readFileSync(path.join(skills, "pull-request", "SKILL.md"), "utf8").includes("```!"), "pull-request: il passo 0 ha rami condizionali");
 });
 
-test("consegna: lancio manuale, legge commit-passo e rilascio senza lanciarle, una sola conferma", () => {
+test("consegna: parte solo con il sì, legge commit-passo e rilascio senza lanciarle, una sola conferma", () => {
   const testo = readFileSync(path.join(skills, "consegna", "SKILL.md"), "utf8").replace(/\r\n/g, "\n");
-  assert.match(testo, /^disable-model-invocation: true$/m, "consegna scrive, committa e pubblica: solo a lancio manuale");
-  for (const riferita of ["commit-passo", "rilascio", "pr"]) {
+  assert.ok(!/^disable-model-invocation:/m.test(testo), "Claude può lanciarla dopo il sì dell'utente");
+  assert.match(testo, /^description: Usala quando [^\n]*«Lancio la consegna\?»; mai senza quel sì\./m);
+  for (const atteso of ["/security-review", "temi/contratto.md", "temi/fullstack.md", "merge-tree --write-tree"]) assert.ok(testo.includes(atteso), atteso);
+  for (const riferita of ["commit-passo", "rilascio", "pull-request"]) {
     assert.ok(existsSync(path.join(skills, riferita, "SKILL.md")), `consegna usa ${riferita}`);
   }
   assert.ok(testo.includes("`../commit-passo/SKILL.md`") && testo.includes("`../rilascio/SKILL.md`"), "commit-passo e rilascio si leggono, non si lanciano (sono a lancio manuale)");
@@ -80,11 +91,23 @@ test("consegna: lancio manuale, legge commit-passo e rilascio senza lanciarle, u
   assert.match(testo, /tag --list '\[0-9\]\*\.\[0-9\]\*\.\[0-9\]\*'/, "l'ultimo tag di rilascio esclude i tag con v");
 });
 
-test("consegna: le skill che chiama conoscono l'eccezione (pr per main e pulizia, rilascio per i sì)", () => {
-  const pr = readFileSync(path.join(skills, "pr", "SKILL.md"), "utf8");
+test("consegna e pull-request: la code review segue la stessa procedura, prima dei commit e della PR", () => {
+  const leggi = (...parti) => readFileSync(path.join(skills, ...parti), "utf8").replace(/\r\n/g, "\n");
+  const consegna = leggi("consegna", "SKILL.md");
+  assert.ok(consegna.includes("`../pull-request/review.md`"));
+  assert.ok(consegna.indexOf("2b. **Code review.**") < consegna.indexOf("3. **Commit.**"), "la review viene prima dei commit");
+  assert.ok(leggi("pull-request", "SKILL.md").includes("`review.md`"));
+  const review = leggi("pull-request", "review.md");
+  for (const atteso of ["review.mjs\" stato", "review.mjs\" segna", "`medium`", "`senza-review`", "Seconda review solo se hai corretto un Bloccante"]) {
+    assert.ok(review.includes(atteso), atteso);
+  }
+});
+
+test("consegna: le skill che chiama conoscono l'eccezione (pull-request per main e pulizia, rilascio per i sì)", () => {
+  const pr = readFileSync(path.join(skills, "pull-request", "SKILL.md"), "utf8");
   const rilascio = readFileSync(path.join(skills, "rilascio", "SKILL.md"), "utf8");
-  assert.ok(pr.includes("o se la chiama `/kit:consegna`"), "pr può essere chiamata da consegna con main e pulizia");
-  assert.equal(pr.split("`/kit:consegna`").length - 1 >= 3, true, "pr cita consegna al lancio, al passo 4 e al passo 10e");
+  assert.ok(pr.includes("o se la chiama `/kit:consegna`"), "pull-request può essere chiamata da consegna con main e pulizia");
+  assert.equal(pr.split("`/kit:consegna`").length - 1 >= 3, true, "pull-request cita consegna al lancio, al passo 4 e al passo 10e");
   assert.ok(rilascio.includes("Fa eccezione `/kit:consegna`"), "rilascio dichiara la conferma unica di consegna");
 });
 
@@ -96,11 +119,11 @@ test("rilascio e consegna: l'ultimo tag di rilascio esclude i tag con prefisso v
   }
 });
 
-test("pr: resta lanciabile da Claude (per develop), le vecchie skill non esistono più", () => {
-  const testo = readFileSync(path.join(skills, "pr", "SKILL.md"), "utf8");
-  assert.ok(!/^disable-model-invocation:/m.test(testo), "pr deve poter essere lanciata da Claude con develop");
+test("pull-request: resta lanciabile da Claude (per develop), le vecchie skill non esistono più", () => {
+  const testo = readFileSync(path.join(skills, "pull-request", "SKILL.md"), "utf8");
+  assert.ok(!/^disable-model-invocation:/m.test(testo), "pull-request deve poter essere lanciata da Claude con develop");
   for (const vecchia of ["pr-develop", "pr-main"]) {
-    assert.ok(!existsSync(path.join(skills, vecchia)), `${vecchia} è stata unita in pr`);
+    assert.ok(!existsSync(path.join(skills, vecchia)), `${vecchia} è stata unita in pull-request`);
   }
 });
 

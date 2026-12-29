@@ -1,6 +1,6 @@
 # Regole di qualità e checklist di consegna (versione standard)
 
-> Versione 1.8 — ultima revisione: 2026-12-22.
+> Versione 1.9 — ultima revisione: 2026-12-23.
 > Versione breve per il profilo `standard`, estratto di `core.md` §0b e §4. Il testo completo è in `.claude/rules-optional/dettaglio/qualita.md`, da leggere su richiesta. Richiede `core.md`.
 
 ## 0b. Checklist di consegna
@@ -16,6 +16,7 @@ Prima di dichiarare concluso un compito, verifica (le voci non pertinenti si ign
 - [ ] Chiavi di traduzione IT/EN fornite.
 - [ ] Endpoint protetti, input validati lato server, controlli di proprietà (anti-IDOR).
 - [ ] Security review per autenticazione, autorizzazione, upload, URL esterni o dati personali (`security.md`, «Regola operativa»).
+- [ ] `/code-review` eseguita per il lavoro non piccolo, o il motivo per cui è saltata (`lavoro.md`).
 - [ ] Migrazione EF inclusa, se il modello è cambiato.
 - [ ] Per ogni risorsa di un utente, un test che un altro utente non la raggiunge (`backend-app.md` §4.6); con Clean Architecture, test di architettura verdi.
 - [ ] Nessuna dipendenza non dichiarata; solo software gratuito con licenza permissiva.
