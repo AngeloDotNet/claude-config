@@ -4,6 +4,11 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-29
 
+### Rilascio 3.14.0
+**Aggiunto:** code review nella consegna e prima della PR verso `develop` (obbligatoria per il lavoro non piccolo, consigliata in `mini`); quattro temi di `/kit:revisione` (`performance-backend`, `contratto`, `audit-blazor`, `fullstack`) e la checklist di accessibilità per pattern; controlli automatici sui file `.razor`; CI del repository su Windows; riepilogo dei modelli usati a fine consegna.
+**Modificato:** `/kit:pr` diventa `/kit:pull-request`, senza alias; una sola conferma per tag, release e pulizia; a lavoro finito Claude propone la consegna; il merge della sola PR di sincronizzazione `main` → `develop` lo esegue Claude dopo `gh pr checks`; blocchi più severi: `gh api graphql` richiede la query scritta nel comando, `kit-progetti.json` non si scrive da shell, i token JWT scritti su file da un comando sono bloccati (esclusi i `.md`).
+**Sicurezza:** l'interruttore degli hook è solo dell'utente; `.gitignore` ignora `.env.*` tranne `.env.example` (nei progetti già avviati le due righe si aggiungono a mano).
+
 ### Correzioni dalla code review
 **Perché:** la review sul branch ha trovato file di codice scambiati per documentazione, e un errore con submodule e repository annidati.
 **Cosa:** `documentazione()` riconosce le guide solo senza estensione o in `.md` e `.txt`; per una cartella `review.mjs` usa il suo commit. In più: `argument-hint` di `consegna` tra virgolette, registrazione della review dopo le correzioni di sicurezza e di contratto, rilascio senza GitHub CLI, argomenti di `/kit:consegna` in `docs/skill.md`, limite dei `.razor` in `docs/mappa-kit.md`.
@@ -89,10 +94,6 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 **Dove:** `.github/workflows/ci.yml`, `README.md`, `docs/fonti.md`.
 **Verifica:** in un clone pulito con home vuota e senza configurazione git, 552/552 test (548 del plugin e 4 di `_template/ci/`). Il workflow gira per la prima volta con la sua pull request.
 **Note:** Linux e macOS non sono provati. La CI non blocca il merge finché i controlli non sono richiesti dalla protezione del branch, che si imposta su GitHub.
-
-### Rilascio 3.14.0
-**Modificato:** blocchi più severi: `gh api graphql` richiede la query scritta nel comando; `kit-progetti.json` non si scrive più da shell; i token JWT scritti su file da un comando sono bloccati, esclusi i `.md`.
-**Sicurezza:** l'interruttore degli hook è solo dell'utente; `.gitignore` ignora `.env.*` tranne `.env.example` (nei progetti già avviati le due righe si aggiungono a mano).
 
 ### Correzioni di sicurezza degli hook
 **Perché:** alcuni divieti scritti nelle regole non erano applicati dagli hook.
