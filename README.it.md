@@ -86,6 +86,10 @@ Prima della PR di un lavoro non piccolo `/kit:consegna` e `/kit:pull-request dev
 
 [`prove/`](prove/README.md) contiene un’API .NET 10 e un’app Blazor **sbagliate di proposito**, con l’elenco dei rilievi attesi: serve a misurare i temi di revisione del kit.
 
+## Controlli sulle pull request
+
+Ogni pull request verso `develop` o `main` esegue [il workflow della CI](.github/workflows/ci.yml) su Windows: i test del plugin (`node --test "plugins/kit/tests/*.test.mjs"`), i test di `_template/ci/`, l'elenco delle deroghe `kit-allow` e, verso `develop`, il controllo del titolo (Conventional Commits).
+
 ## Licenza e attribuzioni
 
 Il kit è distribuito con licenza MIT (`LICENSE`). Sette temi di `/kit:revisione` (da `critica-design` a `testi-ui`) derivano da [Impeccable](https://github.com/pbakaus/impeccable) di Paul Bakaus, con licenza Apache-2.0: sono tradotti, abbreviati e adattati al kit. Origine, versione letta, modifiche e testo della licenza sono in `NOTICE.md` e in `LICENSES/`; le fonti verificate sono in `docs/fonti.md`.
