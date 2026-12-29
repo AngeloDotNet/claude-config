@@ -31,6 +31,8 @@ Per sospendere tutti gli hook del kit senza disinstallare il plugin (per esempio
 
 Con l'interruttore su `off` non agisce nessun hook, **blocchi compresi** (comandi vietati, segreti, domanda unica): i divieti restano solo regole scritte. `/kit:diagnosi` segnala la sospensione come avviso. Per riattivare, togli la variabile o la voce.
 
+Claude non può azionare l'interruttore: `guard-write` blocca la scrittura di `"hooks": "off"` o `"avvisi"` in `kit-progetti.json` e, nelle impostazioni di Claude Code (`.claude/settings*.json`), di `env.KIT_HOOKS`, `disableAllHooks` e della disattivazione del plugin; `guard-commands` blocca le stesse cose da shell (compresa ogni scrittura di `kit-progetti.json`). Sul comando il controllo riconosce le forme usuali, non tutte: un percorso tenuto in una variabile, per esempio, non si vede.
+
 ### Modalità «solo avvisi»
 
 Se vuoi vedere cosa bloccherebbe il kit senza che Claude venga fermato (per esempio nei primi giorni su un progetto esistente), imposta `KIT_HOOKS=avvisi` (vale anche `warn`) oppure `"hooks": "avvisi"` nella voce del progetto. I tre hook che bloccano (`guard-commands`, `guard-write`, `limit-one-question`) lasciano passare l'operazione ed escono con 0; Claude riceve lo stesso messaggio come contesto, preceduto da «Avviso del kit (modalità solo avvisi, nulla è stato bloccato)», e il registro dei blocchi annota l'esito `avviso` invece di `bloccato`. Gli altri hook (che già non bloccano) funzionano come sempre. Con `off` non agisce nessun hook e `off` prevale su `avvisi`. `/kit:diagnosi` segnala la modalità come avviso. I divieti restano regole scritte: la modalità serve a misurarli, non a eluderli.

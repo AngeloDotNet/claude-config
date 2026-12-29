@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ERROR_CUSTOMER_REQUIRED" xml:space="preserve"><value>Customer is required</value></data>
+  <data name="ERROR_ORDER_DUPLICATE" xml:space="preserve"><value>Order already exists</value></data>
+  <data name="ERROR_ORDER_STALE" xml:space="preserve"><value>The order was changed</value></data>
+  <data name="ERROR_UNAUTHORIZED" xml:space="preserve"><value>Sign in required</value></data>
+  <data name="ERROR_FORBIDDEN" xml:space="preserve"><value>Operation not allowed</value></data>
+  <data name="ERROR_GENERIC" xml:space="preserve"><value>Unexpected error</value></data>
+</root>

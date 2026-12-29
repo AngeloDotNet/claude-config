@@ -82,3 +82,34 @@ test("attivazione: nessun promemoria senza .claude/rules/core.md", () => {
   write(dir, "src/Program.cs", "class P {}");
   assert.equal(reminder(dir), "");
 });
+
+const resx = (...keys) =>
+  `<?xml version="1.0"?>\n<root>\n<!-- <data name="Esempio"><value>x</value></data> -->\n${keys.map((k) => `<data name="${k}" xml:space="preserve"><value>v</value></data>`).join("\n")}\n</root>\n`;
+
+test("un .razor modificato conta come codice", () => {
+  const dir = repo();
+  write(dir, "Pages/Home.razor", "<p>ok</p>");
+  assert.match(reminder(dir), /CHANGELOG\.md/);
+});
+
+test("chiavi diverse tra i .resx delle lingue segnalate; uguali nessun promemoria", () => {
+  const dir = repo();
+  write(dir, "Resources/Testi.resx", resx("Titolo", "Vuoto"));
+  write(dir, "Resources/Testi.en.resx", resx("Titolo", "Extra"));
+  const msg = reminder(dir);
+  assert.match(msg, /Testi\.en\.resx.*Vuoto/);
+  assert.match(msg, /Testi\.resx.*Extra/);
+  assert.doesNotMatch(msg, /Esempio/);
+  write(dir, "Resources/Testi.resx", resx("Titolo"));
+  write(dir, "Resources/Testi.en.resx", resx("Titolo"));
+  assert.equal(reminder(dir), "");
+});
+
+test("resx di regione con la lingua neutra presente può essere parziale; altre famiglie ignorate", () => {
+  const dir = repo();
+  write(dir, "Resources/Pages.Home.resx", resx("A", "B"));
+  write(dir, "Resources/Pages.Home.en.resx", resx("A", "B"));
+  write(dir, "Resources/Pages.Home.en-GB.resx", resx("A"));
+  write(dir, "Resources/Altro.resx", resx("Z"));
+  assert.equal(reminder(dir), "");
+});

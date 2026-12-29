@@ -4,7 +4,7 @@
 // davvero, il comando lo esegue l'utente (prefisso "!") oppure si disattiva l'hook.
 // Sempre bloccati: git push --force (e varianti), cancellazione di branch remoti che non siano di lavoro
 // (consentita solo per feature/, bugfix/, release/, hotfix/: mai main, develop o altro; la conferma dell'utente
-// non è verificabile dall'hook ed è una regola scritta, vedi /kit:pr, passo 10),
+// non è verificabile dall'hook ed è una regola scritta, vedi /kit:pull-request, passo 10),
 // git reset --hard, git clean -f, git checkout -f e lo scarto delle modifiche sull'intero albero
 // (git checkout -- . / git restore . senza --staged; un file indicato per nome resta consentito), git stash drop/clear,
 // git merge su main o develop (salvo --ff-only e la chiusura di un merge in corso),
@@ -17,7 +17,8 @@
 // git add -A / --all / . / * / :/ / -u e git commit -a (e i file sensibili: .env,
 // secrets.json, credentials.json, chiavi SSH private, chiavi e certificati, keystore, stato di Terraform), segreti
 // riconoscibili (lib/secrets.mjs) scritti su file da un comando (>, tee, sed -i, Set-Content, Out-File),
-// git commit con messaggio non Conventional Commits
+// l'interruttore degli hook azionato da comando (lib/autoprotezione.mjs), query GraphQL di gh api non leggibili
+// (da file, da stdin o da variabile), git commit con messaggio non Conventional Commits
 // (git-flusso.md: tipo(scope): descrizione con tipo ammesso; letto da -m o da heredoc). Maiuscola, punto finale e
 // lunghezza dell'oggetto restano regole scritte, non controllate dall'hook; git init non è bloccato (regola scritta).
 // git tag (creazione): solo con nome X.Y.Z (senza v) e dal branch main (git-pr-rilascio.md, «Rilascio»); il via
@@ -30,7 +31,7 @@
 // per progetto dopo la domanda dell'utente. Fuori da un repository, vale il CLAUDE.md della cartella del comando.
 // Senza riga, o con riga non valida, queste operazioni sono bloccate (fail closed).
 // Sempre bloccati (git-flusso.md, «Integrazione GitHub»): gestione del repository (gh repo create/delete/edit/...,
-// gh repo deploy-key, gh secret, gh variable, gh ruleset, gh workflow disable/enable), gh pr merge/review/close, gh issue delete,
+// gh repo deploy-key, gh secret, gh variable, gh ruleset, gh workflow disable/enable), gh pr merge (salvo la sincronizzazione main in develop, lib/sync-merge.mjs)/review/close, gh issue delete,
 // gh auth diverso da status, e gh api in scrittura su impostazioni e accessi, merge, repository e ref (anche con
 // mutation GraphQL). gh workflow run non è bloccato: la regola è la conferma per ogni esecuzione.
 // Consentiti i comandi di sola lettura (git status/log/diff, git tag -l, gh issue view, gh pr view...).
@@ -50,8 +51,10 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { comandoInterruttore } from "./lib/autoprotezione.mjs";
 import { gitOptions } from "./lib/io.mjs";
 import { strongSecretFindings } from "./lib/secrets.mjs";
+import { syncMergeProblem } from "./lib/sync-merge.mjs";
 
 const PROTECTED_BRANCHES = new Set(["main", "develop"]);
 const WRAPPERS = new Set(["sudo", "command", "env", "time", "exec", "nohup", "call", "builtin", "nice", "timeout", "xargs", "doas", "stdbuf"]);
@@ -122,6 +125,8 @@ function ghInstalled(dir) {
 // substitutions keep valid indexes): the opener in the command text becomes the marker <<KITHEREDOC<n>, so a
 // commit reads only the heredoc that belongs to its own segment.
 let heredocs = [];
+// Comando intero ricevuto dall'hook: il merge di sincronizzazione è ammesso solo se è l'unico comando.
+let rootCommand = "";
 const HEREDOC_MARKER = /<<KITHEREDOC(\d+)/;
 
 /** Replaces each heredoc (opener and body) with a numbered marker and stores its body in `heredocs`. */
@@ -389,7 +394,7 @@ function analyzePushTarget(rest, dir) {
   const blocked = (name) => {
     blockHint =
       "main e develop si aggiornano solo con una pull request (git-flusso.md): pubblica il branch di lavoro e apri la PR " +
-      "(/kit:pr develop o /kit:pr main). Il push di develop appena creato lo fa l'utente.";
+      "(/kit:pull-request develop o /kit:pull-request main). Il push di develop appena creato lo fa l'utente.";
     return `git push verso "${name}" (main e develop si aggiornano solo con una PR, git-flusso.md)`;
   };
   if (rest.some((t) => !t.quoted && t.text === "--all")) return blocked("tutti i branch (--all)");
@@ -469,7 +474,7 @@ function analyzeGit(allArgs, cwd) {
         if (refs.length > 0 && refs.every((r) => WORK_BRANCH.test(r))) return null;
         blockHint =
           "Si cancellano solo branch remoti di lavoro (feature/, bugfix/, release/, hotfix/), mai main o develop, e solo dopo la " +
-          "conferma dell'utente (/kit:pr pulizia, passo 10).";
+          "conferma dell'utente (/kit:pull-request pulizia, passo 10).";
         return "cancellazione di un branch remoto non ammesso (git push --delete o :branch)";
       }
       return analyzePushTarget(rest, dir);
@@ -544,7 +549,14 @@ function analyzeGh(args, cwd) {
   const [area, action] = positional;
   if (area === "repo" && GH_REPO_MANAGEMENT.has(action)) return `gh repo ${action} (gestione del repository: non di Claude, git-flusso.md)`;
   if (GH_ALWAYS_BLOCKED_AREAS.has(area)) return `gh ${area} (impostazioni e segreti del repository: non di Claude, git-flusso.md)`;
-  if (area === "pr" && action === "merge") return "gh pr merge (il merge di PR resta all'utente, git-flusso.md)";
+  if (area === "pr" && action === "merge") {
+    const problem = syncMergeProblem(rootCommand, cwd);
+    if (!problem) return { text: "gh pr merge", gate: "gh", dir: cwd };
+    blockHint =
+      "Ammesso solo il merge della PR di sincronizzazione main in develop, da solo sulla riga: " +
+      "gh pr merge <N> --merge --match-head-commit <sha completo della testa> (git-flusso.md).";
+    return `gh pr merge (il merge di PR resta all'utente, salvo la sincronizzazione: ${problem}, git-flusso.md)`;
+  }
   if (area === "pr" && (action === "review" || action === "close")) return `gh pr ${action} (review e chiusura di PR restano all'utente, git-flusso.md)`;
   if (area === "issue" && action === "delete") return "gh issue delete (cancellazione: non di Claude, git-flusso.md)";
   if (area === "auth" && action !== "status" && action !== undefined) {
@@ -573,7 +585,7 @@ const GH_GRAPHQL_BLOCKED = /\b(mergePullRequest|enablePullRequestAutoMerge|merge
 function analyzeGhApi(args) {
   const texts = args.filter((t) => !t.quoted).map((t) => t.text);
   const fieldFlags = ["-f", "-F", "--field", "--raw-field", "--input"];
-  const hasFields = texts.some((x) => fieldFlags.includes(x) || /^--(raw-)?field=/.test(x) || /^-[fF]\S/.test(x));
+  const hasFields = texts.some((x) => fieldFlags.includes(x) || /^--((raw-)?field|input)=/.test(x) || /^-[fF]\S/.test(x));
   const methodIndex = texts.findIndex((x) => x === "-X" || x === "--method");
   const method = (
     methodIndex >= 0
@@ -584,6 +596,12 @@ function analyzeGhApi(args) {
   if (!write) return null;
   const blocked = "gh api in scrittura";
   if (args.some((t) => /(^|\s|\/)graphql$/.test(t.text.trim()))) {
+    // Una query che l'hook non vede potrebbe contenere una delle mutation vietate: si blocca (fail closed).
+    const hidden = args.some((t) => /^--input(=|$)/.test(t.text) || /^(-[fF]|--(raw-)?field=)?query=[@$]/.test(t.text));
+    if (hidden) {
+      blockHint = "Scrivi la query nel comando (-f query='...'): da file, da stdin o da variabile l'hook non può controllarla.";
+      return `${blocked}: query GraphQL non leggibile dal comando`;
+    }
     const mutation = args.find((t) => /\bmutation\b/.test(t.text) && GH_GRAPHQL_BLOCKED.test(t.text));
     return mutation
       ? `${blocked}: mutation GraphQL ${GH_GRAPHQL_BLOCKED.exec(mutation.text)[1]} (merge, gestione del repository o ref: non di Claude, git-flusso.md)`
@@ -674,7 +692,10 @@ function analyzeSegment(tokens, cwd, depth) {
  * quale delle due shell eseguirà il testo. Basta che una delle due letture trovi un comando vietato.
  */
 function check(command, cwd, depth = 0) {
-  if (depth === 0) assumedBranch = null;
+  if (depth === 0) {
+    assumedBranch = null;
+    rootCommand = command;
+  }
   const found = checkOne(command, cwd, depth);
   if (found) return found;
   const joined = joinContinuations(command);
@@ -689,10 +710,15 @@ const MAX_DEPTH = 3;
 // Comando che scrive su file: redirezione (> o >>, non 2>&1), tee, sed -i, cmdlet di scrittura di PowerShell.
 const WRITES_FILE = /(^|[^<>&0-9])>>?\s*(?!&)[^\s|&;>]|\btee\b|\bsed\b[^\n|;]*\s-i|\b(set-content|add-content|out-file)\b/i;
 
+// File di destinazione riconoscibili (redirezione, tee, -Path, -FilePath).
+const WRITE_TARGETS = /(?:>>?|\btee(?:\s+-a)?|-(?:literal)?path|-filepath)\s*["']?([^\s"'|;&<>]+)/gi;
+
 /** Segreto riconoscibile scritto su file da un comando (lib/secrets.mjs); i JWT di esempio nei documenti non contano. */
 function secretWrite(command) {
   if (!WRITES_FILE.test(command)) return null;
-  const found = strongSecretFindings(command, { withJwt: false });
+  const targets = [...stripHeredocs(command).matchAll(WRITE_TARGETS)].map((m) => m[1]);
+  const onlyDocs = targets.length > 0 && targets.every((t) => /\.md$/i.test(t));
+  const found = strongSecretFindings(command, { withJwt: !onlyDocs });
   if (!found.length) return null;
   blockHint =
     "Scrivi un segnaposto (CHANGE-ME-…, ${VAR}) e lascia il valore reale nelle variabili d'ambiente o nei secrets (security.md, «Dati e Segreti»).";
@@ -703,6 +729,11 @@ function checkOne(command, cwd, depth) {
   if (depth > MAX_DEPTH) {
     blockHint = "Scrivi il comando senza annidare shell, eval o sostituzioni oltre tre livelli: l'hook non può verificarlo.";
     return `comando annidato oltre ${MAX_DEPTH} livelli (shell dentro shell, eval, $(...)): non verificabile`;
+  }
+  const kitSwitch = comandoInterruttore(command);
+  if (kitSwitch) {
+    blockHint = "Lascia gli hook attivi: se vanno sospesi, lo fa l'utente a mano (lib/interruttore.mjs).";
+    return kitSwitch;
   }
   const secret = secretWrite(command);
   if (secret) return secret;
@@ -739,7 +770,7 @@ export const COSA_FARE = {
   "stash-cancellazione": "Recupera con git stash apply e lascia lo stash dov'è: la cancellazione degli stash è dell'utente.",
   "salto-hook-firma": "Correggi la causa del fallimento dell'hook o della firma e ricrea il commit, senza saltarli.",
   "rm-ricorsivo": "Cancella i file per nome (rm <file>) oppure chiedi all'utente di rimuovere la cartella.",
-  "merge-main-develop": "main e develop si aggiornano solo con una PR (/kit:pr develop o /kit:pr main); per allinearli usa git pull --ff-only.",
+  "merge-main-develop": "main e develop si aggiornano solo con una PR (/kit:pull-request develop o /kit:pull-request main); per allinearli usa git pull --ff-only.",
   "branch-protetto": "Cancella solo branch di lavoro (feature/, bugfix/, release/, hotfix/) con la PR già mergiata.",
   "branch-remoto": "Cancella solo branch feature/, bugfix/, release/, hotfix/, dopo aver verificato con gh pr view che la PR sia MERGED.",
 };

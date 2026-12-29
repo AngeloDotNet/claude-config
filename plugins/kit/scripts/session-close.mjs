@@ -6,7 +6,7 @@
 //   di documentazione della voce `sito` non ha modifiche, ricorda di aggiornarlo.
 // - check-close (core.md §5b, qualita.md §0b, frontend-sicurezza-test.md §10): sulle modifiche non ancora committate ricorda
 //   codice modificato senza CHANGELOG.md, modello EF cambiato senza migrazione, chiavi it.json /
-//   en.json diverse. Usa `git status`; attivo solo nei progetti con il kit.
+//   en.json diverse, chiavi diverse tra i .resx delle lingue. Usa `git status`; attivo solo nei progetti con il kit.
 // - model-log (lib/modelli.mjs): una volta per sessione, al primo cambio di modello della conversazione principale
 //   (i subagent non contano) letto dal registro
 //   (`transcript_path`), mostra la sequenza dei modelli; il dettaglio è nel comando /kit:modelli.
@@ -14,7 +14,7 @@
 //
 // Registrato in hooks/hooks.json del plugin `kit`. Richiede Node.js; git nel PATH per check-close.
 
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { projectUsesKit } from "./lib/text.mjs";
 import { readConfig, siteReminder } from "./lib/sito.mjs";
@@ -42,10 +42,12 @@ function modelChangeNote(input, cwd) {
 
 // --- check-close ---
 
-const CODE = /\.(cs|csproj|props|ts|html|scss|css)$/i;
+const CODE = /\.(cs|razor|csproj|props|ts|html|scss|css)$/i;
 const MODEL = /(?:DbContext|Configuration|Entity|Entities|Configurations)[^/]*\.cs$|(?:^|\/)(?:Entities|Configurations)\//i;
 const MIGRATION = /(?:^|\/)Migrations\//;
 const I18N = /(?:^|\/)(?:i18n|locale|lang)\/[^/]+\.json$/i;
+// Nome.resx è la lingua predefinita, Nome.en.resx o Nome.en-GB.resx le altre.
+const RESX = /^(.*?)(?:\.([a-z]{2,3}(?:-[A-Za-z]{2,4}){0,2}))?\.resx$/;
 
 /** Chiavi di un oggetto JSON, con percorso puntato (es. "orders.title"). */
 function flatKeys(obj, prefix = "") {
@@ -73,6 +75,37 @@ function parityNotes(root, dir) {
   }
 }
 
+/** Nomi delle stringhe di un .resx: senza i commenti (il modello ne ha di esempio) e senza le risorse tipizzate. */
+function resxKeys(file) {
+  const xml = readFileSync(file, "utf8").replace(/<!--[\s\S]*?-->/g, "");
+  return [...xml.matchAll(/<data\s+([^>]*)>/g)]
+    .filter((m) => !/\btype\s*=/.test(m[1]))
+    .map((m) => /\bname="([^"]*)"/.exec(m[1])?.[1])
+    .filter(Boolean);
+}
+
+/**
+ * Chiavi mancanti nei .resx di una famiglia (stessa cartella, stesso nome). Un file di regione (en-GB) può
+ * essere parziale se esiste quello della lingua neutra (en).
+ */
+function resxNotes(root, dir, base) {
+  try {
+    const family = readdirSync(path.join(root, dir))
+      .map((name) => ({ name, m: RESX.exec(name) }))
+      .filter(({ m }) => m && m[1] === base)
+      .map(({ name, m }) => ({ name, culture: m[2] ?? "", keys: new Set(resxKeys(path.join(root, dir, name))) }));
+    const cultures = new Set(family.map((f) => f.culture));
+    const full = family.filter((f) => !(f.culture.includes("-") && cultures.has(f.culture.split("-")[0])));
+    const all = [...new Set(full.flatMap((f) => [...f.keys]))];
+    return full.flatMap((f) => {
+      const missing = all.filter((k) => !f.keys.has(k));
+      return missing.length ? [`chiavi mancanti in ${f.name} (${dir}): ${missing.slice(0, 3).join(", ")}`] : [];
+    });
+  } catch {
+    return [];
+  }
+}
+
 /** Promemoria per l'elenco dei file modificati (percorsi relativi alla radice del repository). */
 function closeFindings(paths, root) {
   const notes = [];
@@ -86,6 +119,12 @@ function closeFindings(paths, root) {
   }
   const i18nDirs = [...new Set(paths.filter((p) => I18N.test(p)).map((p) => path.posix.dirname(p)))];
   for (const dir of i18nDirs) notes.push(...parityNotes(root, dir));
+  const families = new Map();
+  for (const p of paths) {
+    const m = RESX.exec(path.posix.basename(p));
+    if (m) families.set(`${path.posix.dirname(p)}/${m[1]}`, [path.posix.dirname(p), m[1]]);
+  }
+  for (const [dir, base] of families.values()) notes.push(...resxNotes(root, dir, base));
   return notes;
 }
 

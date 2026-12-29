@@ -81,9 +81,17 @@ The plugin does not update itself after a release and carries the template with 
 
 ## Plugin commands
 
-The plugin adds sixteen `/kit:...` commands and three guide skills for Blazor projects (wrapper components, bUnit tests, Playwright tests); to get started, `/kit:avvia-progetto` (new project), `/kit:regole` (existing project), `/kit:buongiorno` (resume work) and `/kit:diagnosi` (when something is wrong) are enough. `/kit:consegna` takes finished work all the way to a release in one path (build, commit, pull requests to `develop` and to the main branch, tag, cleanup of merged branches), stopping only for the merges, which stay yours, and for one confirmation when a release is needed; the permissions that remove the remaining prompts are described in [permessi.md](docs/permessi.md) (Italian). The full list is in the [command summary](docs/skill.md), the details on the [`kit` plugin](http://wiki.aepserver.it/claude-config/plugin#comandi) page of the wiki.
+Before the pull request of any non-trivial work, `/kit:consegna` and `/kit:pull-request develop` run `/code-review`: a blocking finding stops the pull request. When the work is done Claude asks whether to run the delivery; after the merge into `main` a single confirmation covers tag and release, and Claude merges the sync pull request itself. The plugin adds sixteen `/kit:...` commands and three guide skills for Blazor projects (wrapper components, bUnit tests, Playwright tests); to get started, `/kit:avvia-progetto` (new project), `/kit:regole` (existing project), `/kit:buongiorno` (resume work) and `/kit:diagnosi` (when something is wrong) are enough. `/kit:consegna` takes finished work all the way to a release in one path (build, commit, pull requests to `develop` and to the main branch, tag, cleanup of merged branches), stopping only for the merges, which stay yours, and for one confirmation when a release is needed; the permissions that remove the remaining prompts are described in [permessi.md](docs/permessi.md) (Italian). The full list is in the [command summary](docs/skill.md), the details on the [`kit` plugin](http://wiki.aepserver.it/claude-config/plugin#comandi) page of the wiki.
 
-`/kit:revisione <theme>` has sixteen read-only themes. For the frontend, besides accessibility, colors and localization, there are design critique, technical audit, pre-PR polish, edge cases, typography and layout, adaptation to screens and input, and interface copy.
+`/kit:revisione <theme>` has twenty read-only themes; `fullstack` runs the technical ones together and returns a single list. For the backend there is a performance audit, and one theme checks that backend and frontend respect the shared contract (error keys and codes, pagination, dates, OpenAPI schema). For the frontend (Angular or Blazor), besides accessibility, colors and localization, there are design critique, technical audit, pre-PR polish, edge cases, typography and layout, adaptation to screens and input, and interface copy.
+
+## Sample project with known defects
+
+[`prove/`](prove/README.md) (Italian) holds a .NET 10 API and a Blazor app that are **wrong on purpose**, with the list of expected findings: it is used to measure the review themes of the kit.
+
+## Checks on pull requests
+
+Every pull request to `develop` or `main` runs [the CI workflow](.github/workflows/ci.yml) on Windows: the plugin tests (`node --test "plugins/kit/tests/*.test.mjs"`), the tests of `_template/ci/`, the list of `kit-allow` waivers and, towards `develop`, the title check (Conventional Commits).
 
 ## License and attributions
 

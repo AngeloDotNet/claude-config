@@ -1,5 +1,5 @@
 // Interruttore degli hook del kit: sospende tutti gli hook del plugin senza disinstallarlo.
-// Lo imposta solo l'utente, in uno di due modi:
+// Lo imposta solo l'utente (lib/autoprotezione.mjs blocca Claude), in uno di due modi:
 //   - variabile d'ambiente KIT_HOOKS=off (vale per ogni progetto, per le sessioni che la ereditano);
 //   - "hooks": "off" nella voce del progetto di ~/.claude/kit-progetti.json (vale per quel progetto).
 // Sospesi sono tutti gli hook, blocchi compresi: durante la sospensione i divieti sono solo regole scritte.
@@ -10,8 +10,8 @@ import path from "node:path";
 import { projectKey } from "./rules.mjs";
 import { readConfig } from "./sito.mjs";
 
-const OFF_AMBIENTE = new Set(["off", "0", "false"]);
-const AVVISI_AMBIENTE = new Set(["avvisi", "warn"]);
+export const OFF_AMBIENTE = new Set(["off", "0", "false"]);
+export const AVVISI_AMBIENTE = new Set(["avvisi", "warn"]);
 
 /** KIT_HOOKS vale off, 0 o false (senza distinguere le maiuscole). */
 export function sospesoDaAmbiente(env = process.env) {

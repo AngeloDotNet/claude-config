@@ -142,6 +142,7 @@ Con la sincronizzazione attiva per il progetto (`"sincronizzazione": true` nella
 - **Fine riga:** [`.gitattributes` con `* text=auto` | altro: .. | nessuno: motivo] (valutato caso per caso, non presunto)
 - **Hook pre-commit:** [nessuno | husky + lint-staged | `.githooks/`] — attivazione a cura dell'utente
 - **Push, PR, tag, release ed esecuzione delle pipeline:** come da `git-flusso.md` («Integrazione GitHub»); issue, sub-issue, PR e rilasci con `gh` solo se installata (riga in «Eccezioni alle regole globali»).
+- **Review prima della PR:** [obbligatoria per il lavoro non piccolo (default; nel profilo `mini` consigliata) | facoltativa: motivo] (`lavoro.md`)
 - **Attribuzione Claude nei commit:** [no | trailer Co-Authored-By]
 
 ## Eccezioni alle regole globali

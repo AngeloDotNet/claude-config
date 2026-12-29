@@ -1,0 +1,65 @@
+# CI del kit: test del plugin e di _template/ci/, titolo della PR e deroghe kit-allow.
+# Solo Windows (deciso il 2026-12-23): Linux e macOS si aggiungono se qualcuno usa il kit su quei sistemi.
+# Deriva dai modelli di _template/ci/ (pr-title.yml, kit-allow.yml). Le action sono fissate al commit SHA,
+# con la versione in commento (verificate il 2026-12-23 sui repository ufficiali).
+name: ci
+
+on:
+  pull_request:
+    branches: [develop, main]
+    # `edited` serve a ricontrollare il titolo quando cambia.
+    types: [opened, reopened, edited, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Test del plugin
+        run: node --test "plugins/kit/tests/*.test.mjs"
+      - name: Test dei controlli di _template/ci
+        run: node --test "_template/ci/*.test.mjs"
+
+  kit-allow:
+    runs-on: windows-latest
+    steps:
+      # Storia completa: lo script confronta la base con HEAD.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Elenco delle deroghe kit-allow
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: node _template/ci/kit-allow-report.mjs
+
+  pr-title:
+    # Solo verso develop, dove lo squash fa del titolo il messaggio di commit (git-flusso.md).
+    if: github.base_ref == 'develop'
+    runs-on: windows-latest
+    permissions:
+      pull-requests: read
+    steps:
+      - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            refactor
+            perf
+            test
+            docs
+            build
+            ci
+            chore
+            revert
+          subjectPattern: ^(?![A-Z]).+(?<!\.)$
+          subjectPatternError: La descrizione "{subject}" deve iniziare in minuscolo e non finire con un punto (git-flusso.md).

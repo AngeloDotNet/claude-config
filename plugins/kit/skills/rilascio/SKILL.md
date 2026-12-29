@@ -7,7 +7,9 @@ disable-model-invocation: true
 
 # Rilascio
 
-Rispondi in italiano. Una sola domanda per messaggio e attendi la risposta. Non fare mai `push --force`, non fare merge di PR, non cancellare branch, non creare tag o rilasci senza il sì dell'utente per quel passo specifico: il lancio della skill non è il via al tag o alla release. Fa eccezione `/kit:consegna`: quella skill legge i passi di questa e la sua conferma unica (passo 6) vale come sì per bump, tag, push del tag e GitHub release di quella consegna, quindi non si rifanno le domande; lanciata da sola, questa skill resta con un sì per passo.
+Rispondi in italiano. Una sola domanda per messaggio e attendi la risposta. Non fare mai `push --force`, non fare merge di PR, non cancellare branch, non creare tag o rilasci senza la conferma unica dopo il merge su `main` (sotto): il lancio della skill non è il via al tag o alla release. Fa eccezione `/kit:consegna`: quella skill legge i passi di questa e la sua conferma unica (passo 6) vale come sì per bump, tag, push del tag e GitHub release di quella consegna, quindi non si rifanno le domande; lanciata da sola, chiede la conferma del `bump` e, dopo il merge, la conferma unica.
+
+**Conferma unica dopo il merge su `main`** (`tag` o `gh`): fatte le verifiche dei passi 1 e 2 di «tag», chiedi una sola volta: «Creo il tag annotato `X.Y.Z` sul commit `<hash>` (<oggetto>), faccio il push del tag (se c'è una pipeline di release parte con il push), creo la GitHub release con queste note e pulisco i branch mergiati. Procedo?», mostrando le note. Senza GitHub CLI installata e autenticata, o con la riga del `CLAUDE.md` a «no», la domanda nomina solo tag e push, e si saltano la riga con `gh pr edit`, la release e la pulizia. Con il sì aggiungi in fondo alla descrizione della PR mergiata (`gh pr edit`) la riga `Rilascio X.Y.Z confermato dall'utente il AAAA-MM-GG` ed esegui in sequenza, senza altre domande; la pulizia è la skill `pull-request` con `pulizia`. La conferma vale solo per quella versione: se una verifica non torna, fermati.
 
 **Regole di riferimento:** `git-pr-rilascio.md`, «Rilascio», e `core.md` §5c. Prima di tutto leggi con `Read` il file `.claude/rules-optional/git-pr-rilascio.md` del progetto (se manca, quello del template), che contiene le regole di questa skill e non è caricato in automatico. Il tag è `X.Y.Z` senza `v`, annotato, e si crea solo su `main`: l'hook `guard-commands` lo impone già.
 
@@ -33,20 +35,20 @@ Rispondi in italiano. Una sola domanda per messaggio e attendi la risposta. Non 
 
 1. Verifica che il merge di rilascio sia su `main`. Se il branch corrente non è `main`, dillo e chiedi: «Passo su `main` e lo aggiorno con `git pull --ff-only`?». Solo con il sì: `git switch main` (se c'è lavoro non committato, fermati e dillo), poi `git pull --ff-only`. Poi controlla che HEAD sia un merge commit: `git rev-list --parents -n 1 HEAD` deve mostrare due genitori. Se HEAD non è un merge commit, fermati e riporta l'esito reale: il tag non si crea su un altro commit.
 2. Verifica che il file di versione letto in HEAD (su `main`) dichiari `X.Y.Z` e che in `CHANGELOG.md` esista la voce `### Rilascio X.Y.Z` con la versione esatta. Se la versione o la voce non coincidono con il tag richiesto, fermati: HEAD non è il merge di questo rilascio.
-3. Chiedi: «Creo il tag annotato `X.Y.Z` sul commit `<hash>` (<oggetto>)?». Solo con il sì: `git tag -a X.Y.Z -m "<riga di rilascio>"`.
-4. Dopo il tag chiedi separatamente: «Pubblico il tag `X.Y.Z` su origin?». Solo con il sì: `git push origin X.Y.Z`.
+3. Con la conferma unica: `git tag -a X.Y.Z -m "<riga di rilascio>"`.
+4. `git push origin X.Y.Z`, poi prosegui con «gh» se la GitHub CLI è disponibile, e con la pulizia.
 
 ## Argomento `gh` · GitHub release
 
 1. Verifica `gh --version` e `gh auth status` (sola lettura). Verifica nel `CLAUDE.md` del progetto la riga «GitHub CLI (gh) installata: sì». Se manca o dice no, fermati e dillo.
 2. Verifica che il tag `X.Y.Z` esista su origin (`git ls-remote --tags origin X.Y.Z`).
 3. Prepara titolo `X.Y.Z` e note dalla sola sottosezione `### Rilascio X.Y.Z` del CHANGELOG, cercata con la versione esatta (dal titolo escluso).
-4. Chiedi: «Creo la GitHub release `X.Y.Z` con queste note?» (mostra le note). Solo con il sì: `gh release create X.Y.Z --title "X.Y.Z" --notes-file <file temporaneo>`. Il file temporaneo sta nella cartella scratchpad, non nel repository.
+4. Se la conferma unica non è già stata data (né la riga è nella PR), chiedila. Poi: `gh release create X.Y.Z --title "X.Y.Z" --notes-file <file temporaneo>`. Il file temporaneo sta nella cartella scratchpad, non nel repository.
 
 ## Cosa non fa mai
 
 - Non fa il merge della PR di rilascio: è dell'utente.
-- Non cancella branch e non sposta tag esistenti.
+- Non cancella branch se non con `pull-request` `pulizia` dopo la conferma unica, e non sposta tag esistenti.
 - Non avvia pipeline (`gh workflow run`): quelle richiedono una conferma separata per ogni esecuzione.
 
 ## Auto-miglioramento (sempre attivo)

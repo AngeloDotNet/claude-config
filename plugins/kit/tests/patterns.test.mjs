@@ -220,3 +220,38 @@ test("Edit: la deroga kit-allow sulla riga del file sopra la modifica è letta",
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// --- file Blazor (.razor) ---
+
+test("razor: le regole bloccanti del C# valgono anche nei .razor", () => {
+  assert.equal(write("Pages/Ordini.razor", "@code {\n  void F() { try { G(); } catch { } }\n}").code, 2);
+  assert.equal(write("Pages/Ordini.razor", "@code {\n  var h = MD5.Create();\n}").code, 2);
+  assert.equal(write("Pages/Ordini.razor", '@code {\n  db.Database.ExecuteSqlRaw($"delete from t where id = {id}");\n}').code, 2);
+  assert.equal(write("Pages/Ordini.razor", '@code {\n  o.UseInMemoryDatabase("x");\n}').code, 2);
+  assert.equal(write("Pages/Ordini.razor", "@code {\n  var f = new BinaryFormatter();\n}").code, 2);
+});
+
+test("razor: async void bloccato in .razor e .razor.cs, async Task e gli altri .cs passano", () => {
+  const code = "private async void Salva()\n{\n}";
+  assert.match(write("Pages/Ordini.razor", `@code {\n${code}\n}`).err, /async-void/);
+  assert.equal(write("Pages/Ordini.razor.cs", code).code, 2);
+  assert.equal(write("Pages/Ordini.razor", "@code {\nprivate async Task Salva()\n{\n}\n}").code, 0);
+  assert.equal(write("Services/Ordini.cs", code).code, 0);
+});
+
+test("razor: la deroga kit-allow vale in commento C# e in commento Razor", () => {
+  const riga = "private async void Cambio(object? s, EventArgs e) { }";
+  assert.equal(write("A.razor", `@code {\n// kit-allow: async-void — evento .NET che impone void\n${riga}\n}`).code, 0);
+  assert.equal(write("A.razor", `@* kit-allow: async-void — evento .NET che impone void *@\n@code { ${riga} }`).code, 0);
+});
+
+test("razor: commenti e testo del markup che cita i nomi non bloccano", () => {
+  assert.equal(write("A.razor", "@*\n  Mai async void Salva() né UseInMemoryDatabase(\n*@\n<p>ok</p>").code, 0);
+  assert.equal(write("A.razor", "@code {\n  // MD5.Create( è vietato\n  /* eval( */\n}").code, 0);
+  assert.equal(write("A.razor", "<p>Non usare async void nei componenti.</p>\n<li><b>BinaryFormatter</b></li>").code, 0);
+});
+
+test("razor: il codice dentro un attributo del markup resta controllato", () => {
+  assert.equal(write("A.razor", '<button onclick="eval(x)">Vai</button>').code, 2);
+  assert.equal(write("A.razor", "<p>@(MD5.Create())</p>").code, 2);
+});

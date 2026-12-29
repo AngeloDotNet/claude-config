@@ -13,7 +13,10 @@
 //   Una deroga legittima si dichiara nel codice, sulla stessa riga o su quella sopra:
 //   `kit-allow: <id> — <motivo>`. Con Edit vale anche la riga del file sopra il testo modificato. Nei file di codice
 //   i commenti non contano; catch vuoto e SQL raw si cercano anche su più righe. Attivo solo nei progetti con
-//   .claude/rules/core.md, anche da una loro sottocartella (lib/text.mjs).
+//   .claude/rules/core.md, anche da una loro sottocartella (lib/text.mjs). Nei .razor valgono le regole del C#;
+//   il testo tra due tag sulle righe di markup non conta. Limite: non si vedono le lambda asincrone assegnate a un
+//   Action (blazor.md §2), che richiederebbero un analyzer.
+// - interruttore degli hook (lib/autoprotezione.mjs): solo l'utente spegne gli hook del kit.
 // Ogni controllo è isolato: un errore interno in uno non disattiva l'altro. Fail-open: input
 // illeggibile -> nessun blocco.
 //
@@ -21,6 +24,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { scritturaInterruttore } from "./lib/autoprotezione.mjs";
 import { strongSecretFindings } from "./lib/secrets.mjs";
 import { isWaived, projectUsesKit, writtenText } from "./lib/text.mjs";
 
@@ -101,20 +105,20 @@ const RULES = [
   },
   {
     id: "inmemory",
-    files: /\.cs$/i,
+    files: /\.(cs|razor)$/i,
     re: /UseInMemoryDatabase\s*\(/,
     why: "EF Core InMemory (backend-architecture.md §2c: mai; si usa il database di prova)",
   },
   {
     id: "api-vietata",
-    files: /\.(cs|ts|js)$/i,
+    files: /\.(cs|razor|ts|js)$/i,
     // eval( come funzione globale: non page.$eval( né metodo di un oggetto.
     re: /AllowAnyOrigin\s*\(|BinaryFormatter|\bMD5\.Create\s*\(|\bSHA1\.Create\s*\(|\bMD5CryptoServiceProvider\b|\bSHA1Managed\b|(?<![.\w$])eval\s*\(/,
     why: "API vietata (security-backend.md: CORS con AllowAnyOrigin, deserializzazione con BinaryFormatter, hash MD5/SHA1, eval)",
   },
   {
     id: "sql-interpolato",
-    files: /\.cs$/i,
+    files: /\.(cs|razor)$/i,
     // Anche Async, l'interpolazione su più righe ($@"", @$"", $""") e la concatenazione con +.
     re: /\b(?:FromSql|ExecuteSql)Raw(?:Async)?\s*\(\s*(?:\$@?"|@\$"|"(?:[^"\\\n]|\\.)*"\s*\+)/,
     multiline: true,
@@ -134,11 +138,19 @@ const RULES = [
   },
   {
     id: "catch-vuoto",
-    files: /\.cs$/i,
+    files: /\.(cs|razor)$/i,
     // Anche in stile Allman: catch (X e)⏎{⏎}.
     re: /\bcatch\s*(?:\([^)]*\))?\s*\{\s*\}/,
     multiline: true,
     why: "catch vuoto che ingoia l'errore (backend-app.md §4: nessun try/catch che ingoia un'eccezione senza motivo e senza log)",
+  },
+  {
+    id: "async-void",
+    files: /\.razor(\.cs)?$/i,
+    // Solo una dichiarazione di metodo: la frase «async void» in un testo non conta.
+    re: /\basync\s+void\s+[\w.]+\s*(?:<[^>]*>)?\s*\(/,
+    multiline: true,
+    why: "async void in un componente (blazor.md §2: si usa async Task; un evento che impone void richiede la deroga e un try/catch)",
   },
 ];
 
@@ -155,13 +167,25 @@ function codeOnly(file, line) {
 }
 
 /**
+ * Righe di un .razor senza commenti Razor e C# e senza il testo tra due tag sulle righe di markup: così un nome
+ * citato come testo non blocca. Le espressioni (@...) e gli attributi restano. Il numero di righe non cambia.
+ */
+function razorCodeLines(text) {
+  return text
+    .replace(/@\*[\s\S]*?\*@/g, (comment) => comment.replace(/[^\n]/g, ""))
+    .split("\n")
+    .map((line) => (/^\s*</.test(line) ? line.replace(/>[^<>@{}]*</g, "><") : line))
+    .map((line) => codeOnly("componente.cs", line));
+}
+
+/**
  * Violazioni per il file e il testo scritti (lista vuota = nulla da bloccare). `above` è il testo del file prima
  * del punto modificato (solo con Edit): la sua ultima riga, unita all'inizio della prima riga modificata, vale
  * per la deroga kit-allow ma non per la ricerca del pattern.
  */
 function violations(file, text, above = null) {
   const lines = text.split("\n");
-  const code = lines.map((line) => codeOnly(file, line));
+  const code = /\.razor$/i.test(file) ? razorCodeLines(text) : lines.map((line) => codeOnly(file, line));
   let waiverLines = lines;
   let offset = 0;
   if (above !== null) {
@@ -225,6 +249,16 @@ function blockingMessages(input, file) {
     }
   } catch {
     // controllo isolato: un errore qui non disattiva guard-patterns
+  }
+
+  try {
+    const reason = scritturaInterruttore(file, input.tool_input, cwd);
+    if (reason) {
+      blockedRules.push("interruttore-hook");
+      messages.push(`Bloccato dall'hook guard-write in ${path.basename(file)}: ${reason}. Se serve, chiedi all'utente di modificarlo a mano.`);
+    }
+  } catch {
+    // controllo isolato
   }
 
   try {

@@ -1,0 +1,32 @@
+@page "/prices"
+@rendermode InteractiveServer
+@implements IDisposable
+@inject PriceFeed Feed
+
+<PageTitle>Prices</PageTitle>
+
+<ul>
+    @foreach (var update in _updates)
+    {
+        <li @key="update.Id">@update.Time.ToString("u")</li>
+    }
+</ul>
+
+@code {
+    private readonly List<(int Id, DateTimeOffset Time)> _updates = [];
+
+    protected override void OnInitialized() => Feed.Changed += OnChanged;
+
+    private void OnChanged() => InvokeAsync(() =>
+    {
+        _updates.Insert(0, (_updates.Count, TimeProvider.System.GetUtcNow()));
+        if (_updates.Count > 10)
+        {
+            _updates.RemoveAt(10);
+        }
+
+        StateHasChanged();
+    });
+
+    public void Dispose() => Feed.Changed -= OnChanged;
+}
