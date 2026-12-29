@@ -130,6 +130,12 @@ const PRACTICE_RULES = [
     why: "endpoint anonimo (security-backend.md: AllowAnonymous solo come eccezione esplicita e motivata)",
   },
   {
+    id: "markup-string",
+    files: /\.(razor|cs)$/i,
+    re: /\(\s*MarkupString\s*\)|\bnew\s+MarkupString\b|\bAddMarkupContent\s*\(/,
+    why: "markup non codificato (blazor.md §10: solo contenuto sanificato)",
+  },
+  {
     id: "regex",
     files: /\.cs$/i,
     re: /\bnew\s+Regex\s*\((?![^;]*matchTimeout)(?![^;]*NonBacktracking)/,
