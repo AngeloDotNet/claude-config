@@ -8,7 +8,7 @@ AppEngine ha sostituito la libreria di Marco Minerva con tipi propri (`TinyAppEn
 ## Decisione
 - Un progetto che referenzia, anche in modo transitivo, `TinyAppEngine.Results.Abstractions` usa i tipi di AppEngine; gli altri usano `OperationResults` di Marco Minerva. La scelta non si chiede.
 - Mai le due librerie nello stesso progetto.
-- Nei progetti con i tipi di AppEngine gli errori di validazione dei campi rispondono `422` con `errors`, come fanno le librerie; negli altri resta `400`.
+- Nei progetti con i tipi di AppEngine gli errori di validazione dei campi rispondono `422` con `errors`, come fanno le librerie, e lo stesso vale ovunque si usi il filtro di `TinyAppEngine.Validations`; negli altri resta `400`.
 
 ## Alternative scartate
 - Tenere `400` ovunque: richiedeva di rendere configurabile il filtro di `TinyAppEngine.Validations` e un nuovo rilascio.

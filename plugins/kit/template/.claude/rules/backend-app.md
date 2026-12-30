@@ -25,14 +25,14 @@ paths:
   |---|---|---|---|
   | Risorsa inesistente (o non visibile all'utente, anti-IDOR) | `ItemNotFound` | `NotFound` | 404 |
   | Richiesta malformata o parametri non validi | `ClientError` | `BadRequest` | 400 |
-  | Validazione dei campi (FluentValidation) | errori per campo | `Validation` (`Result.Invalid`) | `ProblemDetails` con `errors`: 400 con Minerva, 422 con AppEngine |
+  | Validazione dei campi (FluentValidation) | errori per campo | `Validation` (`Result.Invalid`) | `ProblemDetails` con `errors`: 400 con Minerva, 422 con i tipi di AppEngine o con il filtro di `TinyAppEngine.Validations` |
   | Violazione di una regola di business su richiesta ben formata | `ClientError` con chiave di dominio | `BusinessRule` | 422 |
   | Non autenticato | — | `Unauthorized` | 401 |
   | Autenticato ma non autorizzato | — | `Forbidden` | 403 |
   | Conflitto di concorrenza o vincolo unique | — | `Conflict` | 409 |
   | Precondizione `If-Match` (ETag/`rowversion`) non soddisfatta | — | — | 412 |
   | Errore imprevisto | eccezione | eccezione | 500 (`IExceptionHandler`, nessun dettaglio) |
-  Con AppEngine il 422 per la validazione è il comportamento della libreria e di `TinyAppEngine.Validations`: non si riconfigura. Minerva può non distinguere 400 e 422 di default: Claude verifica nella versione installata come ottenere il 422 (personalizzazione della mappatura o un motivo dedicato) e lo configura in un solo punto, senza `if` sparsi negli endpoint. Se un progetto esistente usa una mappatura diversa, la mantiene come deroga dichiarata nel `CLAUDE.md`.
+  Il 422 per la validazione è il comportamento dei tipi di AppEngine e del filtro di `TinyAppEngine.Validations`, anche in un progetto su Minerva che lo usa: non si riconfigura. Minerva può non distinguere 400 e 422 di default: Claude verifica nella versione installata come ottenere il 422 (personalizzazione della mappatura o un motivo dedicato) e lo configura in un solo punto, senza `if` sparsi negli endpoint. Se un progetto esistente usa una mappatura diversa, la mantiene come deroga dichiarata nel `CLAUDE.md`.
 - **Eccezioni e flusso normale:** gli esiti attesi (non trovato, validazione, regola violata, conflitto) sono **risultati**, non eccezioni. Le eccezioni si usano solo per condizioni eccezionali o per bug (invarianti violate nel codice, infrastruttura non raggiungibile) e arrivano all'`IExceptionHandler`. Mai `try/catch` che ingoia un'eccezione o la converte in un risultato senza motivo e senza log; mai `catch (Exception)` generico fuori dai confini (handler globale, job in background, consumer).
 - **Conflitti di concorrenza e vincoli del database:** `DbUpdateConcurrencyException` e le violazioni di indici unique (`DbUpdateException` con l'errore del provider, riconosciuto in un solo punto per motore: SQL Server o PostgreSQL) si traducono in un risultato di conflitto → 409 con chiave di traduzione (es. `ERROR_CONCURRENCY_CONFLICT`, `ERROR_<ENTITY>_ALREADY_EXISTS`), mai in un 500 né con il messaggio del database. Il controllo "esiste già?" prima dell'inserimento non sostituisce il vincolo unique nel database (§7): resta come cortesia, il vincolo è la garanzia. Test dedicato per ciascun caso (integration test su database reale, §4.5).
 

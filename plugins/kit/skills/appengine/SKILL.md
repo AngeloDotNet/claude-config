@@ -27,7 +27,7 @@ Con Blazor, i tipi condivisi con il client (DTO) restano in un progetto senza ri
 1. Cerca i riferimenti già presenti: `Directory.Packages.props`, i `.csproj` e `dotnet list package --include-transitive`. `TinyAppEngine` (metapacchetto) ne porta altri con sé.
 2. Cerca il bisogno nella tabella.
 3. Se il pacchetto c'è, leggi il suo README (§5) e usalo invece di riscrivere la funzione.
-4. Se non c'è, proponilo con nome, versione e motivo e attendi il sì. La versione è la più alta, non di anteprima, dell'elenco `http://nuget.aepserver.it/v3/package/<id in minuscolo>/index.json` (per esempio `tinyappengine.results`): si legge con `curl` e non serve aver configurato il feed. Vale anche per il metapacchetto: se serve un solo pacchetto, proponi quello.
+4. Se non c'è, proponilo con nome, versione e motivo e attendi il sì. La versione è la più alta, non di anteprima, dell'elenco `http://nuget.aepserver.it/v3/package/<id in minuscolo>/index.json` (per esempio `tinyappengine.results`): si legge con `curl` e non serve aver configurato il feed. Vale anche per il metapacchetto: se serve un solo pacchetto, proponi quello. Se il progetto usa `OperationResults` o TinyAppEngine 5.x e il pacchetto porta con sé `.Results.Abstractions` (metapacchetto, `.EFCore`, `.EFCore.Repositories`, `.Licensing`, `.Permissions`, `.Results`), dillo nella proposta: impone di passare tutto il progetto ai tipi di AppEngine e, dalla 5.x, un aggiornamento principale.
 5. Dopo il sì, configura il feed (§3) prima di `dotnet add package`.
 6. Se il feed non risponde o il pacchetto non si trova, dillo e chiedi: non cercare un pacchetto simile altrove.
 
@@ -113,7 +113,7 @@ Non andare a memoria e non usare il README di una versione diversa da quella ins
 ## 6. Regole
 
 - Le regole del progetto (`CLAUDE.md`, `.claude/rules/`) prevalgono su questa skill.
-- Con `.Results.Abstractions` nel progetto, errori ed esiti usano i tipi di `AppEngine.Results`, non `OperationResults`, e la validazione dei campi risponde `422` con `errors`. Un progetto su versioni precedenti (`TinyAppEngine` 5.x, `.Results` 1.x) resta su `OperationResults`: l'aggiornamento si propone (§4).
+- Con `.Results.Abstractions` nel progetto, errori ed esiti usano i tipi di `AppEngine.Results`, non `OperationResults`, e la validazione dei campi risponde `422` con `errors` (lo fa anche il filtro di `.Validations`, con qualunque libreria). Un progetto su versioni precedenti (`TinyAppEngine` 5.x, `.Results` 1.x) resta su `OperationResults`: l'aggiornamento si propone (§4).
 - Se un pacchetto fa solo una parte di ciò che serve, usalo per quella parte ed estendi nel progetto: non copiarne il codice.
 - Un difetto o una mancanza di un pacchetto si segnala all'utente; un problema di sicurezza solo in chat, mai con una issue.
 

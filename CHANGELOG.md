@@ -14,7 +14,8 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 - nei progetti che usano `TinyAppEngine.Results.Abstractions` si usano i tipi di AppEngine, negli altri `OperationResults` di Marco Minerva;
 - con i tipi di AppEngine la validazione dei campi risponde `422` con `errors`, e il frontend la mostra sul form;
-- la skill `appengine` propone anche `.Results.Abstractions`;
+- la skill `appengine` propone anche `.Results.Abstractions` e avvisa quando un pacchetto impone il passaggio ai nuovi tipi;
+- i temi di revisione `contratto` e `casi-limite` e i README tengono conto del `422` e della nuova skill;
 - nuovo ADR 0019, che supera in parte lo 0006.
 
 **Dove:** `.claude/rules/` (backend, backend-app, backend-architecture, workflow, contratto, frontend-angular), `_template/rules-standard/workflow.md`, `CLAUDE.md`, `plugins/kit/skills/appengine/`, `docs/adr/`.
