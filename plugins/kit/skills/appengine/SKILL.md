@@ -27,7 +27,7 @@ Con Blazor, i tipi condivisi con il client (DTO) restano in un progetto senza ri
 1. Cerca i riferimenti già presenti: `Directory.Packages.props`, i `.csproj` e `dotnet list package --include-transitive`. `TinyAppEngine` (metapacchetto) ne porta altri con sé.
 2. Cerca il bisogno nella tabella.
 3. Se il pacchetto c'è, leggi il suo README (§5) e usalo invece di riscrivere la funzione.
-4. Se non c'è, proponilo con nome, versione e motivo e attendi il sì. Vale anche per il metapacchetto: se serve un solo pacchetto, proponi quello.
+4. Se non c'è, proponilo con nome, versione e motivo e attendi il sì. La versione è la più alta, non di anteprima, dell'elenco `http://nuget.aepserver.it/v3/package/<id in minuscolo>/index.json` (per esempio `tinyappengine.results`): si legge con `curl` e non serve aver configurato il feed. Vale anche per il metapacchetto: se serve un solo pacchetto, proponi quello.
 5. Dopo il sì, configura il feed (§3) prima di `dotnet add package`.
 6. Se il feed non risponde o il pacchetto non si trova, dillo e chiedi: non cercare un pacchetto simile altrove.
 
@@ -88,7 +88,7 @@ L'indirizzo del feed è `http://nuget.aepserver.it/v3/index.json`: non chiederlo
 
 La sezione `activePackageSource` serve a Visual Studio per mostrare insieme i pacchetti di tutte le sorgenti (voce **All** di **Package source**). Per la documentazione di NuGet vale solo per le versioni 2.x e quelle successive possono ignorarla: se la voce non è selezionata, l'utente la sceglie dal menu.
 
-**Se c'è**, aggiungi solo ciò che manca: la sorgente del feed, il suo mapping `TinyAppEngine*` e la sezione `activePackageSource` (se ce n'è già una, lasciala com'è). Non togliere né cambiare altre sorgenti. Se il mapping non c'era, ogni sorgente già presente deve riceverne uno (`*` per nuget.org), altrimenti i suoi pacchetti non si ripristinano più: con più sorgenti oltre a nuget.org chiedi quali pacchetti arrivano da ciascuna. Se una sorgente con lo stesso indirizzo ha un altro nome, usa quel nome.
+**Se c'è**, prima elenca con `dotnet nuget list source` le sorgenti attive, comprese quelle ereditate da file di configurazione più in alto. Poi aggiungi solo ciò che manca: la sorgente del feed, il suo mapping `TinyAppEngine*` e la sezione `activePackageSource` (se ce n'è già una, lasciala com'è). Non togliere né cambiare altre sorgenti. Se il mapping non c'era, ogni sorgente già presente deve riceverne uno (`*` per nuget.org), altrimenti i suoi pacchetti non si ripristinano più: con più sorgenti oltre a nuget.org chiedi quali pacchetti arrivano da ciascuna. Se una sorgente con lo stesso indirizzo ha un altro nome, usa quel nome; se è nel file senza `allowInsecureConnections`, aggiungilo a quella riga; se è solo ereditata, ridichiarala nel file del progetto con l'attributo e lo stesso nome. Anche le sorgenti ereditate devono ricevere un mapping.
 
 **Feed HTTP:** `allowInsecureConnections="true"` vale solo per questa sorgente. Avvisa sempre l'utente che la connessione non è cifrata e che il feed va usato solo da reti fidate; il mapping lo limita ai pacchetti `TinyAppEngine*`.
 
