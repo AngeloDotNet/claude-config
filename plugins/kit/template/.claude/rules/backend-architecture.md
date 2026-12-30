@@ -10,14 +10,14 @@ paths:
 
 # Regole Backend: architettura e accesso ai dati
 
-> Versione 1.4 — ultima revisione: 2026-12-02.
+> Versione 1.5 — ultima revisione: 2026-12-30.
 
 > Richiede `core.md` e `backend.md` (stack, regole comuni, errori e convenzioni). Si carica insieme a `backend.md` sui file `*.cs`, `*.csproj`, `*.props`. Contiene §2a Vertical Slice, §2b Clean Architecture, §2c accesso ai dati e pattern; la numerazione dei paragrafi è quella storica di `backend.md`.
 
 ### 2a. Vertical Slice Architecture
 - Codice organizzato per **Feature** in una cartella (es. `Features/Products/CreateProduct`).
 - Ogni slice contiene:
-  - Endpoint Minimal API (che converte il risultato in risposta HTTP con la libreria di gestione errori scelta, es. `httpContext.CreateResponse(result)` in quella di Minerva).
+  - Endpoint Minimal API (che converte il risultato in risposta HTTP con la libreria di gestione errori scelta, es. `httpContext.CreateResponse(result)` in quella di Minerva, `result.ToApiResponse(httpContext)` in quella di AppEngine).
   - DTO di richiesta/risposta (`record`): per feature, ma i file stanno nelle cartelle condivise `Requests/` e `Responses/` del progetto, non dentro la slice (§2).
   - Validatore (`AbstractValidator`): il file sta nella cartella condivisa `Validators/` del progetto, non dentro la slice (§2).
   - Handler/Service custom dedicato alla feature, che restituisce il tipo di risultato della libreria scelta (es. `Result<T>` o `Result`). La forma (firma, handler o service) è libera: la decide ogni progetto e la annota nel `CLAUDE.md` (campo «Forma di handler/servizio»); se è un service, interfaccia e registrazione nella DI con entrambi i tipi sono obbligatorie (§2, "Service e interfacce"). Resta fermo il divieto di MediatR e di mediator di terze parti.
@@ -39,7 +39,7 @@ Quattro progetti, con questi nomi (il prefisso della solution sta nel `CLAUDE.md
 - **Accesso ai dati (default):** `Application` definisce `IApplicationDbContext` (con i `DbSet<T>` necessari, `SaveChangesAsync(CancellationToken)` e, se serve, l'accesso alle transazioni); `Infrastructure` lo implementa con il `DbContext` di EF Core. I servizi usano LINQ sull'interfaccia, con le regole di §4.4 (`AsNoTracking`, proiezioni verso DTO). Per questo `Application` può referenziare il pacchetto `Microsoft.EntityFrameworkCore` per i soli metodi di estensione LINQ asincroni (`ToListAsync`, ecc.), mai i provider (`SqlServer`, `Npgsql`) né il tipo concreto del `DbContext`. Nessun repository per ogni entità e nessuna Unit of Work separata: il `DbContext` è già entrambi.
 - **Repository generico di base (facoltativo, da valutare a ogni progetto; criteri e alternative in §2c):** non si introduce di default. Se l'utente lo vuole, ad esempio per dare a ogni entità lo stesso CRUD, Claude lo propone con motivazione e **aspetta conferma**, come per Dapper (§1). In quel caso: interfaccia `IRepository<T>` in `Application` (o in `Domain` se i casi d'uso lo richiedono), implementazione `Repository<T>` in `Infrastructure` sopra `IApplicationDbContext`/`DbContext`, repository specifici solo dove la logica di query è non banale, nessun `IQueryable` esposto oltre il servizio. La scelta (no/sì) va nel `CLAUDE.md`.
 - **Infrastructure:** `DbContext` EF Core e relative configurazioni (`IEntityTypeConfiguration<T>` in cartella dedicata), migrazioni, implementazioni delle interfacce di `Application` (email, storage, messaggistica, cache), Identity se previsto, e un metodo di estensione `AddInfrastructure(IConfiguration)` che registra provider, `DbContext`, implementazioni e Options. Le migrazioni stanno qui (o nel progetto indicato nel `CLAUDE.md`), con `--startup-project` verso `Api`.
-- **Api:** punto di ingresso e composizione. Endpoint Minimal API raggruppati per area con `MapGroup` e metodi di estensione, che chiamano i servizi di `Application` e convertono il risultato in HTTP con la libreria scelta (es. `httpContext.CreateResponse(result)` in quella di Minerva, con `builder.Services.AddOperationResult()` nella registrazione), `IExceptionHandler`, versionamento, OpenAPI, CORS, autenticazione/autorizzazione, rate limiting e `Program.cs`. Nessuna logica di business negli endpoint.
+- **Api:** punto di ingresso e composizione. Endpoint Minimal API raggruppati per area con `MapGroup` e metodi di estensione, che chiamano i servizi di `Application` e convertono il risultato in HTTP con la libreria scelta (es. `httpContext.CreateResponse(result)` in quella di Minerva, con `builder.Services.AddOperationResult()` nella registrazione; `result.ToApiResponse(httpContext)` con `AddApiResults()` in quella di AppEngine), `IExceptionHandler`, versionamento, OpenAPI, CORS, autenticazione/autorizzazione, rate limiting e `Program.cs`. Nessuna logica di business negli endpoint.
 - **Dove sta cosa (riepilogo):**
   | Elemento | Livello |
   |---|---|

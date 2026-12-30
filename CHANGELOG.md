@@ -4,6 +4,27 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ---
 
+## 2026-12-30
+
+### Tipi di risultato di AppEngine nelle regole
+
+**Perché:** AppEngine ha tipi di risultato propri e non usa più la libreria di Marco Minerva; la variante sospesa torna disponibile (#383, #385).
+
+**Cosa:**
+
+- nei progetti che usano `TinyAppEngine.Results.Abstractions` si usano i tipi di AppEngine, negli altri `OperationResults` di Marco Minerva;
+- con i tipi di AppEngine la validazione dei campi risponde `422` con `errors`, e il frontend la mostra sul form;
+- la skill `appengine` propone anche `.Results.Abstractions`;
+- nuovo ADR 0019, che supera in parte lo 0006.
+
+**Dove:** `.claude/rules/` (backend, backend-app, backend-architecture, workflow, contratto, frontend-angular), `_template/rules-standard/workflow.md`, `CLAUDE.md`, `plugins/kit/skills/appengine/`, `docs/adr/`.
+
+**Verifica:** test del plugin e di `_template/ci`, copia del template rigenerata e verificata.
+
+**Note:** pacchetti presenti sul feed (`TinyAppEngine` 6.0.2). La skill e le regole nuove non sono state provate in una sessione: da fare prima del rilascio.
+
+---
+
 ## 2026-12-29
 
 ### Guida alle librerie TinyAppEngine

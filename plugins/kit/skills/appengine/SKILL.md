@@ -37,7 +37,8 @@ Con Blazor, i tipi condivisi con il client (DTO) restano in un progetto senza ri
 | Documento OpenAPI, Scalar, Swagger UI, versioning | `.OpenApi` | sì |
 | Validazione delle richieste (FluentValidation) | `.Validations` | sì |
 | Gestione delle eccezioni, ProblemDetails | `.Errors` | sì |
-| Risultati delle operazioni, errori con chiavi di traduzione | `.Results` | sì |
+| Tipi `Result`, `PaginatedList`, senza dipendenze (anche dominio e applicazione) | `.Results.Abstractions` | sì |
+| Risultati come risposte HTTP, errori con chiavi di traduzione (minimal API e MVC) | `.Results` | sì |
 | Convertitori e opzioni JSON | `.Serialization` | sì |
 | Localizzazione, fuso orario del client | `.Localization` | sì |
 | Autenticazione JWT Bearer | `.Auth` | sì |
@@ -112,6 +113,7 @@ Non andare a memoria e non usare il README di una versione diversa da quella ins
 ## 6. Regole
 
 - Le regole del progetto (`CLAUDE.md`, `.claude/rules/`) prevalgono su questa skill.
+- Con `.Results.Abstractions` nel progetto, errori ed esiti usano i tipi di `AppEngine.Results`, non `OperationResults`, e la validazione dei campi risponde `422` con `errors`. Un progetto su versioni precedenti (`TinyAppEngine` 5.x, `.Results` 1.x) resta su `OperationResults`: l'aggiornamento si propone (§4).
 - Se un pacchetto fa solo una parte di ciò che serve, usalo per quella parte ed estendi nel progetto: non copiarne il codice.
 - Un difetto o una mancanza di un pacchetto si segnala all'utente; un problema di sicurezza solo in chat, mai con una issue.
 
