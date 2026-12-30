@@ -149,6 +149,13 @@ test("skill appengine: presenta le librerie e rimanda al repository pubblico", (
   assert.match(testo, /Senza il sì non aggiungere né pacchetti né feed/, "il feed si aggiunge solo con il sì");
 });
 
+test("skill appengine: legge la versione senza feed configurato e controlla le sorgenti esistenti", () => {
+  const testo = readFileSync(path.join(skills, "appengine", "SKILL.md"), "utf8");
+  assert.ok(testo.includes("http://nuget.aepserver.it/v3/package/<id in minuscolo>/index.json"), "elenco delle versioni del feed");
+  assert.ok(testo.includes("dotnet nuget list source"), "anche le sorgenti ereditate");
+  assert.match(testo, /senza `allowInsecureConnections`[^\n]*aggiungilo/, "sorgente già presente senza l'attributo");
+});
+
 test("skill appengine: copre nuget.config, nuove versioni e nuova soluzione", () => {
   const testo = readFileSync(path.join(skills, "appengine", "SKILL.md"), "utf8");
   assert.match(testo, /^description: [^\n]*nuova soluzione[^\n]*$/m);
