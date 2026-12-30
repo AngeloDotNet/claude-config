@@ -170,8 +170,8 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 **Note:**
 
-- provati il 2026-12-23 su `prove/app` (copie senza `attesi.json`), un subagent Sonnet per tema, una sola esecuzione ciascuno. `performance-backend`: 10 difetti su 10, nessun falso positivo, circa 108.000 token, 51 s. `contratto`: 9 su 10, nessun rilievo sbagliato, ma ha dichiarato presente in entrambe le lingue una chiave che manca in inglese;
-- circa 107.000 token, 57 s. `audit-blazor`: 10 su 10, nessun falso positivo (riporta anche problemi fuori dal tema, in una sezione a parte), circa 109.000 token, 71 s. Soglia superata (almeno 8 su 10, al massimo 2 falsi positivi). Limiti: i subagent hanno seguito il file del tema, non il comando `/kit:revisione`;
+- provati il 2026-12-23 su `prove/app` (copie senza `attesi.json`), un subagent Sonnet per tema, una sola esecuzione ciascuno. `performance-backend`: 10 difetti su 10, nessun falso positivo, circa 108.000 token, 51 s. `contratto`: 9 su 10, nessun rilievo sbagliato, ma ha dichiarato presente in entrambe le lingue una chiave che manca in inglese; circa 107.000 token, 57 s.
+- `audit-blazor`: 10 su 10, nessun falso positivo (riporta anche problemi fuori dal tema, in una sezione a parte), circa 109.000 token, 71 s. Soglia superata (almeno 8 su 10, al massimo 2 falsi positivi). Limiti: i subagent hanno seguito il file del tema, non il comando `/kit:revisione`;
 - i difetti sono stati scritti dallo stesso lavoro che ha scritto i temi. La revisione `fullstack` che li unisce è il passo successivo.
 
 ---
