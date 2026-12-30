@@ -13,7 +13,7 @@ const skills = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "sk
 const dirs = readdirSync(skills).filter((n) => statSync(path.join(skills, n)).isDirectory());
 
 test("ogni cartella di skills/ ha un SKILL.md con frontmatter description", () => {
-  assert.equal(dirs.length, 19, `attese 19 skill, trovate ${dirs.length}: ${dirs.join(", ")}`);
+  assert.equal(dirs.length, 20, `attese 20 skill, trovate ${dirs.length}: ${dirs.join(", ")}`);
   for (const d of dirs) {
     const file = path.join(skills, d, "SKILL.md");
     assert.ok(existsSync(file), `manca SKILL.md in ${d}`);
@@ -134,4 +134,34 @@ test("skill Blazor: lanciabili da Claude, limitate ai progetti Blazor e senza no
     assert.ok(!/^disable-model-invocation:/m.test(testo), `${nome}: deve poter essere lanciata da Claude`);
     assert.ok(!/AngeloDotNet|Gallery|ComponentTestContext/.test(testo), `${nome}: nomi di un progetto specifico`);
   }
+});
+
+test("skill appengine: lanciabile da Claude, limitata ad ASP.NET Core ed esclude Blazor WebAssembly", () => {
+  const testo = readFileSync(path.join(skills, "appengine", "SKILL.md"), "utf8");
+  assert.match(testo, /^description: Usala prima di [^\n]*ASP\.NET Core[^\n]*Blazor WebAssembly[^\n]*$/m);
+  assert.ok(!/^disable-model-invocation:/m.test(testo), "appengine deve poter essere lanciata da Claude");
+});
+
+test("skill appengine: presenta le librerie e rimanda al repository pubblico", () => {
+  const testo = readFileSync(path.join(skills, "appengine", "SKILL.md"), "utf8");
+  assert.ok(testo.includes("http://wiki.aepserver.it/appengine/intro"), "rimando alla wiki");
+  assert.match(testo, /licenza MIT/);
+  assert.match(testo, /Senza il sì non aggiungere né pacchetti né feed/, "il feed si aggiunge solo con il sì");
+});
+
+test("skill appengine: legge la versione senza feed configurato e controlla le sorgenti esistenti", () => {
+  const testo = readFileSync(path.join(skills, "appengine", "SKILL.md"), "utf8");
+  assert.ok(testo.includes("http://nuget.aepserver.it/v3/package/<id in minuscolo>/index.json"), "elenco delle versioni del feed");
+  assert.ok(testo.includes("dotnet nuget list source"), "anche le sorgenti ereditate");
+  assert.match(testo, /senza `allowInsecureConnections`[^\n]*aggiungilo/, "sorgente già presente senza l'attributo");
+});
+
+test("skill appengine: copre nuget.config, nuove versioni e nuova soluzione", () => {
+  const testo = readFileSync(path.join(skills, "appengine", "SKILL.md"), "utf8");
+  assert.match(testo, /^description: [^\n]*nuova soluzione[^\n]*$/m);
+  assert.match(testo, /value="http:\/\/nuget\.aepserver\.it\/v3\/index\.json" allowInsecureConnections="true"/, "l'indirizzo del feed è nella skill");
+  assert.match(testo, /<package pattern="TinyAppEngine\*" \/>/, "il feed dell'autore serve solo i pacchetti TinyAppEngine");
+  assert.match(testo, /allowInsecureConnections[^\n]*reti fidate/, "con un feed HTTP la skill avvisa che non è cifrato");
+  assert.ok(testo.includes("dotnet list package --outdated"));
+  assert.match(testo, /<activePackageSource>\s*<add key="All" value="\(Aggregate source\)" \/>/, "come in docs/installazione.md di appengine");
 });
