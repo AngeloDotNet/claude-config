@@ -10,7 +10,7 @@ paths:
 
 # Regole Angular e TypeScript
 
-> Versione 1.4 — ultima revisione: 2026-12-14.
+> Versione 1.5 — ultima revisione: 2026-12-30.
 > Richiede `core.md` e `frontend.md`. Sezione 2 di `frontend.md`, estratta per dimensione: stessa numerazione (§2). Si carica sui file `*.ts`, `*.html`, `*.css`, `*.scss`, `angular.json`, `tsconfig*.json` (intestazione `paths:` di `frontend.md`).
 
 ## 2. Regole Angular & TypeScript
@@ -33,10 +33,10 @@ paths:
   - **Trattamento per codice** (contratto in `core.md` §1, mappatura server in `backend-app.md` §4.1): l'interceptor legge il `ProblemDetails` e traduce le chiavi con i parametri ricevuti (§4.2).
     | Codice | Comportamento |
     |---|---|
-    | 400 | errori per campo mostrati sul form (`errors`), mai nel toast |
+    | 400, oppure 422 con `errors` | errori per campo mostrati sul form, mai nel toast |
     | 404 | messaggio tradotto o pagina di sistema 404 (§3) |
     | 409 / 412 | messaggio tradotto di conflitto/concorrenza con proposta di ricaricare i dati; mai sovrascrivere in silenzio |
-    | 422 | messaggio tradotto della regola di business violata (non legato a un campo) |
+    | 422 senza `errors` | messaggio tradotto della regola di business violata (non legato a un campo) |
     | 401 / 403 | come sopra; 403 → pagina di sistema 403 |
     | 500 e errori di rete | toast generico tradotto con `traceId` copiabile; nessun dettaglio tecnico né stack trace |
 - **Propagazione del `traceId` (MUST):** un `HttpInterceptorFn` aggiunge a ogni richiesta verso l'API un identificativo di correlazione, così il backend lo ritrova nei log (`osservabilita.md`). Il meccanismo si deduce dal logging concordato per il progetto (campo "Logging" del `CLAUDE.md`): con OpenTelemetry l'header W3C `traceparent`, altrimenti `X-Trace-Id` (UUID). Lo stesso identificativo compare nel toast di errore 500 (copiabile) e nei log di errore del frontend (§7). Mai dati personali nell'identificativo.

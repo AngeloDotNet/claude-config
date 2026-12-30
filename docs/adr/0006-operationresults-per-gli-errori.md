@@ -1,6 +1,6 @@
 # 0006. `OperationResults` di Marco Minerva per gli errori del backend
 
-**Stato:** accettata. Decisione già in vigore nelle regole, registrata a posteriori il 2026-12-11 (issue #217).
+**Stato:** superata dall'ADR 0019 (2026-12-30) nei progetti che usano TinyAppEngine. In origine: accettata. Decisione già in vigore nelle regole, registrata a posteriori il 2026-12-11 (issue #217).
 
 ## Contesto
 I servizi devono restituire errori di business tipizzati, da tradurre in risposte HTTP nelle Minimal API. Le regole prevedevano due varianti della libreria: quella di Marco Minerva e quella di AppEngine. La seconda è stata sospesa perché subirà un refactoring completo (CHANGELOG, «`OperationResults`: solo la libreria di Marco Minerva»), quindi la scelta tra le due non aveva più senso.
