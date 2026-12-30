@@ -6,6 +6,21 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-30
 
+### Rilascio 3.15.0
+
+**Aggiunto:**
+
+- skill `appengine`: quale pacchetto TinyAppEngine usare, come configurare il feed, come controllare le versioni e dove leggere la documentazione.
+
+**Modificato:**
+
+- nei progetti che usano `TinyAppEngine.Results.Abstractions` le regole usano i tipi di risultato di AppEngine; negli altri resta `OperationResults` di Marco Minerva;
+- con i tipi di AppEngine, o con il filtro di `TinyAppEngine.Validations`, la validazione dei campi risponde `422` con `errors`, e il frontend la mostra sul form.
+
+**Note:** nei progetti esistenti non serve modificare file. La skill e le regole nuove non sono state provate in una sessione, per scelta dell'utente.
+
+---
+
 ### Tipi di risultato di AppEngine nelle regole
 
 **Perché:** AppEngine ha tipi di risultato propri e non usa più la libreria di Marco Minerva; la variante sospesa torna disponibile (#383, #385).
