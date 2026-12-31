@@ -1,6 +1,6 @@
 ---
 name: appengine
-description: Usala prima di scrivere o modificare, in un progetto .NET 10 con ASP.NET Core (backend, fullstack o parte server di Blazor), codice di infrastruttura (endpoint minimal API, validazione, errori e ProblemDetails, OpenAPI, autenticazione, permessi, licenze, sicurezza HTTP, entità e accesso ai dati EF Core, cache, serializzazione, localizzazione, log), quando crei una nuova soluzione backend o fullstack .NET, o quando il progetto referenzia i pacchetti TinyAppEngine.*. Indica quale pacchetto usare, come configurare il feed, come controllare le nuove versioni e dove leggerne la documentazione. Non vale per progetti Blazor WebAssembly senza server né per altri target.
+description: Usala prima di scrivere o modificare, in un progetto .NET 10 con ASP.NET Core (backend, fullstack o parte server di Blazor), codice di infrastruttura (endpoint minimal API, validazione, errori e ProblemDetails, OpenAPI, autenticazione, permessi, licenze, sicurezza HTTP, entità e accesso ai dati EF Core, cache, serializzazione, localizzazione, log, health check, correlation ID, idempotenza delle richieste), quando crei una nuova soluzione backend o fullstack .NET, o quando il progetto referenzia i pacchetti TinyAppEngine.*. Indica quale pacchetto usare, come configurare il feed, come controllare le nuove versioni e dove leggerne la documentazione. Non vale per progetti Blazor WebAssembly senza server né per altri target.
 ---
 
 # TinyAppEngine
@@ -52,8 +52,12 @@ Con Blazor, i tipi condivisi con il client (DTO) restano in un progetto senza ri
 | Repository (non salva mai) | `.EFCore.Repositories` | no |
 | Unit of work con transazioni esplicite | `.EFCore.UnitOfWork` | no |
 | Cache in memoria (FusionCache) | `.Caching` | no |
-| Cache distribuita e backplane Redis | `.Caching.Redis` | no |
+| Cache distribuita e backplane Redis, health check di Redis | `.Caching.Redis` | no |
 | Dati HTTP nei log Serilog | `.Logging.Serilog` | no |
+| Endpoint di liveness e readiness, controllo del database | `.HealthChecks` | no |
+| Identificativo di richiesta in risposta e nei log (correlation ID) | `.CorrelationId` | no |
+| Una sola esecuzione per le richieste ripetute con `Idempotency-Key` | `.Idempotency` | no |
+| Chiavi di idempotenza su Redis, condivise tra più istanze | `.Idempotency.Redis` | no |
 
 Repository e Unit of Work non sono il pattern di default: si usano solo se il progetto li ha scelti.
 

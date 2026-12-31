@@ -4,6 +4,24 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ---
 
+## 2026-12-31
+
+### Pacchetti nuovi di AppEngine nella skill
+
+**Perché:** la tabella della skill `appengine` non elencava i pacchetti pubblicati con AppEngine 6.1.0.
+
+**Cosa:**
+
+- aggiunti `HealthChecks`, `CorrelationId`, `Idempotency` e `Idempotency.Redis`, tutti fuori dal metapacchetto;
+- `Caching.Redis` indica anche l’health check di Redis;
+- la descrizione della skill nomina health check, correlation ID e idempotenza.
+
+**Dove:** `plugins/kit/skills/appengine/SKILL.md`.
+
+**Verifica:** nomi e metapacchetto confrontati con `docs/pacchetti.md` di AppEngine; test del plugin. La skill non è stata provata in una sessione.
+
+---
+
 ## 2026-12-30
 
 ### Rilascio 3.15.0
