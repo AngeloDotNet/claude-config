@@ -4,16 +4,17 @@
 
 ## Contesto
 
-Il kit ammetteva `OperationResults` di Marco Minerva nei progetti senza TinyAppEngine. Nessun progetto la usa e il kit non la supporta più.
+Il kit ammetteva `OperationResults` di Marco Minerva nei progetti senza TinyAppEngine. Il kit è usato solo dal suo autore e nessun progetto la usa: non è più supportata.
 
 ## Decisione
 
 - L'unica libreria per risultati ed errori è AppEngine: `TinyAppEngine.Results.Abstractions` e `TinyAppEngine.Results`.
-- Un progetto che usa `OperationResults` riceve la proposta di migrazione al primo aggiornamento del kit; il codice non si migra di iniziativa.
+- Non ci sono regole di migrazione dedicate: un progetto su versioni precedenti si aggiorna ad AppEngine.
+- Regole e skill non nominano più la libreria precedente.
 - La validazione dei campi risponde `422` con `errors`.
 
 ## Conseguenze
 
 - Ogni backend dipende dal feed `nuget.aepserver.it`, raggiunto in HTTP.
-- I pacchetti richiedono .NET 10: un progetto precedente va aggiornato prima di migrare.
-- La validazione che passa da `400` a `422` cambia il contratto con il frontend.
+- I pacchetti richiedono .NET 10.
+- La validazione dei campi è `422` in ogni progetto: il frontend la gestisce come da `contratto.md`.

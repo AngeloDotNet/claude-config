@@ -38,7 +38,7 @@ Con la sincronizzazione attiva per il progetto (`"sincronizzazione": true` nella
 - **Repository (Clean e Vertical Slice):** [no (default) | sì: per aggregato o generico `IRepository<T>`, motivo, ambito] (valutato a ogni progetto, non presunto; vedi `backend-architecture.md` §2b e §2c)
 - **Forma di handler/servizio:** [handler dedicato alla feature | service con interfaccia registrata nella DI | altra firma: ..] (decisa una volta per progetto; vedi `backend-architecture.md` §2a)
 - **Specification pattern:** [no (default: metodi di estensione su `IQueryable<T>`) | sì: motivo, ambito] (valutato a ogni progetto, non presunto; vedi `backend-architecture.md` §2c)
-- **Gestione errori/risultati:** tipi di AppEngine (`TinyAppEngine.Results.Abstractions` e `TinyAppEngine.Results`) — non si chiede; un progetto su `OperationResults` riceve la proposta di migrazione (vedi `backend.md` §1)
+- **Gestione errori/risultati:** tipi di AppEngine (`TinyAppEngine.Results.Abstractions` e `TinyAppEngine.Results`) — non si chiede (vedi `backend.md` §1)
 - **Validazione backend:** [FluentValidation (default, preferita alle Data Annotation) | deroga: .. (motivo)]
 - **Esposizione del documento OpenAPI:** [solo build (nessun endpoint) | solo Development | anche produzione: protezione ..] (chiesto ogni volta, non presunto; la UI Swagger resta solo in Development)
 - **Versioni API:** [una sola (`v1`) | corrente `v..` e precedente `v..`, data di dismissione ..] (la data si concorda quando nasce la seconda versione; vedi `contratto.md` §1)

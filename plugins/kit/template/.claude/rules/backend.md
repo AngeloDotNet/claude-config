@@ -25,7 +25,6 @@ paths:
 - **Gestione Errori/Risposte:** per ogni sviluppo backend (solo API o fullstack) si usano i tipi di AppEngine, per il core business e per l'integrazione HTTP. La libreria non si chiede.
   - **Pacchetti:** `TinyAppEngine.Results.Abstractions` (namespace `AppEngine.Results`: `Result`, `Result<T>`, `FailureReason`, `ValidationError`, `PaginatedList<T>`) e `TinyAppEngine.Results` per la conversione HTTP (`AddApiResults()`, `ToApiResponse(httpContext)`, `ToActionResult(httpContext)`). Un livello di dominio o applicazione referenzia solo `.Abstractions`.
   - Feed e pacchetti: skill `kit:appengine`. Pacchetti e feed si dichiarano e si aggiungono con il sì dell'utente (`core.md` §6.8); al loro posto non si usa un'altra libreria.
-  - **Progetto che usa `OperationResults` (MUST):** il kit non la supporta più. Al primo aggiornamento del kit sul progetto Claude propone la migrazione ai tipi di AppEngine, con una sola domanda, e non migra il codice di iniziativa. La proposta dice che i pacchetti richiedono .NET 10 (un progetto precedente va prima aggiornato), che da `TinyAppEngine` 5.x o `.Results` 1.x serve un aggiornamento principale e che la validazione dei campi passa da `400` a `422`, con effetto sul frontend. Se l'utente rimanda, si annota nel `CLAUDE.md` e il codice esistente resta com'è. Mai le due librerie nello stesso progetto.
   Prima di scrivere codice verifica sulla versione installata nome del pacchetto NuGet, namespace e firme delle API, oltre alla licenza (vedi `core.md` §3). La versione va nel `CLAUDE.md`.
 
 ---

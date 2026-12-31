@@ -13,12 +13,14 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 **Cosa:**
 
 - le regole usano solo i tipi di AppEngine; la validazione dei campi risponde `422`;
-- un progetto che usa `OperationResults` riceve la proposta di migrazione al primo aggiornamento del kit;
+- le skill `appengine` e `revisione` (tema contratto) non nominano più `OperationResults`: un progetto su versioni precedenti si aggiorna ad AppEngine;
 - ADR 0020, che supera la 0006 e in parte la 0019.
 
-**Dove:** `.claude/rules/` (`backend.md`, `backend-app.md`, `backend-architecture.md`, `contratto.md`, `workflow.md`), `.claude/rules-optional/feature-workflow.md`, `_template/rules-standard/workflow.md`, `CLAUDE.md`, `docs/adr/` e la copia in `plugins/kit/template/`.
+**Dove:** `.claude/rules/` (`backend.md`, `backend-app.md`, `backend-architecture.md`, `contratto.md`, `workflow.md`), `.claude/rules-optional/feature-workflow.md`, `_template/rules-standard/workflow.md`, `CLAUDE.md`, `docs/adr/`, `plugins/kit/skills/` e la copia in `plugins/kit/template/`.
 
 **Verifica:** test del plugin eseguiti.
+
+**Note:** le modifiche alle skill non sono state provate con scenari (sono rimozioni di riferimenti).
 
 ---
 
