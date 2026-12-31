@@ -6,6 +6,16 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2026-12-31
 
+### Rimando all'ADR 0018 nelle regole copiate
+
+**Perché:** le regole citavano «ADR 0018» senza dire di quale repository; nei progetti che le copiano quel numero indica un ADR diverso (#392).
+
+**Cosa:** il rimando è diventato «ADR 0018 del kit `claude-config`»; `git-flusso.md` e la sua versione breve alla 1.9, `git-pr-rilascio.md` alla 1.2.
+
+**Dove:** `.claude/rules/git-flusso.md`, `.claude/rules-optional/git-pr-rilascio.md`, `_template/rules-standard/git-flusso.md` e la copia in `plugins/kit/template/`.
+
+---
+
 ### Pacchetti nuovi di AppEngine nella skill
 
 **Perché:** la tabella della skill `appengine` non elencava i pacchetti pubblicati con AppEngine 6.1.0.
