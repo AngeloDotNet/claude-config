@@ -1,10 +1,10 @@
 # Regole di interazione: workflow (versione standard)
 
-> Versione 1.8 — ultima revisione: 2026-12-30.
+> Versione 1.9 — ultima revisione: 2026-12-31.
 > Versione breve per il profilo `standard`, estratto di `core.md` §6 con la stessa numerazione. Il testo completo è in `.claude/rules-optional/dettaglio/workflow.md`, da leggere su richiesta. Richiede `core.md`.
 
 1. **No codice legacy:** niente `NgModule`, `Startup.cs`, `*ngIf/*ngFor`, `APP_INITIALIZER`, interceptor a classe.
-2. **Niente MediatR né AutoMapper.** La libreria di gestione errori non si sceglie: i tipi di AppEngine con `TinyAppEngine.Results.Abstractions`, altrimenti `OperationResults` (`backend.md` §1).
+2. **Niente MediatR né AutoMapper.** La libreria di gestione errori non si sceglie: i tipi di AppEngine (`backend.md` §1).
 3. **Modifiche mirate:** per i file esistenti si modifica solo la parte necessaria; con Edit e Write il diff è già visibile, quindi non si ripete il codice nel messaggio ma si dice cosa cambia e dove (path e righe); il codice si mostra in chat solo se non passa da Edit o Write, o su richiesta.
 4. **Architettura:** Vertical Slice o Clean si decide una volta per progetto, nel `CLAUDE.md`.
 6. **Definition of Done:** codice, test, chiavi di traduzione IT/EN, eventuale migrazione EF.
