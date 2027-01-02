@@ -4,6 +4,20 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ---
 
+## 2027-01-02
+
+### Rimossa la skill `pr` duplicata
+
+**Perché:** `plugins/kit/skills/pr/` era una copia superata di `pull-request`, committata per errore: senza il passo di review né il merge della sincronizzazione, e portava le skill a 21 contro le 20 attese da `skills-layout`.
+
+**Cosa:** rimossa la cartella; resta solo `/kit:pull-request`.
+
+**Dove:** `plugins/kit/skills/pr/`.
+
+**Verifica:** build e test non eseguiti, su richiesta dell'utente.
+
+---
+
 ## 2027-01-01
 
 ### «Scheda di avvio» più corta
