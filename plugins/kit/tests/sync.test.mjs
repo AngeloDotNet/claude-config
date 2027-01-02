@@ -714,3 +714,44 @@ test("lock di un processo ancora vivo: nessuna applicazione", () => {
     assert.equal(applica(piano, { target: d.project }).stato, "non-applicata");
   });
 });
+
+// CLAUDE.md modello con blocchi marcati: la sincronizzazione confronta il testo del profilo (issue #362).
+const CLAUDE_MARCATO = CLAUDE_TPL.replace("\n\n## Progetto", "\n<!-- blocco:no-mini -->\ntesto lungo\n<!-- /blocco:no-mini -->\n<!-- blocco:solo-mini -->\ntesto breve\n<!-- /blocco:solo-mini -->\n\n## Progetto");
+
+/** CLAUDE.md di un progetto con la sezione «Regole» del modello marcato, per il profilo dato. */
+const claudeDi = (profilo, testo) =>
+  `# Progetto\n\n## Regole\n- **Versione delle regole copiate:** \`core.md\` v4.5 del 2026-11-27\n- **Moduli rimossi o non attivati (fuori ambito):** feature-workflow\n${testo}\n\n## Progetto\n- **Profilo:** ${profilo}\n`;
+
+for (const [profilo, atteso] of [["mini", "testo breve"], ["standard", "testo lungo"]]) {
+  test(`modello con blocchi: profilo ${profilo}, sezione Regole già allineata senza domanda`, () => {
+    withDirs((d) => {
+      setup(d, { templateExtra: { "CLAUDE.md": CLAUDE_MARCATO }, projExtra: { "CLAUDE.md": claudeDi(profilo, atteso) } });
+      const piano = pianifica({ template: d.template, target: d.project });
+      assert.equal(piano.stato, "pronto", piano.motivo);
+      assert.equal(piano.domande.some((q) => q.chiave === "CLAUDE.md:regole"), false);
+    });
+  });
+
+  test(`modello con blocchi: profilo ${profilo}, «applica» scrive il suo testo senza marcatori`, () => {
+    withDirs((d) => {
+      setup(d, { templateExtra: { "CLAUDE.md": CLAUDE_MARCATO }, projExtra: { "CLAUDE.md": claudeDi(profilo, "testo vecchio") } });
+      const id = "conflitto:CLAUDE.md:regole";
+      const piano = pianifica({ template: d.template, target: d.project, risposte: { [id]: "applica" } });
+      assert.equal(piano.stato, "pronto", piano.motivo);
+      assert.equal(applica(piano, { target: d.project }).stato, "applicata");
+      assert.equal(read(d.project, "CLAUDE.md"), claudeDi(profilo, atteso));
+    });
+  });
+}
+
+test("modello con un marcatore non chiuso: rifiuto, nessuna modifica", () => {
+  withDirs((d) => {
+    setup(d, { templateExtra: { "CLAUDE.md": CLAUDE_MARCATO.replace("<!-- /blocco:solo-mini -->\n", "") } });
+    const prima = read(d.project, "CLAUDE.md");
+    const piano = pianifica({ template: d.template, target: d.project });
+    assert.equal(piano.stato, "rifiutato");
+    assert.match(piano.motivo, /CLAUDE\.md del template: marcatore/);
+    assert.equal(read(d.project, "CLAUDE.md"), prima);
+    assert.equal(exists(d.project, ".claude/kit-regole.json"), false);
+  });
+});
