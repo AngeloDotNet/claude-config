@@ -13,4 +13,5 @@ for (const profilo of PROFILI) {
   const m = misura(profilo, template);
   console.log(riga(profilo, "sempre", m.sempre, SOGLIE.sempre[profilo]));
   console.log(riga(profilo, "con paths", m.conPaths, SOGLIE.conPaths));
+  console.log(riga(profilo, "CLAUDE.md", m.claude, "nessuna"));
 }

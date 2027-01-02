@@ -10,29 +10,29 @@ paths:
 
 # Regole Backend: logica applicativa e infrastruttura
 
-> Versione 1.14 — ultima revisione: 2026-12-30.
+> Versione 1.15 — ultima revisione: 2026-12-31.
 
 > Richiede `core.md` e `backend.md`. Si carica insieme a `backend.md` sui file `*.cs`, `*.csproj`, `*.props`. Contiene §4: errori e risposte API (4.1), concorrenza (4.2), paginazione (4.3), database ed EF Core (4.4), integration test (4.5), utente corrente e proprietà (4.6); la numerazione dei paragrafi è quella storica di `backend.md`.
 
 ## 4. Logica Applicativa e Infrastruttura
 
 ### 4.1 Errori e Risposte API Uniformi
-- **Libreria di gestione errori (vedi §1):** i servizi restituiscono risultati di errore tipizzati, mappati su HTTP dalla libreria del progetto: con Minerva `Result.Fail(FailureReasons.ItemNotFound, ...)` e `OperationResults.AspNetCore.Http`; con AppEngine `Result.Fail(FailureReason.NotFound, "ERROR_...")`, `Result.Invalid(errori)` e `ToApiResponse(httpContext)`. Le risposte di errore personalizzate rispettano la configurazione di `System.Text.Json`.
-- **Formato:** la libreria scelta è configurata per produrre `ProblemDetails` (vedi `core.md`). Anche le eccezioni intercettate da `IExceptionHandler` escono come `ProblemDetails`.
+- **Tipi di risultato (vedi §1):** i servizi restituiscono risultati di errore tipizzati, mappati su HTTP da `TinyAppEngine.Results`: `Result.Fail(FailureReason.NotFound, "ERROR_...")`, `Result.Invalid(errori)` e `ToApiResponse(httpContext)`. Le risposte di errore personalizzate rispettano la configurazione di `System.Text.Json`.
+- **Formato:** la libreria è configurata per produrre `ProblemDetails` (vedi `core.md`). Anche le eccezioni intercettate da `IExceptionHandler` escono come `ProblemDetails`.
 - **Chiavi, mai testo:** vale la regola di `core.md`: errori di validazione e di business contengono chiavi di traduzione, non testo localizzato.
 - **Mappatura risultato → HTTP (standard di progetto):**
-  | Situazione | Minerva (`FailureReasons`) | AppEngine (`FailureReason`) | HTTP |
-  |---|---|---|---|
-  | Risorsa inesistente (o non visibile all'utente, anti-IDOR) | `ItemNotFound` | `NotFound` | 404 |
-  | Richiesta malformata o parametri non validi | `ClientError` | `BadRequest` | 400 |
-  | Validazione dei campi (FluentValidation) | errori per campo | `Validation` (`Result.Invalid`) | `ProblemDetails` con `errors`: 400 con Minerva, 422 con i tipi di AppEngine o con il filtro di `TinyAppEngine.Validations` |
-  | Violazione di una regola di business su richiesta ben formata | `ClientError` con chiave di dominio | `BusinessRule` | 422 |
-  | Non autenticato | — | `Unauthorized` | 401 |
-  | Autenticato ma non autorizzato | — | `Forbidden` | 403 |
-  | Conflitto di concorrenza o vincolo unique | — | `Conflict` | 409 |
-  | Precondizione `If-Match` (ETag/`rowversion`) non soddisfatta | — | — | 412 |
-  | Errore imprevisto | eccezione | eccezione | 500 (`IExceptionHandler`, nessun dettaglio) |
-  Il 422 per la validazione è il comportamento dei tipi di AppEngine e del filtro di `TinyAppEngine.Validations`, anche in un progetto su Minerva che lo usa: non si riconfigura. Minerva può non distinguere 400 e 422 di default: Claude verifica nella versione installata come ottenere il 422 (personalizzazione della mappatura o un motivo dedicato) e lo configura in un solo punto, senza `if` sparsi negli endpoint. Se un progetto esistente usa una mappatura diversa, la mantiene come deroga dichiarata nel `CLAUDE.md`.
+  | Situazione | `FailureReason` | HTTP |
+  |---|---|---|
+  | Risorsa inesistente (o non visibile all'utente, anti-IDOR) | `NotFound` | 404 |
+  | Richiesta malformata o parametri non validi | `BadRequest` | 400 |
+  | Validazione dei campi (FluentValidation) | `Validation` (`Result.Invalid`) | 422 (`ProblemDetails` con `errors`) |
+  | Violazione di una regola di business su richiesta ben formata | `BusinessRule` | 422 |
+  | Non autenticato | `Unauthorized` | 401 |
+  | Autenticato ma non autorizzato | `Forbidden` | 403 |
+  | Conflitto di concorrenza o vincolo unique | `Conflict` | 409 |
+  | Precondizione `If-Match` (ETag/`rowversion`) non soddisfatta | — | 412 |
+  | Errore imprevisto | eccezione | 500 (`IExceptionHandler`, nessun dettaglio) |
+  Il 422 per la validazione è il comportamento dei tipi di AppEngine e del filtro di `TinyAppEngine.Validations`: non si riconfigura. Se un progetto esistente usa una mappatura diversa, la mantiene come deroga dichiarata nel `CLAUDE.md`.
 - **Eccezioni e flusso normale:** gli esiti attesi (non trovato, validazione, regola violata, conflitto) sono **risultati**, non eccezioni. Le eccezioni si usano solo per condizioni eccezionali o per bug (invarianti violate nel codice, infrastruttura non raggiungibile) e arrivano all'`IExceptionHandler`. Mai `try/catch` che ingoia un'eccezione o la converte in un risultato senza motivo e senza log; mai `catch (Exception)` generico fuori dai confini (handler globale, job in background, consumer).
 - **Conflitti di concorrenza e vincoli del database:** `DbUpdateConcurrencyException` e le violazioni di indici unique (`DbUpdateException` con l'errore del provider, riconosciuto in un solo punto per motore: SQL Server o PostgreSQL) si traducono in un risultato di conflitto → 409 con chiave di traduzione (es. `ERROR_CONCURRENCY_CONFLICT`, `ERROR_<ENTITY>_ALREADY_EXISTS`), mai in un 500 né con il messaggio del database. Il controllo "esiste già?" prima dell'inserimento non sostituisce il vincolo unique nel database (§7): resta come cortesia, il vincolo è la garanzia. Test dedicato per ciascun caso (integration test su database reale, §4.5).
 

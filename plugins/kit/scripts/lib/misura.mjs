@@ -22,7 +22,7 @@ export const stimaToken = (caratteri) => Math.round(caratteri / 4);
 /** Un modulo con `paths:` nell'intestazione si carica solo sui file corrispondenti. */
 const haPaths = (testo) => /^﻿?---\n(?:(?!---).*\n)*?paths:/.test(testo);
 
-/** Caratteri delle regole in `.claude/rules/` del profilo, con i fine riga normalizzati a LF. */
+/** Caratteri delle regole in `.claude/rules/` e del `CLAUDE.md` copiato per il profilo, con i fine riga normalizzati a LF. */
 export function misura(profilo, template) {
   const dir = mkdtempSync(path.join(os.tmpdir(), "kit-misura-"));
   try {
@@ -33,7 +33,8 @@ export function misura(profilo, template) {
     );
     if (copia.status !== 0) throw new Error(copia.stderr || "copia delle regole fallita");
     const rules = path.join(dir, ".claude", "rules");
-    const totali = { profilo, sempre: 0, conPaths: 0 };
+    const claude = readFileSync(path.join(dir, "CLAUDE.md"), "utf8").replace(/\r\n/g, "\n").length;
+    const totali = { profilo, sempre: 0, conPaths: 0, claude };
     for (const nome of readdirSync(rules).filter((n) => n.endsWith(".md"))) {
       const testo = readFileSync(path.join(rules, nome), "utf8").replace(/\r\n/g, "\n");
       totali[haPaths(testo) ? "conPaths" : "sempre"] += testo.length;

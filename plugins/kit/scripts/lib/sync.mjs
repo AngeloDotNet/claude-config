@@ -16,6 +16,7 @@ import { copyFileSync, existsSync, lstatSync, mkdirSync, openSync, closeSync, re
 import path from "node:path";
 import { git, gitState } from "./git.mjs";
 import { releaseSource } from "./release.mjs";
+import { filtraPerProfilo } from "./marcatori.mjs";
 import { impronta, leggiRegistro, scriviRegistro, REGISTRO } from "./registro.mjs";
 import { DETAIL, EXTRA, PROFILE_VALUE, REFERENCE, RULES, expectedFolder, isManagedModule } from "./layout.mjs";
 
@@ -348,7 +349,13 @@ function calcola({ template, target, risposte }) {
       return d;
     };
 
-    const regoleTpl = fonte.leggi("CLAUDE.md");
+    // Il modello si confronta e si applica filtrato per profilo, come nella copia.
+    let regoleTpl = fonte.leggi("CLAUDE.md");
+    try {
+      if (regoleTpl) regoleTpl = filtraPerProfilo(regoleTpl, profilo);
+    } catch (error) {
+      return rifiuto(`CLAUDE.md del template: ${error.message}`);
+    }
     const regoleProgetto = regoleConfrontabili(claudeTesto);
     const regoleModello = regoleTpl ? regoleConfrontabili(regoleTpl) : null;
     if (regoleProgetto !== null && regoleModello !== null) {

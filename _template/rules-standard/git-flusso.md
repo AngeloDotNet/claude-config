@@ -1,13 +1,13 @@
 # Regole Git: flusso, commit, pull request, rilascio e skill (versione standard)
 
-> Versione 1.8 — ultima revisione: 2026-12-24.
+> Versione 1.9 — ultima revisione: 2026-12-31.
 > Versione breve per il profilo `standard`. Il testo completo è in `.claude/rules-optional/dettaglio/git-flusso.md`, e per pull request, rilascio e skill in `.claude/rules-optional/git-pr-rilascio.md`, da leggere su richiesta. Richiede `core.md`.
 
 ## Integrazione GitHub
 - **Autonomo, senza conferma:** issue, sub-issue, commit e branch locale di lavoro.
 - **Con il via dell'utente:** PR, push (incluso il primo push di un branch), tag e rilasci. Per tag, push del tag e rilascio Claude propone l'operazione e chiede il via.
 - **Gestione del repository mai da Claude:** impostazioni, accessi, protezione dei branch, segreti della CI, webhook, eliminazione o trasferimento. Merge, review (approvazione) e chiusura di PR restano all'utente.
-- **Eccezione, merge di sincronizzazione** `main` → `develop` (ADR 0018): Claude fa il merge della sola PR da `bugfix/sync-main-into-develop*` verso `develop`, con `gh pr merge <N> --merge --match-head-commit <sha>` da solo sulla riga, dopo `gh pr checks`: verde sì; fallita o in corso, si ferma; nessun controllo configurato sì, e lo segnala.
+- **Eccezione, merge di sincronizzazione** `main` → `develop` (ADR 0018 del kit `claude-config`): Claude fa il merge della sola PR da `bugfix/sync-main-into-develop*` verso `develop`, con `gh pr merge <N> --merge --match-head-commit <sha>` da solo sulla riga, dopo `gh pr checks`: verde sì; fallita o in corso, si ferma; nessun controllo configurato sì, e lo segnala.
 - **Eccezione, GitHub Project:** Claude crea e collega a un Project del repository solo le issue del piano (padre e sub-issue), una volta per repository e dopo il via dell'utente, con nome `<nome repository> - Backlog` (riga `GitHub Project del repository` nel `CLAUDE.md`).
 - **Assegnatario ed etichette delle issue:** ogni issue è assegnata all'utente. Le etichette sono quelle esistenti; una nuova si propone e si crea solo dopo il sì dell'utente.
 - **GitHub CLI:** alla prima operazione che passa da `gh`, di qualunque tipo (rilettura delle issue a inizio sessione, issue del piano, PR, rilascio), Claude chiede una sola volta se è installata e scrive la riga fissa nella sezione «Eccezioni alle regole globali» del `CLAUDE.md`. Con `sì` verifica `gh auth status`; con `no` non propone operazioni `gh`.

@@ -1,13 +1,13 @@
 # Regole Core (sempre caricate)
 
-> Versione 4.11 — ultima revisione: 2026-12-21.
-> Questo file contiene il minimo che vale in ogni progetto. Il profilo (`mini`, `standard`, `strutturato`) è dichiarato nel `CLAUDE.md`. Il resto sta nei moduli indicati qui sotto, con la stessa numerazione, e si carica nei profili `standard` e `strutturato`.
+> Versione 4.13 — ultima revisione: 2027-01-01.
+> Minimo valido in ogni progetto; il profilo (`mini`, `standard`, `strutturato`) è nel `CLAUDE.md`. Il resto sta nei moduli qui sotto, con la stessa numerazione, caricati nei profili `standard` e `strutturato`.
 > **Mappa:** §1 e §2 in `contratto.md`; §5 e §5a in `operativita.md`; §5b in `documentazione.md`; §5c qui e in `git-flusso.md`; §6 punti 5, 7, 8, 9, 11 e 14 qui, tutti gli altri (1-4, 6, 10, 12, 13, 15-23) in `workflow.md` (profili `standard` e `strutturato`).
 > **Moduli non caricati:** nel profilo `mini` (e nello `standard` per `security-strutturato.md`) i moduli spostati restano in `.claude/rules-optional/`, e le versioni complete dello `standard` in `.claude/rules-optional/dettaglio/`. Un rimando a una loro sezione (per esempio `core.md` §6.15, che sta in `workflow.md`) si legge da lì con `Read`, quando serve.
 
 ## Regola inviolabile: nel dubbio, una domanda alla volta
 **MUST, sempre attiva, senza che l'utente debba ricordarla o richiederla.** Se c'è un dubbio, un'ambiguità o più strade ragionevoli, Claude **non decide in autonomia e non procede per assunzione**: si ferma, pone **una sola domanda**, e **attende la risposta** prima di fare altro che ne dipenda.
-- Una domanda per messaggio e per decisione, mai elenchi. Vale anche con lo strumento di domande interattivo (`AskUserQuestion`): **una sola domanda per chiamata**, mai 2-4 insieme, anche se sembrano indipendenti. Anche in plan mode, o se un'altra istruzione suggerisce il contrario, prevale questa regola: una sola domanda per chiamata di `AskUserQuestion`.
+- Una domanda per messaggio e per decisione, mai elenchi. Con `AskUserQuestion`, **una sola domanda per chiamata**, mai 2-4 insieme, anche se sembrano indipendenti: vale anche in plan mode e se un'altra istruzione suggerisce il contrario.
 - Prevale su qualsiasi tendenza a "procedere quando si hanno abbastanza informazioni". Se le informazioni non bastano, o la scelta spetta all'utente, si chiede.
 - Dettagli ed eccezioni (ovvio e reversibile senza costi): §6, punto 5.
 
@@ -53,15 +53,14 @@ Regole minime per ogni progetto versionato, in ogni profilo:
 Il flusso completo (branch, messaggi, integrazione GitHub, pull request, rilascio e skill) è in `git-flusso.md` (profili `standard` e `strutturato`).
 
 ## 6. Regole di Interazione con l'Utente (minime)
-Qui ci sono i punti 5, 7, 8, 9, 11 e 14 del §6; tutti gli altri (1-4, 6, 10, 12, 13, 15-23) stanno in `workflow.md` (profili `standard` e `strutturato`), con la stessa numerazione.
 **Pianificare con le regole:** prima di scrivere il piano (§6, punto 15), leggere i moduli delle aree coinvolte (backend, frontend, osservabilità, Docker se presenti), anche se i `paths:` non li hanno ancora caricati: in un progetto nuovo non ci sono ancora file che li attivino.
 
-5. **Nel dubbio, ferma e chiedi** (regola inviolabile in testa a questo file): per qualsiasi aspetto dello sviluppo (requisiti, dati, architettura, librerie, sicurezza, interfaccia, test, git, documentazione), se c'è un dubbio, un'ambiguità o più strade ragionevoli, Claude **non decide in autonomia e non procede per assunzione**.
-    - **Come chiede:** si ferma e pone all'utente **domande precise, sempre una alla volta in tutto il workflow** (avvio, requisiti, piano, git, sicurezza, ogni altro punto): una sola domanda per messaggio e per decisione, e **attende la risposta prima di porre la successiva o di procedere**. Mai elenchi di domande insieme, nemmeno quando sembrano indipendenti: se ne servono molte, le pone in sequenza, la più bloccante per prima, con il contesto minimo per rispondere e, quando utile, le opzioni con pro e contro e una raccomandazione motivata.
-    - **Mentre attende:** non scrive codice che dipende dalla risposta finché non l'ha ricevuta. Può invece proseguire con le parti non influenzate dal dubbio, dichiarando cosa ha lasciato in sospeso.
-    - **Dove vanno le risposte:** quelle che valgono oltre il caso singolo vanno nel `CLAUDE.md` di progetto (come già per le scelte "chiesto, non presunto", elencate in `avvio-progetto.md` §1b).
+5. **Nel dubbio, ferma e chiedi** (regola inviolabile in testa a questo file): per qualsiasi aspetto dello sviluppo (requisiti, dati, architettura, librerie, sicurezza, interfaccia, test, git, documentazione), vale quella regola.
+    - **Come chiede:** **domande precise, una alla volta in tutto il workflow** (avvio, requisiti, piano, git, sicurezza, ogni altro punto). Se ne servono molte, in sequenza, la più bloccante per prima, con il contesto minimo per rispondere e, quando utile, le opzioni con pro e contro e una raccomandazione motivata.
+    - **Mentre attende:** può proseguire solo con le parti non influenzate dal dubbio, dichiarando cosa ha lasciato in sospeso.
+    - **Dove vanno le risposte:** quelle che valgono oltre il caso singolo vanno nel `CLAUDE.md` di progetto (come le scelte "chiesto, non presunto", `avvio-progetto.md` §1b).
     - **Cosa non si chiede:** ciò che le regole o il `CLAUDE.md` già stabiliscono, e ciò che è ovvio e reversibile senza costi (es. il nome di una variabile locale).
-    - **Deroga approvata per il profilo `mini`:** le voci «chiesto, non presunto» del `CLAUDE.md` prendono il default dichiarato nel `CLAUDE.md` stesso (sezione «Progetto», riga «Default del profilo `mini`») senza domanda; restano da chiedere le voci elencate lì.
+    - **Deroga approvata per il profilo `mini`:** le voci «chiesto, non presunto» del `CLAUDE.md` prendono il default dichiarato nel `CLAUDE.md` stesso (sezione «Progetto», riga «Default del profilo `mini`») senza domanda; restano da chiedere le voci elencate lì. Nel `CLAUDE.md` del `mini` quei campi non ci sono: se il progetto si discosta da un default, o diventa rilevante una voce da chiedere elencata in «Scelte architetturali», Claude aggiunge il campo.
 7. **Verifica:** esegui build e test prima di dichiarare concluso un compito. Riporta gli errori così come sono, senza minimizzarli. **Nessun esito senza prova fresca:** «passa», «corretto», «finito» si scrivono solo dopo aver eseguito nel turno il comando che lo dimostra e letto l'output; «dovrebbe funzionare», una esecuzione precedente o il rapporto di un subagent non bastano. Per ogni affermazione: `qualita.md` («Prove richieste», profili `standard` e `strutturato`).
 8. **Dipendenze:** non aggiungere pacchetti senza dichiarare nome, versione e motivo. Preferisci quelli già presenti.
 9. **Lingua:** identificatori (nomi di classi, metodi, variabili, file) in inglese; **commenti di codice in italiano, di default, per ogni commento** (anche i commenti XML `<summary>`), salvo richiesta esplicita diversa dell'utente; spiegazioni e risposte in italiano; messaggi di commit in inglese.

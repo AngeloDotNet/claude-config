@@ -1,6 +1,6 @@
 # 0019. Tipi di risultato di AppEngine nei progetti con TinyAppEngine
 
-**Stato:** accettata (2026-12-30), decisioni dell'utente (issue #383, passo #385). Supera in parte l'ADR 0006.
+**Stato:** superata in parte dall'ADR 0020 (2026-12-31): resta valido il `422` per la validazione dei campi. In origine: accettata (2026-12-30), decisioni dell'utente (issue #383, passo #385); superava in parte l'ADR 0006.
 
 ## Contesto
 AppEngine ha sostituito la libreria di Marco Minerva con tipi propri (`TinyAppEngine.Results.Abstractions` e `TinyAppEngine.Results` 2.0, AngeloDotNet/appengine#339). La variante AppEngine, sospesa dall'ADR 0006 in attesa del rifacimento, è di nuovo disponibile.

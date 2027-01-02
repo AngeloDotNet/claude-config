@@ -10,7 +10,7 @@ paths:
 
 # Regole Backend (.NET 10, Architettura & Dati)
 
-> Versione 1.22 — ultima revisione: 2026-12-30.
+> Versione 1.23 — ultima revisione: 2026-12-31.
 
 > Richiede `core.md` (contratto con il frontend, licenze, workflow). Per la sicurezza vedi anche `security.md` e `security-backend.md`. Il modulo è diviso in quattro file con la stessa intestazione `paths:`: questo (stack, comunicazione, dati, operatività, servizi di contorno) e `backend-regole.md` (§2, regole di struttura, validazione, codice, errori, configurazione e job). In più, `backend-architecture.md` (§2a Vertical Slice, §2b Clean Architecture, §2c accesso ai dati e pattern) e `backend-app.md` (§4 logica applicativa e infrastruttura). La numerazione dei paragrafi è rimasta quella storica.
 
@@ -22,11 +22,10 @@ paths:
 - **ORM:** Entity Framework Core 10 è il default. **Dapper è l'alternativa da valutare ogni volta**, mai una scelta scontata né da copiare dal progetto precedente: all'avvio si chiede quale usare; se in corso d'opera emerge un caso che sembra adatto (query di lettura molto complesse o critiche per prestazioni, report, operazioni bulk) Claude lo propone con motivazione e **aspetta conferma**, senza introdurlo di sua iniziativa. Se si adotta Dapper (da solo o accanto a EF Core), l'utente decide come gestire schema e migrazioni (le regole di §4.4 valgono per EF Core) e la scelta va nel `CLAUDE.md`; Claude verifica la licenza (vedi `core.md` §3). Le query restano sempre parametrizzate (mai concatenazione di stringhe SQL).
 - **Database:** il motore (SQL Server o PostgreSQL) si **chiede sempre** a ogni progetto: mai darlo per scontato né copiarlo dal progetto precedente. Dalla risposta dipende il provider NuGet di EF Core (`Microsoft.EntityFrameworkCore.SqlServer`, `Npgsql.EntityFrameworkCore.PostgreSQL`). MySQL è escluso per ora. La scelta va nel `CLAUDE.md`.
 - **Finiture:** NO MediatR (approccio custom), NO AutoMapper (mapping manuale tramite metodi di estensione). Oltre alla scelta del kit, i due pacchetti hanno una licenza commerciale dalle versioni recenti (MediatR dalla 13, AutoMapper dalla 15; le versioni precedenti restano open source, ma senza evoluzione), quindi contrastano con `core.md` §3; la licenza si verifica comunque sulla fonte al momento della decisione.
-- **Gestione Errori/Risposte:** per ogni sviluppo backend (solo API o fullstack) la libreria per il core business e l'integrazione HTTP non si chiede: la decide l'uso di TinyAppEngine.
-  - **Il progetto referenzia, anche in modo transitivo, `TinyAppEngine.Results.Abstractions`:** si usano i tipi di AppEngine (namespace `AppEngine.Results`: `Result`, `Result<T>`, `FailureReason`, `ValidationError`, `PaginatedList<T>`), con la conversione HTTP di `TinyAppEngine.Results` (`AddApiResults()`, `ToApiResponse(httpContext)`, `ToActionResult(httpContext)`). Un livello di dominio o applicazione referenzia solo `.Abstractions`.
-  - **Negli altri casi:** `OperationResults` di Marco Minerva (https://github.com/marcominerva/OperationResults). Vale anche per un progetto su versioni di TinyAppEngine precedenti a questi tipi (`TinyAppEngine` 5.x, `.Results` 1.x): l'aggiornamento si propone, non si fa di iniziativa.
-  - Mai le due librerie nello stesso progetto. Aggiungere TinyAppEngine a un progetto richiede il sì dell'utente (`core.md` §6.8).
-  Gli esempi di queste regole usano i nomi di Minerva (`FailureReasons`, `AddOperationResult()`, `CreateResponse(result)`) e, dove diverso, indicano quelli di AppEngine. Prima di scrivere codice verifica sulla versione installata nome del pacchetto NuGet, namespace e firme delle API, oltre alla licenza (vedi `core.md` §3). La libreria e la versione vanno nel `CLAUDE.md`.
+- **Gestione Errori/Risposte:** per ogni sviluppo backend (solo API o fullstack) si usano i tipi di AppEngine, per il core business e per l'integrazione HTTP. La libreria non si chiede.
+  - **Pacchetti:** `TinyAppEngine.Results.Abstractions` (namespace `AppEngine.Results`: `Result`, `Result<T>`, `FailureReason`, `ValidationError`, `PaginatedList<T>`) e `TinyAppEngine.Results` per la conversione HTTP (`AddApiResults()`, `ToApiResponse(httpContext)`, `ToActionResult(httpContext)`). Un livello di dominio o applicazione referenzia solo `.Abstractions`.
+  - Feed e pacchetti: skill `kit:appengine`. Pacchetti e feed si dichiarano e si aggiungono con il sì dell'utente (`core.md` §6.8); al loro posto non si usa un'altra libreria.
+  Prima di scrivere codice verifica sulla versione installata nome del pacchetto NuGet, namespace e firme delle API, oltre alla licenza (vedi `core.md` §3). La versione va nel `CLAUDE.md`.
 
 ---
 
