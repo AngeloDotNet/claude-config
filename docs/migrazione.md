@@ -8,6 +8,12 @@ Che cosa fare quando si aggiorna il kit a una versione che richiede un intervent
 2. In ogni progetto con le regole lancia `/kit:regole`: mostra le differenze, chiede conferma e salva un `.bak`.
 3. Se salti più versioni, leggi tutte le sezioni intermedie, dalla più vecchia.
 
+## 3.16.0: solo i tipi di AppEngine e CLAUDE.md più corto nel mini
+
+- Le regole usano solo i tipi di risultato di AppEngine e la validazione dei campi risponde `422`. Un progetto ancora su `OperationResults` riceve la proposta di migrare.
+- Nel profilo `mini` il `CLAUDE.md` modello non ha più i campi con un default. Un progetto `mini` con la sincronizzazione attiva riceve una domanda sulla sezione «Regole».
+- **Da fare:** aggiorna il plugin e lancia `/kit:regole`. Solo un progetto ancora su `OperationResults` interviene sul codice, per migrare ad AppEngine.
+
 ## 3.12.0: ciclo di lavoro e piano anche nel mini
 
 - `core.md` 4.11 aggiunge il «Ciclo di lavoro» (ragiona, pianifica, esegui, controlla), valido in ogni profilo per le richieste che modificano il progetto, tranne nei progetti solo Git.

@@ -6,6 +6,28 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ## 2027-01-02
 
+### Rilascio 3.16.0
+
+**Aggiunto:**
+
+- il `CLAUDE.md` modello ha blocchi per profilo, filtrati nella copia e nella sincronizzazione;
+- la skill `appengine` elenca i pacchetti `HealthChecks`, `CorrelationId`, `Idempotency` e `Idempotency.Redis`.
+
+**Modificato:**
+
+- le regole usano solo i tipi di risultato di AppEngine e la validazione dei campi risponde `422`; `OperationResults` di Marco Minerva non è più prevista (ADR 0020);
+- nel profilo `mini` il `CLAUDE.md` è più corto: i campi con un default non ci sono più;
+- `core.md` 4.13 e la «Scheda di avvio» dicono le stesse cose in meno parole.
+
+**Corretto:**
+
+- il tema `contratto` della revisione controlla le chiavi di errore una per una in ogni file di lingua;
+- il rimando all'ADR 0018 nelle regole copiate nomina il repository del kit.
+
+**Note:** un progetto ancora su `OperationResults` riceve la proposta di migrare ad AppEngine. Un progetto `mini` con la sincronizzazione attiva riceve una domanda sulla sezione «Regole». Le modifiche alle skill non sono state provate con scenari, salvo il tema `contratto` (una esecuzione).
+
+---
+
 ### Rimossa la skill `pr` duplicata
 
 **Perché:** `plugins/kit/skills/pr/` era una copia superata di `pull-request`, committata per errore: senza il passo di review né il merge della sincronizzazione, e portava le skill a 21 contro le 20 attese da `skills-layout`.
