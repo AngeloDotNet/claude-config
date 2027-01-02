@@ -4,6 +4,82 @@ Registro delle modifiche alle regole del template: un titolo per giorno, con una
 
 ---
 
+## 2027-01-01
+
+### «Scheda di avvio» più corta
+
+**Perché:** rilievo R4 della #362, contesto sempre caricato pesante.
+
+**Cosa:** il paragrafo della «Scheda di avvio» del `CLAUDE.md` modello dice le stesse cose in meno parole, in tutti i profili.
+
+**Dove:** `CLAUDE.md`, `plugins/kit/template/`.
+
+**Note:** il contesto non è stato misurato con `/context`.
+
+### CLAUDE.md più corto nel profilo mini
+
+**Perché:** il `CLAUDE.md` modello pesava 21.231 caratteri anche nei progetti `mini`, dove molti campi prendono un default (#362).
+
+**Cosa:** nel `mini` il modello non ha più i campi con un default; quelli senza default sono nominati in una riga «da chiedere quando diventano rilevanti»; intestazione e sezione «Regole» più brevi. `core.md` (versione 4.13) dice che Claude aggiunge il campo quando serve; `avvio-progetto.md` spiega come trattare i marcatori senza lo script; `misura.mjs` riporta il peso del `CLAUDE.md`. Gli altri profili hanno lo stesso testo di prima.
+
+**Dove:** `CLAUDE.md`, `.claude/rules/core.md`, `_template/avvio-progetto.md`, `plugins/kit/scripts/lib/misura.mjs`, `plugins/kit/scripts/misura.mjs`, `plugins/kit/tests/claude-md.test.mjs`, `docs/plugin.md`, `plugins/kit/template/`.
+
+**Verifica:** `CLAUDE.md` del `mini` 11.076 caratteri (`standard` 21.173); testo filtrato per `standard`, `strutturato` e solo Git identico al precedente; regole sempre caricate del `mini` 19.869 su 20.500; test del plugin 601/602, fallisce solo `skills-layout` per la cartella locale non tracciata `plugins/kit/skills/pr/`; `_template/ci`: 4/4.
+
+**Note:** un progetto `mini` già avviato con la sincronizzazione attiva riceve una domanda sulla sezione «Regole»; i suoi campi restano come sono.
+
+---
+
+### Blocchi per profilo nella sincronizzazione
+
+**Perché:** senza filtro, a un progetto `mini` la sincronizzazione riproporrebbe il testo lungo della sezione «Regole» (#362).
+
+**Cosa:** il modello si confronta e si applica filtrato per profilo; con un marcatore non valido il piano è rifiutato senza modifiche.
+
+**Dove:** `plugins/kit/scripts/lib/sync.mjs`, `plugins/kit/tests/sync.test.mjs`.
+
+**Verifica:** `sync.test.mjs` 43/43; test del plugin 599/600, fallisce solo `skills-layout` per la cartella locale non tracciata `plugins/kit/skills/pr/`; `_template/ci`: 4/4.
+
+---
+
+### Chiavi di errore controllate una per una nel tema `contratto`
+
+**Perché:** nella prova del 2026-12-23 il tema ha dichiarato presente in inglese una chiave che mancava (#373).
+
+**Cosa:** ogni chiave si cerca con `Grep` in ogni file di lingua; l'esito elenca tutte le chiavi con la riga trovata o «manca», non solo quelle mancanti.
+
+**Dove:** `plugins/kit/skills/revisione/temi/contratto.md`.
+
+**Verifica:** una esecuzione il 2027-01-01 con un subagent Sonnet su una copia di `prove/app` senza `attesi.json`: 10 difetti su 10, e la chiave mancante in inglese segnata «manca» (circa 107.000 token, 67 s).
+
+**Note:** una sola esecuzione, quindi non misura quanto spesso l'errore possa ripetersi; il subagent ha seguito il file del tema, non il comando `/kit:revisione`.
+
+---
+
+### Blocchi per profilo nella copia del CLAUDE.md
+
+**Perché:** il `CLAUDE.md` modello pesa troppo per il profilo `mini` (#362).
+
+**Cosa:** `regole.mjs` filtra i blocchi `<!-- blocco:no-mini -->` e `<!-- blocco:solo-mini -->` quando copia il modello; il modello non li usa ancora.
+
+**Dove:** `plugins/kit/scripts/lib/marcatori.mjs` (nuovo), `plugins/kit/scripts/regole.mjs`, `plugins/kit/tests/marcatori.test.mjs` (nuovo).
+
+**Verifica:** test del plugin 590/591, fallisce solo `skills-layout` per la cartella locale non tracciata `plugins/kit/skills/pr/`; `_template/ci`: 4/4.
+
+---
+
+### Più margine nel profilo mini
+
+**Perché:** le regole sempre caricate del profilo `mini` erano a 20.448 caratteri su 20.500 (#361).
+
+**Cosa:** compattate le ripetizioni di `core.md` (versione 4.12); nessuna regola tolta e soglia invariata.
+
+**Dove:** `.claude/rules/core.md` e la copia in `plugins/kit/template/`.
+
+**Verifica:** `misura.mjs`: `mini` da 20.448 a 19.672 caratteri (margine 828), `standard` 39.331, `strutturato` 82.075; `template-incluso.mjs --verifica`: la copia coincide; test del plugin 583/584, fallisce solo `skills-layout` per la cartella locale non tracciata `plugins/kit/skills/pr/`; `_template/ci`: 4/4.
+
+---
+
 ## 2026-12-31
 
 ### Solo i tipi di risultato di AppEngine
