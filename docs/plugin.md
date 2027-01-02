@@ -41,6 +41,10 @@ Se vuoi vedere cosa bloccherebbe il kit senza che Claude venga fermato (per esem
 
 `node plugins/kit/scripts/tempi.mjs [ripetizioni]` lancia ogni hook come Claude Code (processo Node, JSON su stdin) in una cartella e una home temporanee e stampa mediana e massimo in millisecondi, con l'avvio a vuoto di Node come riferimento: la differenza è il costo dell'hook. Non è un hook e non tocca il repository né `~/.claude`. Misura del 2026-12-18 su Windows 11, Node 24.22.1, 15 esecuzioni: l'avvio di Node da solo costa circa 585 ms; `guard-commands`, `guard-write`, `check-write` e `limit-one-question` aggiungono 15-19 ms, `session-close` 28 ms, `session-start` e `prompt-start` 58-62 ms. Quasi tutta l'attesa è quindi l'avvio del processo Node, non il codice del kit: non c'è nulla da ottimizzare negli script. La causa dei 585 ms su questa macchina non è verificata.
 
+## Blocchi per profilo nel `CLAUDE.md` modello
+
+Il modello è uno solo. `<!-- blocco:no-mini -->` … `<!-- /blocco:no-mini -->` è testo tolto nel profilo `mini`; `<!-- blocco:solo-mini -->` … `<!-- /blocco:solo-mini -->` è testo tenuto solo lì. Ogni marcatore sta da solo sulla riga e i blocchi non si annidano. Copia (`regole.mjs`) e sincronizzazione filtrano il modello con `lib/marcatori.mjs`; con un marcatore non valido non scrivono nulla. Un campo nuovo con un default per il `mini` va in un blocco `no-mini` e nella riga dei default. Il peso del `CLAUDE.md` per profilo si legge con `node plugins/kit/scripts/misura.mjs`.
+
 ## Template incluso nel plugin
 
 Claude Code copia nella cache solo la cartella del plugin (`plugins/kit`), quindi chi installa dal marketplace non ha il repository. Per questo il plugin porta con sé una copia del template in `plugins/kit/template/`: i moduli di `.claude/rules` e `.claude/rules-optional` (senza quelli solo del repository, `soloTemplate`), `_template/`, il `CLAUDE.md` modello e i file di root. Gli script la usano quando `KIT_CONFIG_TEMPLATE_DIR` non è impostata (`lib/template.mjs`, `templateDir()`).

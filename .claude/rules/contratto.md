@@ -15,14 +15,14 @@ paths:
 
 # Contratto Frontend ↔ Backend e stack di riferimento
 
-> Versione 1.6 — ultima revisione: 2026-12-30.
+> Versione 1.7 — ultima revisione: 2026-12-31.
 > Estratto da `core.md` §1 e §2, con la stessa numerazione. Caricato sui file backend e frontend (`paths:`) nei profili standard e strutturato.
 
 ## 1. Contratto Frontend ↔ Backend (condiviso)
 Queste regole valgono per entrambi i lati e non vanno reinterpretate.
 - **Chiavi, mai testo:** il backend restituisce SEMPRE chiavi di traduzione (es. `ERROR_PRODUCT_NOT_FOUND`), mai testo localizzato, sia per gli errori di validazione sia per quelli di business. I parametri dinamici viaggiano in un campo separato. Il frontend traduce.
 - **Formato errori:** sempre `ProblemDetails` (RFC 9457), con errori di validazione per campo. Non esistono formati di errore paralleli.
-- **Codici di errore:** 400 (richiesta o validazione, errori per campo), 401, 403, 404, 409 (conflitto o concorrenza), 412 (precondizione `If-Match` non soddisfatta), 422 (regola di business violata; con i tipi di AppEngine o `TinyAppEngine.Validations` anche la validazione, con `errors` per campo, `backend-app.md` §4.1); tutti in `ProblemDetails` con chiave di traduzione. La mappatura lato server è in `backend-app.md` §4.1; il frontend gestisce ciascun codice (vedi `frontend.md`).
+- **Codici di errore:** 400 (richiesta malformata o parametri non validi), 401, 403, 404, 409 (conflitto o concorrenza), 412 (precondizione `If-Match` non soddisfatta), 422 (validazione dei campi, con `errors` per campo, oppure regola di business violata, senza `errors`; `backend-app.md` §4.1); tutti in `ProblemDetails` con chiave di traduzione. La mappatura lato server è in `backend-app.md` §4.1; il frontend gestisce ciascun codice (vedi `frontend.md`).
 - **Date:** sempre UTC (ISO 8601) in transito e in storage. La conversione al fuso dell'utente avviene solo in visualizzazione.
 - **JSON:** `System.Text.Json` con `camelCase`; enum come stringhe.
 - **Paginazione:** query `pageNumber` (base 1), `pageSize`, `sortBy`, `sortDirection`; risposta `{ items, totalCount, pageNumber, pageSize }`.

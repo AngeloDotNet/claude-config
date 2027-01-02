@@ -1,5 +1,6 @@
 # CLAUDE.md — [NOME PROGETTO]
 
+<!-- blocco:no-mini -->
 <!--
 Copia questo file nella radice del progetto come `CLAUDE.md` e compila i campi tra [parentesi].
 I moduli e il loro caricamento sono descritti nella sezione «Regole». I moduli opzionali restano in `.claude/rules-optional/` finché non servono (`docker` solo su richiesta esplicita, `feature-workflow` solo fullstack e su conferma, `backend-email` e `backend-infra` quando servono invio email o messaggistica, cache o eventi).
@@ -7,15 +8,26 @@ Il modulo non scelto all'avvio si sposta in `.claude/rules-optional/` (es. `fron
 In modalità "solo Git" (progetto esistente) restano solo le sezioni "Regole", "Progetto", "Git" ed "Eccezioni alle regole globali", con i moduli `core` e `git`.
 Questo file PREVALE sulle regole globali in caso di conflitto. Tienilo breve: solo ciò che è specifico del progetto.
 -->
+<!-- /blocco:no-mini -->
+<!-- blocco:solo-mini -->
+<!--
+Compila i campi tra [parentesi]. Questo file PREVALE sulle regole globali in caso di conflitto. Tienilo breve: solo ciò che è specifico del progetto.
+-->
+<!-- /blocco:solo-mini -->
 
 ## Scheda di avvio (compila questi, il resto viene dopo)
-Per iniziare bastano otto campi, tutti più sotto: Profilo, Scopo, Tipo e Stato (sezione «Progetto»); Architettura backend e Database (sezione «Scelte architetturali»); i comandi di build e di test (sezione «Comandi»); Branch principale (sezione «Git»). Ogni altro campo con la dicitura «chiesto, non presunto» resta a segnaposto finché il lavoro non lo rende rilevante: allora Claude lo chiede, una domanda alla volta, e scrive la risposta qui. Un campo a segnaposto non è un errore.
+Bastano otto campi: Profilo, Scopo, Tipo, Stato, Architettura backend, Database, i comandi di build e di test, Branch principale. Gli altri «chiesto, non presunto» restano a segnaposto (non è un errore) finché non servono: allora Claude li chiede, uno alla volta, e scrive qui la risposta.
 
 ## Regola inviolabile (prevale su tutto, sempre attiva)
 Nel dubbio Claude **non decide in autonomia**: pone **una sola domanda alla volta** e **attende la risposta**, anche in plan mode e con `AskUserQuestion` (una domanda per chiamata). Il testo completo, con le eccezioni, è in `core.md` (sezione in testa e §6, punto 5), che prevale su questo riepilogo solo per i dettagli.
 
 ## Regole
+<!-- blocco:no-mini -->
 I moduli sono in `.claude/rules/` e Claude Code li carica da solo. Sempre caricati: `core.md` (con le regole minime di Git, §5c), `lavoro.md` e `security.md`; nei profili standard e strutturato anche `workflow.md`, `qualita.md`, `git-flusso.md` e `documentazione.md`; `operativita.md` solo sui file `.github/**` (il profilo `mini` li sposta in `.claude/rules-optional/`; lo `standard` usa per quattro moduli le versioni brevi di `_template/rules-standard/`, con il testo completo in `.claude/rules-optional/dettaglio/`); `security-strutturato.md` solo nel profilo `strutturato`. Caricati solo sui file corrispondenti (`paths:` nell'intestazione): `contratto.md` (backend e frontend), `frontend.md`, `frontend-angular.md` e `frontend-sicurezza-test.md` (`**/*.{ts,html,css,scss}`, `angular.json`, `tsconfig*.json`), `blazor.md` (`**/*.{razor,razor.cs,razor.css}`; solo frontend Blazor), `backend.md`, `backend-regole.md`, `backend-architecture.md` e `backend-app.md` (`**/*.{cs,csproj,props}`), `operativita.md` (`**/.github/**`), `osservabilita.md` (`**/*.{cs,csproj,props}`, Dockerfile, compose, `observability/`), `security-backend.md` (come i moduli backend), `security-avanzata.md` (come i moduli backend, più `package.json`, i lock file, `.github/**`, Dockerfile, compose e `docs/dati-personali.md`) e le regole di sicurezza frontend sono nella §9 di `frontend.md`. I moduli opzionali stanno in `.claude/rules-optional/` (non si caricano) e si attivano spostandoli in `.claude/rules/` e annotandolo qui: `feature-workflow.md`, `backend-email.md`, `backend-infra.md`, `mobile.md` (solo se il progetto ha un client mobile), `docker.md` (solo su richiesta esplicita). Fa eccezione `git-pr-rilascio.md` (pull request, rilascio, skill), che resta sempre in `.claude/rules-optional/` e si legge con `Read` prima di una PR, un tag o un rilascio. Per verificare cosa è caricato: `/context`. Non aggiungere altri `.md` in `.claude/rules/` se non sono regole: vengono caricati tutti.
+<!-- /blocco:no-mini -->
+<!-- blocco:solo-mini -->
+I moduli sono in `.claude/rules/` e Claude Code li carica da solo. Sempre caricati: `core.md` (con le regole minime di Git, §5c), `lavoro.md` e `security.md`. Solo sui file corrispondenti (`paths:`): `contratto.md`, i moduli frontend o `blazor.md`, i moduli `backend*`, `osservabilita.md` e `security-backend.md`. Il profilo `mini` tiene in `.claude/rules-optional/` (non si caricano) `workflow.md`, `qualita.md`, `git-flusso.md`, `documentazione.md`, `operativita.md`, `security-avanzata.md` e `security-strutturato.md`: si leggono con `Read` quando servono, come `git-pr-rilascio.md` prima di una PR, un tag o un rilascio. Gli opzionali (`feature-workflow.md`, `backend-email.md`, `backend-infra.md`, `mobile.md`; `docker.md` solo su richiesta esplicita) si attivano spostandoli in `.claude/rules/` e annotandolo qui. Per verificare cosa è caricato: `/context`. Non aggiungere in `.claude/rules/` altri `.md` che non sono regole.
+<!-- /blocco:solo-mini -->
 
 Con la sincronizzazione attiva per il progetto (`"sincronizzazione": true` nella sua voce di `~/.claude/kit-progetti.json`, spenta per default) le regole si allineano da sole all'avvio della sessione; le domande in sospeso si risolvono una alla volta con `/kit:regole` (caso C).
 
@@ -24,7 +36,12 @@ Con la sincronizzazione attiva per il progetto (`"sincronizzazione": true` nella
 
 ## Progetto
 - **Profilo:** [standard (consigliato per i progetti nuovi) | strutturato | mini] — `mini` (script, tool interno, prototipo) sposta in `.claude/rules-optional/` `workflow.md`, `qualita.md`, `git-flusso.md`, `documentazione.md`, `operativita.md`, `security-avanzata.md` e `security-strutturato.md`; `standard` sposta `security-strutturato.md`; `strutturato` tiene tutto in `.claude/rules/` (vedi `docs/adr/0001-profili.md`). Chiesto una volta; per un progetto nuovo si consiglia `standard` (ADR 0015); un progetto senza dichiarazione resta `strutturato`.
+<!-- blocco:no-mini -->
 - **Default del profilo `mini`** (approvati dall'utente, `core.md` §6.5): con `mini` le voci marcate «chiesto, non presunto» prendono il default qui sotto, senza domanda, e il campo nel `CLAUDE.md` riporta il default. Restano da chiedere: Architettura backend, Database, Tecnologia frontend, Sviluppo mobile.
+<!-- /blocco:no-mini -->
+<!-- blocco:solo-mini -->
+- **Default del profilo `mini`** (approvati dall'utente, `core.md` §6.5): con `mini` le voci qui sotto prendono questo valore senza domanda e non hanno un campo a parte; se il progetto si discosta, Claude aggiunge il campo nella sua sezione con il nuovo valore. Restano da chiedere: Architettura backend, Database, Tecnologia frontend, Sviluppo mobile.
+<!-- /blocco:solo-mini -->
   - Sicurezza backend: nessuna (endpoint pubblici) · Esposizione OpenAPI: solo Development · ORM: EF Core · Validazione: FluentValidation · Database nei test: nessuno · Mock EF nei test unitari: no · Multi-tenancy: no · Soft delete: no · Cache: nessuna · File storage: non usato · Invio email: non previsto · Messaggistica: non usata · Job in background: non usati · Logging: provider standard .NET · Osservabilità: nessuna · Backup, RPO/RTO, DAST e SLO: nessuno (fuori ambito) · Registro immagini: non applicabile finché non si produce un'immagine · Retention dei log applicativi: rotazione predefinita · Eccezioni, CSP, JWT, sessione SPA, micro frontend, SSR, Tailwind: no/default · Preferenze, lingue, temi, browser: default delle regole.
 - **Scopo:** [una frase: cosa fa l'applicazione e per chi]
 - **Tipo:** [fullstack | solo API | solo frontend | solo Git (progetto esistente)] — le voci che non riguardano il tipo si compilano con `non applicabile (tipo)` all'avvio, senza domanda (`avvio-progetto.md` §1b)
@@ -32,20 +49,25 @@ Con la sincronizzazione attiva per il progetto (`"sincronizzazione": true` nella
 
 ## Scelte architetturali (decise una volta per progetto)
 - **Architettura backend:** [Vertical Slice | Clean Architecture] (chiesta una volta per progetto; in un progetto esistente rilevata dal codice e confermata)
+<!-- blocco:no-mini -->
 - **Livelli Clean Architecture (se Clean):** [Domain, Application, Infrastructure, Api | nomi diversi come deroga: .. (rinomina pianificata nel piano del progetto, cioè nella issue padre: sì/no)]
 - **Entità di riferimento (solo se si usa `feature-workflow.md`):** [nessuna ancora | `NomeEntità`] — spunto di configurazione per le nuove entità, **non un modello da clonare**: se ne riprendono le convenzioni (interfaccia/classe base per l'id, audit, soft delete, tenant, configurazione EF, forma di DTO/endpoint/UI), non campi né regole di business; vedi `feature-workflow.md` §1.
 - **Modello del dominio (se Clean):** [anemico per i CRUD (default) | ricco: entità/aggregati: ..] (valutato a ogni progetto, non presunto; vedi `backend-architecture.md` §2b)
 - **Repository (Clean e Vertical Slice):** [no (default) | sì: per aggregato o generico `IRepository<T>`, motivo, ambito] (valutato a ogni progetto, non presunto; vedi `backend-architecture.md` §2b e §2c)
 - **Forma di handler/servizio:** [handler dedicato alla feature | service con interfaccia registrata nella DI | altra firma: ..] (decisa una volta per progetto; vedi `backend-architecture.md` §2a)
 - **Specification pattern:** [no (default: metodi di estensione su `IQueryable<T>`) | sì: motivo, ambito] (valutato a ogni progetto, non presunto; vedi `backend-architecture.md` §2c)
-- **Gestione errori/risultati:** tipi di AppEngine se il progetto usa `TinyAppEngine.Results.Abstractions`, altrimenti OperationResults (Marco Minerva) — non si chiede (vedi `backend.md` §1)
+- **Gestione errori/risultati:** tipi di AppEngine (`TinyAppEngine.Results.Abstractions` e `TinyAppEngine.Results`) — non si chiede (vedi `backend.md` §1)
 - **Validazione backend:** [FluentValidation (default, preferita alle Data Annotation) | deroga: .. (motivo)]
 - **Esposizione del documento OpenAPI:** [solo build (nessun endpoint) | solo Development | anche produzione: protezione ..] (chiesto ogni volta, non presunto; la UI Swagger resta solo in Development)
 - **Versioni API:** [una sola (`v1`) | corrente `v..` e precedente `v..`, data di dismissione ..] (la data si concorda quando nasce la seconda versione; vedi `contratto.md` §1)
+<!-- /blocco:no-mini -->
 - **Tecnologia frontend:** [Angular (regole in `frontend.md`) | Blazor (regole in `blazor.md`)] (chiesto, non presunto)
 - **Sviluppo mobile:** [no | PWA | Ionic + Capacitor | .NET MAUI | Flutter | React Native | altro: ..] (chiesto, non presunto)
+<!-- blocco:no-mini -->
 - **ORM:** [EF Core (default) | Dapper | EF Core + Dapper per: ..] (chiesto, non presunto; Dapper si valuta ogni volta)
+<!-- /blocco:no-mini -->
 - **Database:** [SQL Server | PostgreSQL] — versione [..] (chiesto, non presunto)
+<!-- blocco:no-mini -->
 - **Database nei test:** [nessuno | progetto `IntegrationTests` con database reale di prova (stesso motore, istanza: ..., un database per esecuzione) | SQLite] (chiesto, non presunto)
 - **Struttura degli unit test:** [Clean: un progetto per livello `[Solution].UnitTests.<Livello>` + `Architecture` (+ `Shared` se serve) | Vertical Slice: unico `[Solution].UnitTests`] (vedi `qualita.md` §4)
 - **Mock EF nei test unitari:** [no (default) | sì: mock di `DbContext` e `DbSet` solo per la logica che non tocca il `DbContext`; i servizi che lo usano restano sul database reale] (chiesto, non presunto; vedi `backend-app.md` §4.5)
@@ -80,6 +102,10 @@ Con la sincronizzazione attiva per il progetto (`"sincronizzazione": true` nella
 - **Tailwind:** [non usato | usato]
 - **SSR / PWA:** [no | sì: motivo]
 - **Browser supportati:** [default delle regole globali | diverso: ...]
+<!-- /blocco:no-mini -->
+<!-- blocco:solo-mini -->
+- **Da chiedere quando diventano rilevanti, poi da aggiungere qui:** Livelli Clean Architecture, Entità di riferimento, Modello del dominio, Repository, Forma di handler/servizio, Specification pattern, Struttura degli unit test, Versioni API, Retention dei dati personali, Indirizzo pubblico e host ammessi, Utenti del database, Upload di file, Limiti e rate limiting, Granularità (se Identity), Allerta sugli eventi di sicurezza, SMTP di prova, Disaccoppiamento e outbox/retry dell'invio email.
+<!-- /blocco:solo-mini -->
 
 ## Nomi e struttura
 - **Solution:** `[Azienda.Progetto].sln`
@@ -88,7 +114,9 @@ Con la sincronizzazione attiva per il progetto (`"sincronizzazione": true` nella
 - **File di configurazione .NET:** `.editorconfig` e `NuGet.config` valgono solo per il backend .NET e sono nella root del template; se il progetto non ha backend .NET (solo frontend) vanno rimossi. `NuGet.config` [tenuto | rimosso | deroga: ..], `.editorconfig` [tenuto | rimosso | deroga: ..] (chiesto, non presunto). Per il frontend non c'è un file nel template: lint e formattazione si decidono nel progetto Angular.
 - **Prefisso selettori Angular:** `[app]`
 - **Naming file Angular:** componenti con suffisso `.component` e file separati `.ts`/`.html`/`.css`/`.spec.ts`, senza template o stili inline (regola fissa di `frontend-angular.md` §2; qui solo un'eventuale deroga motivata: ..)
+<!-- blocco:no-mini -->
 - **Micro frontend:** [no (default) | sì: motivo (team/rilasci indipendenti), Native Federation, ADR: ..] (chiesto, non presunto; vedi `frontend.md` §12)
+<!-- /blocco:no-mini -->
 
 ## Comandi
 | Azione | Comando |
@@ -120,12 +148,14 @@ Con la sincronizzazione attiva per il progetto (`"sincronizzazione": true` nella
 - **Porta applicazione nel container:** [8080]
 - **Database:** preesistente sul server (SQL Server o PostgreSQL), mai nel compose; host/porta/rete forniti dall'utente
 - **Servizi nel compose:** [Redis, RabbitMQ, ...] (mai database né reverse proxy)
+<!-- blocco:no-mini -->
 - **Osservabilità:** [nessuna | stack OpenTelemetry + Prometheus/Jaeger/Grafana (`docker-compose.observability.yml`) | altro: ..] (concordata, non presunta; i log seguono la voce "Logging")
 - **Backup:** [da valutare in ogni progetto: servizio `db-backup` generato (dump pianificato (default) | PITR con pgBackRest) | già coperto sul server, nessun servizio generato] — frequenza [..], pianificazione e copia fuori host a cura dell'utente
 - **RPO / RTO e retention backup:** [..]
 - **Registro immagini:** [non applicabile (nessuna immagine) | registro: .., costo e limiti verificati il ..] (chiesto, non presunto; vedi `operativita.md`, «Rilascio e continuous delivery»)
 - **SLO:** [nessuno | indicatore, soglia, finestra: ..] (chiesto, non presunto; vedi `osservabilita.md`)
 - **Retention dei log applicativi:** [durata: ..] (chiesta, non presunta; vedi `osservabilita.md`)
+<!-- /blocco:no-mini -->
 - **Scadenza/rotazione segreti:** [..]
 - **Monitor esterno e health check:** [no | sì: `/health/live` e `/health/ready`, monitor: ..] (concordato, non presunto; vedi `backend-regole.md` §2 e, con Docker, `docker.md`)
 - **Soglie di performance diverse dal default:** [nessuna | ...]

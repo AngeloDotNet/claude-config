@@ -21,6 +21,7 @@ import { compareVersions, ruleVersion, templateDir } from "./lib/template.mjs";
 import { applica, pianifica } from "./lib/sync.mjs";
 import { readJson } from "./lib/io.mjs";
 import { APPLICABILITA, DETAIL, EXTRA, MANIFEST, PROFILES, REFERENCE, RULES, ROOT_FILES, PROFILE_VALUE, expectedFolder, isManagedModule, modulo } from "./lib/layout.mjs";
+import { filtraPerProfilo } from "./lib/marcatori.mjs";
 
 
 // Il segnaposto del CLAUDE.md modello: quello attuale e quello delle versioni precedenti (progetti copiati prima dell'ADR 0015).
@@ -189,7 +190,13 @@ function copy(options) {
   const moduli = loadManifest(template);
   const { plan, profile } = copyPlan(template, options, moduli);
   const claude = path.join(target, "CLAUDE.md");
-  // Il controllo del profilo viene prima di ogni scrittura.
+  // I controlli su marcatori e profilo vengono prima di ogni scrittura.
+  let modello;
+  try {
+    modello = filtraPerProfilo(readFileSync(path.join(template, "CLAUDE.md"), "utf8"), profile);
+  } catch (error) {
+    fail(`CLAUDE.md del template: ${error.message}`);
+  }
   if (profile && existsSync(claude)) withProfile(readFileSync(claude, "utf8"), profile);
 
   const copied = [];
@@ -203,7 +210,9 @@ function copy(options) {
     copied.push(to);
     if (options["dry-run"]) continue;
     mkdirSync(path.dirname(destination), { recursive: true });
-    copyFileSync(from, destination);
+    // Il modello del CLAUDE.md si scrive filtrato per profilo; uno già presente non si tocca.
+    if (to === "CLAUDE.md") writeFileSync(destination, modello);
+    else copyFileSync(from, destination);
   }
   if (profile && !options["dry-run"]) {
     const updated = withProfile(readFileSync(claude, "utf8"), profile);
